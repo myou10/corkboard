@@ -1,6 +1,6 @@
 # Thiết kế giao diện – CorkBoard MVP
 
-> Phiên bản 0.1 · 2026-12-02 · Trạng thái: **CHỜ XÁC NHẬN** · Bản mẫu bấm thử: [`mockup.html`](mockup.html)
+> Phiên bản 0.1 · 2026-12-02 · Trạng thái: **ĐÃ DUYỆT** (2026-12-02) · Bản mẫu bấm thử: [`mockup.html`](mockup.html)
 
 ## 1. Phong cách
 
