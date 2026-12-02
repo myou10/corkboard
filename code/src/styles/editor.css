@@ -1,0 +1,50 @@
+/* Màn Trang trí – điện thoại trước, máy tính (≥768px) ở cuối file */
+.topbar {
+  display: flex; align-items: center; gap: 6px; flex: none;
+  padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top));
+  background: #fff; border-bottom: 1px solid var(--line);
+}
+.title { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mode { display: inline-flex; flex: none; background: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.mode button { border: 0; background: none; border-radius: 999px; padding: 6px 10px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.mode button.on { background: var(--ink); color: #fff; }
+.mode button:disabled { opacity: 0.45; }
+
+.editor-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wallwrap {
+  flex: 1; min-height: 0; position: relative; padding: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 20% 10%, #fff 0 1px, transparent 2px) 0 0 / 22px 22px, #f1e8e1;
+}
+.stage-host { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.stage-host .konvajs-content { border-radius: 6px; overflow: hidden; box-shadow: 0 6px 20px rgba(91, 74, 79, 0.15); }
+
+.empty-hint {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.92); border-radius: 14px; padding: 10px 16px;
+  font-size: 13px; font-weight: 700; text-align: center; max-width: 70%; pointer-events: none;
+  box-shadow: 0 4px 14px rgba(91, 74, 79, 0.12);
+}
+
+.toolbar {
+  display: flex; justify-content: space-around; flex: none;
+  background: #fff; border-top: 1px solid var(--line);
+  padding: 6px 4px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.tool { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 11px; font-weight: 700; padding: 6px 8px; border-radius: 12px; min-width: 64px; min-height: 44px; }
+.tool .ic { font-size: 20px; }
+.tool.on { background: var(--pink-soft); }
+
+@media (max-width: 420px) {
+  .topbar { gap: 4px; padding-left: 8px; padding-right: 8px; }
+  .icon-btn { width: 36px; height: 36px; }
+  .title .tt { display: none; }
+}
+
+@media (min-width: 768px) {
+  .editor-body { flex-direction: row; }
+  .toolbar { order: -1; flex-direction: column; justify-content: flex-start; gap: 6px;
+    border-top: 0; border-right: 1px solid var(--line); padding: 12px 6px; }
+  .wallwrap { padding: 24px; }
+}

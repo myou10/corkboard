@@ -1,4 +1,38 @@
 {
   "app.tagline": "Decorate your own cork board and turn it into a cute wallpaper",
-  "boot.ok": "Project skeleton is running ✓"
+  "lang.switch": "VI",
+  "lang.switchTitle": "Chuyển sang tiếng Việt",
+
+  "start.continue": "Continue your board",
+  "start.continueHint": "Currently open",
+  "start.open": "Open",
+  "start.step.ratio": "Board for",
+  "start.step.board": "Board style",
+  "start.step.bg": "Background",
+  "start.go": "Start decorating ✨",
+  "start.replaceConfirm": "A new board will replace your current one. Continue?",
+
+  "ratio.phone": "Phone",
+  "ratio.desktop": "Computer",
+  "board.wood-cork": "Wood + cork",
+  "board.white-grid": "White + grid",
+  "bg.stripe-pastel": "Pastel stripes",
+  "bg.check-pastel": "Gingham",
+  "bg.plain": "Plain",
+
+  "editor.title": "My board",
+  "editor.back": "Back",
+  "editor.undo": "Undo",
+  "editor.redo": "Redo",
+  "editor.mode.edit": "Decorate",
+  "editor.mode.view": "View",
+  "editor.export": "Export wallpaper",
+  "editor.menu": "Menu",
+  "editor.empty": "Tap Photo or Stickers to start",
+  "editor.soon": "Coming soon ✨",
+
+  "tool.photo": "Photo",
+  "tool.deco": "Stickers",
+  "tool.text": "Text",
+  "tool.goal": "Goals"
 }

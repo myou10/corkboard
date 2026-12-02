@@ -1,0 +1,18 @@
+// Danh sách tỷ lệ, kiểu bảng, nền dùng trong MVP (PRD mục A1–A3).
+// Tọa độ tính theo kích thước "chuẩn" của tỷ lệ; màn hình chỉ co lại khi hiển thị.
+
+export const RATIOS = {
+  phone: { width: 1080, height: 2340 },
+  desktop: { width: 1920, height: 1080 },
+};
+
+// Vị trí bảng bần trên hình nền, theo tỉ lệ 0–1 của chiều rộng/cao.
+export const BOARD_AREA = {
+  phone: { x: 0.05, y: 0.2, w: 0.9, h: 0.62 },
+  desktop: { x: 0.05, y: 0.07, w: 0.9, h: 0.84 },
+};
+
+export const BOARD_STYLES = ['wood-cork', 'white-grid'];
+export const BACKGROUNDS = ['stripe-pastel', 'check-pastel', 'plain'];
+
+export const DEFAULT_SETUP = { ratio: 'phone', boardStyle: 'wood-cork', background: 'stripe-pastel' };

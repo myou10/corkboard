@@ -1,20 +1,44 @@
-/* Biến màu và font chung – xem docs/UI_DESIGN.md */
+/* Biến màu, font và thành phần dùng chung – xem docs/UI_DESIGN.md */
 :root {
   --cream: #fff8f0;
   --pink: #d4789b;
+  --pink-dark: #b65f80;
   --pink-soft: #f6d3dc;
   --mint: #cfe6d4;
   --butter: #fbe7a6;
   --lav: #dcd3f2;
   --ink: #5b4a4f;
   --line: #eadbd3;
+  --cork: #c9a27a;
+  --wood: #d9b48a;
   --ui: 'Quicksand', system-ui, sans-serif;
   --hand: 'Patrick Hand', cursive;
 }
+
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { font-family: var(--ui); color: var(--ink); background: var(--cream); }
-#app { height: 100%; display: flex; flex-direction: column; }
-.boot { padding: 16px; text-align: center; }
-.boot h1 { font-family: var(--hand); color: var(--pink); margin: 8px 0 0; }
-.boot-stage { flex: 1; min-height: 0; display: flex; justify-content: center; }
+body {
+  font-family: var(--ui);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--cream);
+  -webkit-tap-highlight-color: transparent;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+#app { height: 100dvh; display: flex; flex-direction: column; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+
+.btn { border: 0; border-radius: 14px; padding: 10px 16px; font-weight: 700; font-size: 14px; min-height: 44px; }
+.btn.primary { background: var(--pink); color: #fff; box-shadow: 0 3px 0 var(--pink-dark); }
+.btn.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pink-dark); }
+.btn.ghost { background: #fff; border: 1px solid var(--line); }
+
+.icon-btn {
+  width: 40px; height: 40px; flex: none;
+  border-radius: 12px; border: 1px solid var(--line); background: #fff;
+  font-size: 17px; display: grid; place-items: center;
+}
+.icon-btn:disabled { opacity: 0.35; }

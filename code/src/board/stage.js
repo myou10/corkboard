@@ -1,32 +1,95 @@
-// Bộ vẽ bảng bằng Konva. Tọa độ dùng kích thước chuẩn của tỷ lệ (xem ARCHITECTURE.md mục 4),
-// rồi co lại cho vừa khung hiển thị.
+// Bộ vẽ bảng bằng Konva.
+// - Lớp nền (bgLayer): hình nền xung quanh + khung + mặt bảng.
+// - Lớp vật (itemLayer): ảnh, sticker, chữ… (thêm ở Ngày 2).
 import Konva from 'konva';
+import { RATIOS, BOARD_AREA } from './styles.js';
+import { corkTile, gridTile, stripeTile, checkTile } from './patterns.js';
 
-export const RATIOS = {
-  phone: { width: 1080, height: 2340 },
-  desktop: { width: 1920, height: 1080 },
-};
+// Tạo ô hoa văn một lần rồi dùng lại
+let tiles;
+function getTiles() {
+  if (!tiles) tiles = { cork: corkTile(), grid: gridTile(), stripe: stripeTile(), check: checkTile() };
+  return tiles;
+}
 
-export function createBoardStage(container, ratio = 'phone') {
-  const size = RATIOS[ratio];
-  const stage = new Konva.Stage({ container, width: size.width, height: size.height });
-  const layer = new Konva.Layer();
-  stage.add(layer);
+function drawBackground(layer, board, size) {
+  const t = getTiles();
+  const base = { x: 0, y: 0, width: size.width, height: size.height, listening: false };
+  if (board.background === 'stripe-pastel') {
+    layer.add(new Konva.Rect({ ...base, fillPatternImage: t.stripe, fillPatternRepeat: 'repeat' }));
+  } else if (board.background === 'check-pastel') {
+    layer.add(new Konva.Rect({ ...base, fillPatternImage: t.check, fillPatternRepeat: 'repeat' }));
+  } else {
+    layer.add(new Konva.Rect({ ...base, fill: '#fbeff2' }));
+  }
+}
 
-  // Nền tạm + bảng bần tạm (sẽ thay bằng các kiểu bảng/nền thật ở Ngày 1)
-  layer.add(new Konva.Rect({ width: size.width, height: size.height, fill: '#fde9ee' }));
-  const m = size.width * 0.05;
+function drawBoard(layer, board, size) {
+  const t = getTiles();
+  const a = BOARD_AREA[board.ratio];
+  const x = size.width * a.x;
+  const y = size.height * a.y;
+  const w = size.width * a.w;
+  const h = size.height * a.h;
+  const isWood = board.boardStyle === 'wood-cork';
+  const frame = isWood ? 34 : 26;
+
+  // Khung (có bóng đổ nhẹ như bảng treo tường)
   layer.add(new Konva.Rect({
-    x: m, y: size.height * 0.2, width: size.width - 2 * m, height: size.height * 0.62,
-    fill: '#c9a27a', stroke: '#d9b48a', strokeWidth: 30, cornerRadius: 6,
+    x, y, width: w, height: h, cornerRadius: 8, listening: false,
+    shadowColor: '#5b4a4f', shadowBlur: 30, shadowOffsetY: 12, shadowOpacity: 0.22,
+    ...(isWood
+      ? {
+          fillLinearGradientStartPoint: { x: 0, y: 0 },
+          fillLinearGradientEndPoint: { x: w, y: h },
+          fillLinearGradientColorStops: [0, '#e6c79c', 0.5, '#d4ab7c', 1, '#c89c6c'],
+        }
+      : { fill: '#ffffff' }),
   }));
 
+  // Mặt bảng
+  layer.add(new Konva.Rect({
+    x: x + frame, y: y + frame, width: w - frame * 2, height: h - frame * 2, listening: false,
+    fillPatternImage: isWood ? t.cork : t.grid,
+    fillPatternRepeat: 'repeat',
+    stroke: isWood ? '#b98f62' : '#efe9f6',
+    strokeWidth: 3,
+  }));
+
+  return { x: x + frame, y: y + frame, width: w - frame * 2, height: h - frame * 2 };
+}
+
+export function createBoardStage(container, board) {
+  const size = RATIOS[board.ratio];
+  const stage = new Konva.Stage({ container, width: size.width, height: size.height });
+  const bgLayer = new Konva.Layer({ listening: false });
+  const itemLayer = new Konva.Layer();
+  stage.add(bgLayer, itemLayer);
+
+  drawBackground(bgLayer, board, size);
+  const surface = drawBoard(bgLayer, board, size);
+
+  // Co bảng cho vừa khung hiển thị, giữ đúng tỷ lệ
   const fit = () => {
-    const scale = Math.min(container.clientWidth / size.width, container.clientHeight / size.height);
+    const cw = container.clientWidth;
+    const ch = container.clientHeight;
+    if (!cw || !ch) return;
+    const scale = Math.min(cw / size.width, ch / size.height);
     stage.scale({ x: scale, y: scale });
-    stage.size({ width: size.width * scale, height: size.height * scale });
+    stage.size({ width: Math.floor(size.width * scale), height: Math.floor(size.height * scale) });
   };
   fit();
-  new ResizeObserver(fit).observe(container);
-  return stage;
+  const ro = new ResizeObserver(fit);
+  ro.observe(container);
+
+  return {
+    stage,
+    itemLayer,
+    surface, // vùng mặt bảng (tọa độ chuẩn) – dùng để đặt vật mới vào giữa bảng
+    size,
+    destroy() {
+      ro.disconnect();
+      stage.destroy();
+    },
+  };
 }
