@@ -9,6 +9,7 @@ import { createViewCanvas } from '../board/viewCanvas.js';
 import { isGoalComplete } from '../board/items.js';
 import { toast } from '../ui/toast.js';
 import { boardLabels } from './labels.js';
+import { openExportDialog } from '../ui/exportDialog.js';
 
 const HINT_KEY = 'cb-view-hint';
 
@@ -25,7 +26,7 @@ export function renderView(root, { go }) {
           <button type="button" data-action="edit">${t('editor.mode.edit')}</button>
           <button type="button" class="on">${t('editor.mode.view')}</button>
         </div>
-        <button type="button" class="icon-btn" title="${t('editor.export')}" aria-label="${t('editor.export')}" disabled>⬇</button>
+        <button type="button" class="icon-btn" data-action="export" title="${t('editor.export')}" aria-label="${t('editor.export')}">⬇</button>
       </header>
       <div class="editor-body">
         <div class="wallwrap">
@@ -76,6 +77,8 @@ export function renderView(root, { go }) {
       case 'back':
       case 'edit':
         return go('editor');
+      case 'export':
+        return openExportDialog(board, { labels: boardLabels() });
       case 'hint-ok':
         localStorage.setItem(HINT_KEY, '1');
         hint.hidden = true;

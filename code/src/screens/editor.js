@@ -1,6 +1,7 @@
 // Màn Trang trí (UI_DESIGN.md mục 3.2).
 // Ngày 2: ảnh, đồ trang trí; kéo / xoay / phóng to; lên trên, đổi khung, xóa; hoàn tác / làm lại.
 // Ngày 3: chữ; báo "Đã lưu"; menu ⋯ (sao lưu, khôi phục, ngôn ngữ, bảng mới, nguồn hình ảnh).
+// Ngày 4: ghi chú mặt sau ảnh, thẻ mục tiêu, nút Xem. Ngày 5: xuất hình nền PNG.
 import { t, getLang, setLang } from '../i18n/index.js';
 import {
   getBoard, findItem, addItem, updateItem, removeItem, bringToFront, replaceItems, newId,
@@ -17,6 +18,7 @@ import { toast } from '../ui/toast.js';
 import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
 import { boardLabels } from './labels.js';
+import { openExportDialog } from '../ui/exportDialog.js';
 
 const TOOLS = [
   ['photo', '🖼️'],
@@ -54,7 +56,7 @@ export function renderEditor(root, { go }) {
           <button type="button" class="on">${t('editor.mode.edit')}</button>
           <button type="button" data-action="view">${t('editor.mode.view')}</button>
         </div>
-        <button type="button" class="icon-btn" title="${t('editor.export')}" aria-label="${t('editor.export')}" disabled>⬇</button>
+        <button type="button" class="icon-btn" data-action="export" title="${t('editor.export')}" aria-label="${t('editor.export')}">⬇</button>
         <button type="button" class="icon-btn" data-action="menu" title="${t('editor.menu')}" aria-label="${t('editor.menu')}" aria-haspopup="true" aria-expanded="false">⋯</button>
         <div class="menu" id="menu" role="menu" hidden>
           <button type="button" role="menuitem" data-action="backup">💾 ${t('menu.backup')}</button>
@@ -542,6 +544,9 @@ export function renderEditor(root, { go }) {
       }
       case 'view':
         return go('view');
+      case 'export':
+        canvas.select(null);
+        return openExportDialog(board, { labels: boardLabels() });
       case 'add-text':
         return addText();
       case 'delete':

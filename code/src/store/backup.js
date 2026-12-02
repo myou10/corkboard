@@ -1,6 +1,7 @@
 // Sao lưu / khôi phục bảng bằng một file .json duy nhất (bảng + ảnh mã hóa bên trong).
 import { getImage, putImage } from './images.js';
 import { cleanBoard } from './validate.js';
+import { downloadBlob, today } from '../utils/download.js';
 
 const APP = 'corkboard';
 const MAX_FILE = 200 * 1024 * 1024; // 200MB
@@ -29,13 +30,7 @@ export async function downloadBackup(board) {
   }
   const data = { app: APP, format: 1, exportedAt: new Date().toISOString(), board, images };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `corkboard-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  downloadBlob(blob, `corkboard-${today()}.json`);
   localStorage.setItem('cb-last-backup', String(Date.now()));
 }
 

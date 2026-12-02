@@ -165,3 +165,27 @@
 }
 .view-hint[hidden] { display: none; }
 .view .wallwrap { position: relative; }
+
+/* ---------- Ngày 5: xuất hình nền ---------- */
+.export-dialog { width: min(440px, 94vw); max-height: 94vh; }
+.export-preview { display: flex; justify-content: center; margin: 12px 0 8px; }
+.export-frame {
+  position: relative; overflow: hidden; border-radius: 14px; background: var(--cream);
+  box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(91, 74, 79, 0.15);
+}
+.ratio-phone .export-frame { height: min(46vh, 380px); }
+.ratio-desktop .export-frame { width: 100%; }
+.export-frame img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.export-loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; color: var(--pink); animation: spin 1.2s linear infinite; }
+.safe-zones { position: absolute; inset: 0; pointer-events: none; }
+.export-frame.hide-safe .safe-zones { display: none; }
+.safe-zone {
+  position: absolute; background: rgba(212, 120, 155, 0.28); border: 1.5px dashed #d04a74;
+  display: grid; place-items: center;
+}
+.safe-zone span { font-size: 10px; font-weight: 700; color: #fff; background: rgba(160, 60, 95, 0.85); padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+.toggle { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; min-height: 36px; }
+.toggle input { width: 20px; height: 20px; accent-color: var(--pink); }
+.export-dialog .dialog-actions .btn.busy { opacity: 0.7; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .export-loading { animation: none; } }

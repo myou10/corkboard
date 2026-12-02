@@ -101,5 +101,21 @@
   "view.back": "Back to Decorate",
   "view.hint": "Tap a photo to flip it ✨ Tap a to-do to check it off",
   "view.gotIt": "Got it",
-  "view.allDone": "Goal complete! 🎉"
+  "view.allDone": "Goal complete! 🎉",
+  "export.title": "Export wallpaper",
+  "export.size": "Size",
+  "export.previewAlt": "Wallpaper preview",
+  "export.safe": "Show safe zones",
+  "export.safeHint": "Pink areas are where the clock and icons usually cover. They're only a guide and won't be in the downloaded image.",
+  "export.saveHint": "On a phone: open the downloaded image → Save to Photos → set as wallpaper.",
+  "export.download": "Download PNG",
+  "export.busy": "Creating image…",
+  "export.done": "Wallpaper saved 🎉",
+  "export.error": "Couldn't create the image. Try reloading the page and export again.",
+  "export.errorSmaller": "Not enough memory for a large image. Try a smaller size.",
+  "export.zone.status": "Status bar",
+  "export.zone.clock": "Clock & date",
+  "export.zone.lockButtons": "Lock screen buttons",
+  "export.zone.icons": "Icons",
+  "export.zone.taskbar": "Taskbar / Dock"
 }
