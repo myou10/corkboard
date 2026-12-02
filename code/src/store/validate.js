@@ -7,6 +7,7 @@ import { FONTS, TEXT_COLORS } from '../board/items.js';
 const num = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
 const str = (v, maxLen) => (typeof v === 'string' ? v.slice(0, maxLen) : '');
 const ID_RE = /^[a-z]+-[a-z0-9]{4,40}$/i;
+export const MAX_GOAL_ROWS = 12;
 
 function cleanItem(raw, size) {
   if (!raw || typeof raw !== 'object' || !ID_RE.test(raw.id)) return null;
@@ -37,6 +38,15 @@ function cleanItem(raw, size) {
         text: str(raw.text, 300) || ' ',
         font: FONTS[raw.font] ? raw.font : 'hand',
         color: TEXT_COLORS.includes(raw.color) ? raw.color : TEXT_COLORS[0],
+      };
+    case 'goal':
+      return {
+        ...base,
+        type: 'goal',
+        title: str(raw.title, 120),
+        checklist: Array.isArray(raw.checklist)
+          ? raw.checklist.slice(0, MAX_GOAL_ROWS).map((r) => ({ text: str(r?.text, 120), done: r?.done === true }))
+          : [],
       };
     default:
       return null; // loại vật chưa biết (vd. từ phiên bản mới hơn) → bỏ qua

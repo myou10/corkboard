@@ -7,7 +7,7 @@ import { buildItemNode } from './items.js';
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
 
-export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit }) {
+export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit, labels }) {
   const view = createBoardStage(host, board);
   const { stage, itemLayer, size } = view;
   let selectedId = null;
@@ -64,7 +64,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
   function render() {
     itemLayer.find('.item').forEach((n) => n.destroy());
     for (const item of board.items) {
-      const node = buildItemNode(item);
+      const node = buildItemNode(item, { labels });
       wire(node);
       itemLayer.add(node);
     }

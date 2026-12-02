@@ -138,3 +138,30 @@
 .dialog h3 { margin: 0 0 8px; }
 .dialog ul { padding-left: 18px; font-size: 14px; line-height: 1.6; }
 .dialog form { text-align: right; }
+
+/* ---------- Ngày 4: thẻ mục tiêu, ghi chú ảnh, màn Xem ---------- */
+.field {
+  width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; min-height: 44px;
+  font: inherit; font-size: 15px; color: var(--ink); background: #fff;
+}
+.field:focus { outline: 2px solid var(--pink); border-color: transparent; }
+.panel-hint { font-size: 12px; opacity: 0.7; margin: 10px 0 0; line-height: 1.5; }
+.goal-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.goal-row { display: flex; align-items: center; gap: 8px; }
+.goal-row .goal-check { width: 22px; height: 22px; flex: none; accent-color: var(--pink); }
+.goal-row .field { flex: 1; min-width: 0; }
+.icon-btn.small { width: 36px; height: 36px; flex: none; font-size: 14px; }
+.btn.small { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.btn.wide + .btn.wide { margin-top: 8px; }
+.dialog#noteDialog form { text-align: left; }
+.dialog#noteDialog .field { width: auto; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+.view-hint {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 5;
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 24px);
+  background: #fff; border-radius: 16px; padding: 8px 8px 8px 14px; font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(91, 74, 79, 0.2);
+}
+.view-hint[hidden] { display: none; }
+.view .wallwrap { position: relative; }

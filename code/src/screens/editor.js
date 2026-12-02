@@ -15,6 +15,8 @@ import { STICKERS, STICKER_CATS } from '../board/stickers.js';
 import { FONTS, TEXT_COLORS } from '../board/items.js';
 import { toast } from '../ui/toast.js';
 import { pickAndRestore } from '../ui/restore.js';
+import { MAX_GOAL_ROWS } from '../store/validate.js';
+import { boardLabels } from './labels.js';
 
 const TOOLS = [
   ['photo', '🖼️'],
@@ -36,7 +38,10 @@ export function renderEditor(root, { go }) {
   let decoCat = 'all';
   const textStyle = { font: 'hand', color: TEXT_COLORS[0] }; // kiểu cho chữ mới
   let textSyncedId; // vật chữ đang hiện trong ô nhập
-  let typingRecorded = false; // gõ liên tục chỉ tính 1 bước hoàn tác
+  let goalSyncedId; // thẻ mục tiêu đang hiện trong ngăn kéo
+  let liveEditFor = null; // gõ liên tục vào 1 vật chỉ tính 1 bước hoàn tác
+  const newGoalDraft = () => ({ title: '', checklist: [{ text: '', done: false }] });
+  let goalDraft = newGoalDraft(); // nội dung cho thẻ mục tiêu mới
 
   root.innerHTML = `
     <section class="screen editor">
@@ -47,7 +52,7 @@ export function renderEditor(root, { go }) {
         <span class="title"><span class="tt">${t('editor.title')}</span><span class="saved" id="saved" aria-live="polite"></span></span>
         <div class="mode" role="group">
           <button type="button" class="on">${t('editor.mode.edit')}</button>
-          <button type="button" disabled title="${t('editor.soon')}">${t('editor.mode.view')}</button>
+          <button type="button" data-action="view">${t('editor.mode.view')}</button>
         </div>
         <button type="button" class="icon-btn" title="${t('editor.export')}" aria-label="${t('editor.export')}" disabled>⬇</button>
         <button type="button" class="icon-btn" data-action="menu" title="${t('editor.menu')}" aria-label="${t('editor.menu')}" aria-haspopup="true" aria-expanded="false">⋯</button>
@@ -65,8 +70,9 @@ export function renderEditor(root, { go }) {
           <div class="empty-hint" id="emptyHint">${t('editor.empty')}</div>
           <div class="minibar" id="minibar" hidden>
             <button type="button" data-action="front">⬆ ${t('sel.front')}</button>
+            <button type="button" data-action="note" data-only="photo">📝 ${t('sel.note')}</button>
             <button type="button" data-action="frame" data-only="photo">🖼 ${t('sel.frame')}</button>
-            <button type="button" data-action="edit" data-only="text">✏️ ${t('sel.edit')}</button>
+            <button type="button" data-action="edit" data-only="text goal">✏️ ${t('sel.edit')}</button>
             <button type="button" data-action="delete">🗑 ${t('sel.delete')}</button>
           </div>
         </div>
@@ -109,7 +115,15 @@ export function renderEditor(root, { go }) {
             </div>
             <button type="button" class="btn primary wide" data-action="add-text" id="addTextBtn">＋ ${t('panel.text.add')}</button>
           </section>
-          <section class="panel" data-panel="goal"><h3>${t('tool.goal')}</h3><p class="soon">${t('panel.soon')}</p></section>
+          <section class="panel" data-panel="goal">
+            <h3 id="goalHeading">${t('panel.goal.title')}</h3>
+            <input id="goalName" class="field" maxlength="120" placeholder="${t('panel.goal.namePh')}">
+            <p class="panel-label">${t('panel.goal.rows')}</p>
+            <div class="goal-rows" id="goalRows"></div>
+            <button type="button" class="btn ghost wide" data-action="goal-add-row">＋ ${t('panel.goal.addRow')}</button>
+            <button type="button" class="btn primary wide" data-action="add-goal" id="addGoalBtn">＋ ${t('panel.goal.add')}</button>
+            <p class="panel-hint">${t('panel.goal.hint')}</p>
+          </section>
         </aside>
         <nav class="toolbar">
           ${TOOLS.map(
@@ -117,6 +131,19 @@ export function renderEditor(root, { go }) {
           ).join('')}
         </nav>
       </div>
+      <dialog class="dialog" id="noteDialog">
+        <form method="dialog">
+          <h3>📝 ${t('note.title')}</h3>
+          <p class="panel-hint">${t('note.hint')}</p>
+          <textarea id="noteText" class="text-input" rows="4" maxlength="500" placeholder="${t('note.placeholder')}"></textarea>
+          <label class="panel-label" for="noteDate">${t('note.date')}</label>
+          <input type="date" id="noteDate" class="field">
+          <div class="dialog-actions">
+            <button value="cancel" class="btn ghost">${t('dialog.cancel')}</button>
+            <button value="save" class="btn primary">${t('dialog.save')}</button>
+          </div>
+        </form>
+      </dialog>
       <dialog class="dialog" id="creditsDialog">
         <h3>${t('menu.credits')}</h3>
         <p>${t('credits.body')}</p>
@@ -136,6 +163,8 @@ export function renderEditor(root, { go }) {
   const sheet = $('#sheet');
   const menu = $('#menu');
   const textInput = $('#textInput');
+  const goalRowsEl = $('#goalRows');
+  const goalName = $('#goalName');
 
   // ---------- Bảng ----------
   // Khai báo trước: bảng gọi lại onSelect ngay trong lúc đang được tạo
@@ -144,17 +173,18 @@ export function renderEditor(root, { go }) {
     onSelect: () => {
       placeMinibar();
       syncTextPanel();
+      syncGoalPanel();
     },
     onMove: () => placeMinibar(),
     onChange: (id, patch) => commit(() => updateItem(id, patch), { rerender: false }),
-    onEdit: (id) => {
-      if (findItem(id)?.type === 'text') openTextEditor();
-    },
+    onEdit: (id) => openEditorFor(findItem(id)),
+    labels: boardLabels(),
   });
 
   /** Mọi thay đổi đi qua đây để ghi lịch sử hoàn tác. */
   function commit(fn, { rerender = true } = {}) {
     record(board.items);
+    liveEditFor = null;
     fn();
     if (rerender) canvas.render();
     refresh();
@@ -182,7 +212,7 @@ export function renderEditor(root, { go }) {
       return;
     }
     const type = selectedItem()?.type;
-    minibar.querySelectorAll('[data-only]').forEach((b) => (b.hidden = b.dataset.only !== type));
+    minibar.querySelectorAll('[data-only]').forEach((b) => (b.hidden = !b.dataset.only.split(' ').includes(type)));
     minibar.hidden = false;
     const wrap = wallwrap.getBoundingClientRect();
     const mw = minibar.offsetWidth;
@@ -241,12 +271,18 @@ export function renderEditor(root, { go }) {
   }
 
   // ---------- Chữ ----------
+  /** Gõ liên tục vào cùng một vật → chỉ ghi lịch sử 1 lần. */
+  function recordLiveEdit(id) {
+    if (liveEditFor === id) return;
+    record(board.items);
+    liveEditFor = id;
+  }
+
   function syncTextPanel() {
     const item = selectedItem();
     const id = item?.type === 'text' ? item.id : null;
     if (id === textSyncedId) return;
     textSyncedId = id;
-    typingRecorded = false;
     const style = id ? item : textStyle;
     textInput.value = id ? item.text : '';
     $('#textTitle').textContent = t(id ? 'panel.text.editTitle' : 'panel.text.title');
@@ -255,18 +291,11 @@ export function renderEditor(root, { go }) {
     root.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s.dataset.color === style.color));
   }
 
-  function openTextEditor() {
-    setPanel('text');
-    if (isDesktop()) textInput.focus();
-  }
 
   textInput.addEventListener('input', () => {
     const item = selectedItem();
     if (item?.type !== 'text') return; // chưa chọn chữ → chỉ là nội dung cho chữ mới
-    if (!typingRecorded) {
-      record(board.items);
-      typingRecorded = true;
-    }
+    recordLiveEdit(item.id);
     updateItem(item.id, { text: textInput.value || ' ' });
     canvas.render();
     refresh();
@@ -276,7 +305,6 @@ export function renderEditor(root, { go }) {
     const item = selectedItem();
     if (item?.type === 'text') {
       commit(() => updateItem(item.id, patch));
-      typingRecorded = false;
     } else {
       Object.assign(textStyle, patch);
     }
@@ -292,6 +320,119 @@ export function renderEditor(root, { go }) {
     const style = sel?.type === 'text' ? { font: sel.font, color: sel.color } : textStyle;
     addAndSelect({ id: newId('i'), type: 'text', text, ...style, scale: 1, ...spawnPoint() });
   }
+
+  // ---------- Thẻ mục tiêu ----------
+
+  /** Dữ liệu đang soạn: thẻ đang chọn, hoặc bản nháp cho thẻ mới. */
+  function goalSource() {
+    const item = selectedItem();
+    return item?.type === 'goal' ? item : goalDraft;
+  }
+
+  function drawGoalRows() {
+    const src = goalSource();
+    goalRowsEl.innerHTML = src.checklist
+      .map(
+        (r, i) => `<div class="goal-row" data-row="${i}">
+          <input type="checkbox" class="goal-check" ${r.done ? 'checked' : ''} aria-label="${esc(t('panel.goal.doneLabel'))}">
+          <input type="text" class="field goal-row-input" maxlength="120" value="${esc(r.text)}" placeholder="${esc(t('panel.goal.rowPh'))}">
+          <button type="button" class="icon-btn small" data-action="goal-del-row" aria-label="${esc(t('sel.delete'))}">✕</button>
+        </div>`,
+      )
+      .join('');
+    root.querySelector('[data-action=goal-add-row]').disabled = src.checklist.length >= MAX_GOAL_ROWS;
+  }
+
+  function syncGoalPanel() {
+    const item = selectedItem();
+    const id = item?.type === 'goal' ? item.id : null;
+    if (id === goalSyncedId) return;
+    goalSyncedId = id;
+    goalName.value = goalSource().title;
+    $('#goalHeading').textContent = t(id ? 'panel.goal.editTitle' : 'panel.goal.title');
+    $('#addGoalBtn').textContent = `＋ ${t(id ? 'panel.goal.addNew' : 'panel.goal.add')}`;
+    drawGoalRows();
+  }
+
+  /** Sửa thẻ: thẻ đang chọn → ghi lịch sử + vẽ lại; bản nháp → chỉ đổi nháp. */
+  function changeGoal(mutate, { live = false, redrawRows = false } = {}) {
+    const item = selectedItem();
+    if (item?.type === 'goal') {
+      if (live) recordLiveEdit(item.id);
+      else {
+        record(board.items);
+        liveEditFor = null;
+      }
+      const next = { title: item.title, checklist: item.checklist.map((r) => ({ ...r })) };
+      mutate(next);
+      updateItem(item.id, next);
+      canvas.render();
+      refresh();
+    } else {
+      mutate(goalDraft);
+    }
+    if (redrawRows) drawGoalRows();
+  }
+
+  goalName.addEventListener('input', () => changeGoal((g) => (g.title = goalName.value), { live: true }));
+  goalRowsEl.addEventListener('input', (e) => {
+    const row = e.target.closest('[data-row]');
+    if (!row || !e.target.classList.contains('goal-row-input')) return;
+    const i = Number(row.dataset.row);
+    changeGoal((g) => (g.checklist[i].text = e.target.value), { live: true });
+  });
+  goalRowsEl.addEventListener('change', (e) => {
+    if (!e.target.classList.contains('goal-check')) return;
+    const i = Number(e.target.closest('[data-row]').dataset.row);
+    changeGoal((g) => (g.checklist[i].done = e.target.checked));
+  });
+
+  function addGoal() {
+    const sel = selectedItem();
+    // Đang sửa một thẻ → nút này tạo thẻ MỚI trống
+    const src = sel?.type === 'goal' ? newGoalDraft() : goalDraft;
+    const checklist = src.checklist.filter((r) => r.text.trim()).map((r) => ({ text: r.text.trim(), done: r.done }));
+    addAndSelect({
+      id: newId('i'), type: 'goal', title: src.title.trim(), checklist,
+      scale: 1, ...spawnPoint(), rotation: Math.round((Math.random() - 0.5) * 6),
+    });
+    goalDraft = newGoalDraft();
+    goalSyncedId = undefined;
+    syncGoalPanel();
+  }
+
+  function openEditorFor(item) {
+    if (item?.type === 'text') {
+      setPanel('text');
+      if (isDesktop()) textInput.focus();
+    } else if (item?.type === 'goal') {
+      setPanel('goal');
+      if (isDesktop()) goalName.focus();
+    } else if (item?.type === 'photo') {
+      openNoteDialog(item);
+    }
+  }
+
+  // ---------- Ghi chú mặt sau ảnh ----------
+  const noteDialog = $('#noteDialog');
+  let noteFor = null;
+  function openNoteDialog(item) {
+    noteFor = item.id;
+    $('#noteText').value = item.back?.note || '';
+    $('#noteDate').value = item.back?.date || '';
+    noteDialog.showModal();
+  }
+  noteDialog.addEventListener('close', () => {
+    const item = noteFor && findItem(noteFor);
+    if (noteDialog.returnValue === 'save' && item) {
+      const back = { note: $('#noteText').value.trim().slice(0, 500), date: $('#noteDate').value };
+      if (back.note !== (item.back?.note || '') || back.date !== (item.back?.date || '')) {
+        commit(() => updateItem(item.id, { back }));
+        toast(t('note.saved'));
+      }
+    }
+    noteFor = null;
+  });
 
   // ---------- Ngăn kéo công cụ ----------
   function setPanel(name) {
@@ -386,7 +527,21 @@ export function renderEditor(root, { go }) {
         return;
       }
       case 'edit':
-        return openTextEditor();
+      case 'note':
+        return openEditorFor(selectedItem());
+      case 'add-goal':
+        return addGoal();
+      case 'goal-add-row':
+        changeGoal((g) => g.checklist.push({ text: '', done: false }), { redrawRows: true });
+        goalRowsEl.querySelector('.goal-row:last-child .goal-row-input')?.focus();
+        return;
+      case 'goal-del-row': {
+        const i = Number(e.target.closest('[data-row]').dataset.row);
+        changeGoal((g) => g.checklist.splice(i, 1), { redrawRows: true });
+        return;
+      }
+      case 'view':
+        return go('view');
       case 'add-text':
         return addText();
       case 'delete':
@@ -427,6 +582,8 @@ export function renderEditor(root, { go }) {
   function applyHistory(items) {
     if (!items) return;
     replaceItems(items);
+    goalSyncedId = undefined;
+    liveEditFor = null;
     textSyncedId = undefined; // nội dung chữ có thể đã đổi
     canvas.render();
     refresh();
@@ -460,6 +617,7 @@ export function renderEditor(root, { go }) {
   drawDecoGrid();
   setPanel(openPanel);
   syncTextPanel();
+  syncGoalPanel();
   refresh();
 
   // Dọn dẹp khi rời màn hình

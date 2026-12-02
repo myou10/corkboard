@@ -9,6 +9,7 @@ import './styles/editor.css';
 import { setLang, getLang } from './i18n/index.js';
 import { renderStart } from './screens/start.js';
 import { renderEditor } from './screens/editor.js';
+import { renderView } from './screens/view.js';
 import { setBoard } from './store/boardState.js';
 import { loadBoard, loadImageBlob, removeUnusedImages } from './store/db.js';
 import { putImage } from './store/images.js';
@@ -18,7 +19,7 @@ import { startAutosave } from './store/autosave.js';
 setLang(getLang());
 
 const root = document.getElementById('app');
-const screens = { start: renderStart, editor: renderEditor };
+const screens = { start: renderStart, editor: renderEditor, view: renderView };
 let cleanup = null;
 
 function go(name) {

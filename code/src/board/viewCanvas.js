@@ -1,0 +1,84 @@
+// Bảng ở chế độ Xem: không kéo được vật; chạm ảnh để lật, chạm việc trong thẻ mục tiêu để đánh dấu xong.
+// Không tự sửa dữ liệu: báo ra ngoài qua onToggleRow(id, rowIndex) để màn hình ghi lịch sử + lưu.
+import Konva from 'konva';
+import { createBoardStage } from './stage.js';
+import { buildItemNode, isGoalComplete } from './items.js';
+
+const FLIP_HALF = 0.18; // giây cho nửa vòng lật
+
+export function createViewCanvas(host, board, { labels, onToggleRow }) {
+  const view = createBoardStage(host, board);
+  const { stage, itemLayer } = view;
+  const flipped = new Set(); // ảnh đang lật mặt sau (chỉ trong phiên Xem)
+  let busy = false; // đang chạy hiệu ứng lật
+
+  function flip(node) {
+    if (busy) return;
+    busy = true;
+    const sx = node.scaleX();
+    const front = node.findOne('.front');
+    const back = node.findOne('.back');
+    node.to({
+      scaleX: 0,
+      duration: FLIP_HALF,
+      easing: Konva.Easings.EaseIn,
+      onFinish: () => {
+        const showBack = !back.visible();
+        back.visible(showBack);
+        front.visible(!showBack);
+        showBack ? flipped.add(node.id()) : flipped.delete(node.id());
+        node.to({
+          scaleX: sx,
+          duration: FLIP_HALF,
+          easing: Konva.Easings.EaseOut,
+          onFinish: () => (busy = false),
+        });
+      },
+    });
+  }
+
+  function wire(node, item) {
+    if (item.type === 'photo') {
+      node.on('click tap', () => flip(node));
+      node.on('mouseenter', () => (stage.container().style.cursor = 'pointer'));
+      node.on('mouseleave', () => (stage.container().style.cursor = ''));
+      if (flipped.has(item.id)) {
+        node.findOne('.back').visible(true);
+        node.findOne('.front').visible(false);
+      }
+    } else if (item.type === 'goal') {
+      node.find('.goal-row').forEach((row) => {
+        row.on('click tap', () => onToggleRow(item.id, row.getAttr('rowIndex')));
+        row.on('mouseenter', () => (stage.container().style.cursor = 'pointer'));
+        row.on('mouseleave', () => (stage.container().style.cursor = ''));
+      });
+    }
+  }
+
+  function render() {
+    itemLayer.find('.item').forEach((n) => n.destroy());
+    for (const item of board.items) {
+      const node = buildItemNode(item, { labels, draggable: false });
+      wire(node, item);
+      itemLayer.add(node);
+    }
+    itemLayer.batchDraw();
+  }
+
+  /** Hiệu ứng đóng tem DONE; trả về tâm thẻ theo pixel màn hình (để bắn pháo giấy). */
+  function stampDone(id) {
+    const node = itemLayer.findOne(`#${id}`);
+    const stamp = node?.findOne('.stamp');
+    if (!stamp) return null;
+    stamp.visible(true);
+    stamp.scale({ x: 2.4, y: 2.4 });
+    stamp.opacity(0);
+    stamp.to({ scaleX: 1, scaleY: 1, opacity: 1, duration: 0.35, easing: Konva.Easings.BackEaseOut });
+    const r = node.getClientRect();
+    const box = stage.content.getBoundingClientRect();
+    return { x: box.left + r.x + r.width / 2, y: box.top + r.y + r.height / 2 };
+  }
+
+  render();
+  return { render, stampDone, isGoalComplete, destroy: view.destroy };
+}
