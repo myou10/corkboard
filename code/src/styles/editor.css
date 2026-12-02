@@ -12,11 +12,13 @@
 
 .editor-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .wallwrap {
-  flex: 1; min-height: 0; position: relative; padding: 12px;
+  flex: 1; min-height: 0; min-width: 0; overflow: hidden; position: relative; padding: 12px;
   display: flex; align-items: center; justify-content: center;
   background: radial-gradient(circle at 20% 10%, #fff 0 1px, transparent 2px) 0 0 / 22px 22px, #f1e8e1;
 }
-.stage-host { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+/* min-width/height: 0 để bảng co lại được khi mở ngăn kéo bên cạnh */
+.stage-host { flex: 1 1 0; align-self: stretch; min-width: 0; min-height: 0; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; }
 .stage-host .konvajs-content { border-radius: 6px; overflow: hidden; box-shadow: 0 6px 20px rgba(91, 74, 79, 0.15); }
 
 .empty-hint {
@@ -36,6 +38,53 @@
 .tool .ic { font-size: 20px; }
 .tool.on { background: var(--pink-soft); }
 
+/* Thanh nhỏ trên vật đang chọn */
+.minibar {
+  position: absolute; left: 0; top: 0; z-index: 15;
+  display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); white-space: nowrap;
+}
+.minibar[hidden], .minibar [hidden] { display: none; }
+.minibar button { border: 0; background: none; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 10px; border-radius: 9px; min-height: 36px; }
+.minibar button:hover { background: rgba(255, 255, 255, 0.15); }
+
+/* Ngăn kéo công cụ: điện thoại = trượt lên từ dưới */
+.editor-body { position: relative; }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 64px; z-index: 20;
+  max-height: 48%; overflow: auto;
+  background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 24px rgba(91, 74, 79, 0.15);
+  padding: 8px 14px 14px; transform: translateY(120%); transition: transform 0.25s ease; visibility: hidden;
+}
+.sheet.open { transform: none; visibility: visible; }
+.grip { width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 10px; }
+.panel h3 { margin: 0 0 10px; font-size: 15px; }
+.panel-label { margin: 14px 0 6px; font-size: 12px; font-weight: 700; opacity: 0.7; }
+.soon { font-size: 13px; opacity: 0.7; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 10px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; min-height: 34px; }
+.chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.deco-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
+.deco { aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line); background: var(--cream); padding: 8px; display: grid; place-items: center; }
+.deco:hover { border-color: var(--pink); }
+.deco img { max-width: 100%; max-height: 100%; pointer-events: none; }
+.upload {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+  border: 2px dashed #e7b7c7; border-radius: 16px; padding: 16px; background: #fff7f9; text-align: center;
+}
+.upload-main { font-weight: 700; font-size: 14px; }
+.upload-sub { font-size: 12px; opacity: 0.6; }
+.upload.busy { pointer-events: none; opacity: 0.7; }
+
+/* Thông báo nổi */
+.toast {
+  position: fixed; left: 50%; top: 70px; z-index: 100; transform: translate(-50%, -10px);
+  background: #7aa889; color: #fff; font-weight: 700; font-size: 13px; padding: 10px 16px; border-radius: 99px;
+  opacity: 0; pointer-events: none; transition: 0.25s; max-width: 90vw; text-align: center;
+}
+.toast[data-kind='error'] { background: #c75d7e; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
 @media (max-width: 420px) {
   .topbar { gap: 4px; padding-left: 8px; padding-right: 8px; }
   .icon-btn { width: 36px; height: 36px; }
@@ -44,7 +93,16 @@
 
 @media (min-width: 768px) {
   .editor-body { flex-direction: row; }
-  .toolbar { order: -1; flex-direction: column; justify-content: flex-start; gap: 6px;
+  .toolbar { order: -2; flex-direction: column; justify-content: flex-start; gap: 6px;
     border-top: 0; border-right: 1px solid var(--line); padding: 12px 6px; }
   .wallwrap { padding: 24px; }
+  /* Máy tính: ngăn kéo thành cột bên trái, không che bảng */
+  .sheet {
+    position: static; order: -1; width: 290px; max-height: none; flex: none;
+    border-radius: 0; box-shadow: none; border-right: 1px solid var(--line);
+    transform: none; transition: none; display: none; padding: 16px;
+  }
+  .sheet.open { display: block; }
+  .grip { display: none; }
+  .chips { flex-wrap: wrap; }
 }

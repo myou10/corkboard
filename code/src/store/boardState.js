@@ -1,12 +1,16 @@
 // Bảng đang mở (theo cấu trúc dữ liệu ở ARCHITECTURE.md mục 4).
-// Ngày 1: chỉ giữ trong bộ nhớ. Ngày 3 sẽ tự lưu xuống IndexedDB.
+// Bảng chỉ giữ trong bộ nhớ; Ngày 3 sẽ tự lưu xuống IndexedDB.
 
 let current = null;
+const listeners = new Set();
+
+export const newId = (prefix) =>
+  `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export function newBoard({ ratio, boardStyle, background }) {
   current = {
     version: 1,
-    id: `board-${Date.now().toString(36)}`,
+    id: newId('board'),
     ratio,
     boardStyle,
     background,
@@ -17,3 +21,47 @@ export function newBoard({ ratio, boardStyle, background }) {
 }
 
 export const getBoard = () => current;
+
+/** Đăng ký nghe khi bảng thay đổi. Trả về hàm hủy đăng ký. */
+export function onBoardChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function changed() {
+  current.updatedAt = new Date().toISOString();
+  listeners.forEach((fn) => fn(current));
+}
+
+export const findItem = (id) => current?.items.find((i) => i.id === id);
+
+export function addItem(item) {
+  current.items.push(item);
+  changed();
+}
+
+export function updateItem(id, patch) {
+  const item = findItem(id);
+  if (!item) return;
+  Object.assign(item, patch);
+  changed();
+}
+
+export function removeItem(id) {
+  current.items = current.items.filter((i) => i.id !== id);
+  changed();
+}
+
+/** Đưa vật lên trên cùng (cuối mảng = lớp trên cùng). */
+export function bringToFront(id) {
+  const i = current.items.findIndex((x) => x.id === id);
+  if (i < 0 || i === current.items.length - 1) return;
+  current.items.push(current.items.splice(i, 1)[0]);
+  changed();
+}
+
+/** Thay toàn bộ danh sách vật (dùng cho hoàn tác / làm lại). */
+export function replaceItems(items) {
+  current.items = items;
+  changed();
+}

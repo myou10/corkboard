@@ -8,3 +8,4 @@ Chỉ dùng: tự vẽ, CC0, hoặc giấy phép cho phép dùng thương mại 
 | Quicksand | Font | Google Fonts, gói npm @fontsource/quicksand | Andrew Paglinawan | SIL OFL 1.1 |
 | Patrick Hand | Font | Google Fonts, gói npm @fontsource/patrick-hand | Patrick Wagesreiter | SIL OFL 1.1 |
 | Hoa văn bần, giấy kẻ ô, sọc, caro | Nền | Tự vẽ bằng code (src/board/patterns.js) | Dự án CorkBoard | Thuộc dự án |
+| 20 vật trang trí (ghim, washi, nơ, tim, sao, cỏ 4 lá, dâu, pudding, mây, hoa, thỏ, cherry, lấp lánh, note, phong bì) | Sticker SVG | Tự vẽ bằng code (src/board/stickers.js) | Dự án CorkBoard | Thuộc dự án |

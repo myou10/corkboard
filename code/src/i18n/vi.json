@@ -2,7 +2,6 @@
   "app.tagline": "Trang trí bảng ghim của riêng bạn, làm hình nền xinh xắn",
   "lang.switch": "EN",
   "lang.switchTitle": "Switch to English",
-
   "start.continue": "Tiếp tục bảng của bạn",
   "start.continueHint": "Bảng đang mở",
   "start.open": "Mở",
@@ -11,7 +10,6 @@
   "start.step.bg": "Nền xung quanh",
   "start.go": "Bắt đầu trang trí ✨",
   "start.replaceConfirm": "Tạo bảng mới sẽ thay bảng hiện tại. Tiếp tục?",
-
   "ratio.phone": "Điện thoại",
   "ratio.desktop": "Máy tính",
   "board.wood-cork": "Gỗ + bần",
@@ -19,7 +17,6 @@
   "bg.stripe-pastel": "Sọc pastel",
   "bg.check-pastel": "Caro",
   "bg.plain": "Trơn",
-
   "editor.title": "Bảng của tôi",
   "editor.back": "Quay lại",
   "editor.undo": "Hoàn tác",
@@ -30,9 +27,26 @@
   "editor.menu": "Menu",
   "editor.empty": "Chạm Ảnh hoặc Đồ trang trí để bắt đầu",
   "editor.soon": "Sắp có ✨",
-
   "tool.photo": "Ảnh",
   "tool.deco": "Đồ trang trí",
   "tool.text": "Chữ",
-  "tool.goal": "Mục tiêu"
+  "tool.goal": "Mục tiêu",
+  "panel.photo.title": "Ảnh",
+  "panel.photo.pick": "Chọn ảnh từ máy",
+  "panel.photo.privacy": "Ảnh chỉ lưu trên máy bạn",
+  "panel.photo.frame": "Khung cho ảnh mới",
+  "panel.photo.busy": "Đang nén ảnh…",
+  "frame.polaroid": "Polaroid",
+  "frame.plain": "Ảnh thường",
+  "panel.deco.title": "Đồ trang trí",
+  "cat.all": "Tất cả",
+  "cat.pin": "Ghim",
+  "cat.washi": "Washi",
+  "cat.sticker": "Sticker",
+  "cat.note": "Note",
+  "panel.soon": "Phần này sẽ có trong vài ngày tới ✨",
+  "sel.front": "Lên trên",
+  "sel.frame": "Đổi khung",
+  "sel.delete": "Xóa",
+  "toast.imgError": "Không mở được ảnh này. Thử ảnh JPG hoặc PNG nhé"
 }

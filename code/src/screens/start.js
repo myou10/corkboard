@@ -2,6 +2,7 @@
 import { t, getLang, setLang } from '../i18n/index.js';
 import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP } from '../board/styles.js';
 import { getBoard, newBoard } from '../store/boardState.js';
+import { resetHistory } from '../store/history.js';
 
 const RATIO_KEYS = ['phone', 'desktop'];
 
@@ -68,6 +69,7 @@ export function renderStart(root, { go }) {
     } else if (action === 'start') {
       if (getBoard() && !confirm(t('start.replaceConfirm'))) return;
       newBoard(choice);
+      resetHistory();
       go('editor');
     }
   };
