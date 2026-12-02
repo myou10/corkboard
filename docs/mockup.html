@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CorkBoard – Bản mẫu giao diện</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+:root{
+  --cream:#FFF8F0; --pink:#D4789B; --pink-soft:#F6D3DC; --mint:#CFE6D4; --butter:#FBE7A6;
+  --lav:#DCD3F2; --ink:#5B4A4F; --line:#EADBD3; --cork:#C9A27A; --wood:#D9B48A;
+  --ui:'Quicksand',system-ui,sans-serif; --hand:'Patrick Hand',cursive;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--ui);color:var(--ink);background:#f3ece6;min-height:100vh}
+button{font-family:inherit;color:inherit;cursor:pointer}
+
+/* ---------- thanh điều khiển bản mẫu ---------- */
+.demo-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.demo-bar .label{font-weight:700;font-size:13px;opacity:.6;margin-right:4px}
+.seg{display:inline-flex;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-weight:600;font-size:14px}
+.seg button.on{background:var(--pink);color:#fff}
+.note{max-width:900px;margin:10px auto 0;text-align:center;font-size:13px;opacity:.7;padding:0 12px}
+
+/* ---------- khung thiết bị ---------- */
+.stage{display:flex;padding:22px 12px 40px;overflow-x:auto}
+.device{margin:0 auto;background:var(--cream);box-shadow:0 18px 50px rgba(91,74,79,.18);overflow:hidden;position:relative;flex:none}
+.device.phone{width:360px;height:740px;border-radius:38px;border:10px solid #2d2628}
+.device.desktop{width:1060px;height:640px;border-radius:14px;border:1px solid #d8cdc6}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+
+/* ---------- thành phần chung ---------- */
+.topbar{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:17px;display:grid;place-items:center}
+.icon-btn:disabled{opacity:.35}
+.title{font-weight:700;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved{font-size:11px;font-weight:600;color:#7aa889;margin-left:6px}
+.btn{border:0;border-radius:14px;padding:10px 16px;font-weight:700;font-size:14px}
+.btn.primary{background:var(--pink);color:#fff;box-shadow:0 3px 0 #b65f80}
+.btn.ghost{background:#fff;border:1px solid var(--line)}
+.mode{display:inline-flex;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:2px}
+.device.phone .title{min-width:0}
+.device.phone .title .tt{display:none}
+.device.phone .topbar{gap:4px;padding:8px}
+.device.phone .icon-btn{width:36px;height:36px}
+.mode button{white-space:nowrap;border:0;background:none;border-radius:999px;padding:6px 10px;font-weight:700;font-size:12px}
+.mode button.on{background:var(--ink);color:#fff}
+
+/* ---------- hình nền + bảng bần ---------- */
+.wallwrap{flex:1;display:grid;place-items:center;padding:12px;container-type:size;min-height:0;background:
+  radial-gradient(circle at 20% 10%, #fff 0 1px, transparent 2px) 0 0/22px 22px, #f1e8e1}
+.wall{--ar:.4615;aspect-ratio:var(--ar);width:min(100cqw, 100cqh * var(--ar));position:relative;border-radius:6px;overflow:hidden;box-shadow:0 6px 20px rgba(91,74,79,.15);
+  background:repeating-linear-gradient(90deg,#fde9ee 0 18px,#fff7e8 18px 34px,#e7f3ea 34px 46px,#fff 46px 60px,#efe8fb 60px 72px)}
+.device.desktop .wall{--ar:1.7778}
+.wall.bg-check{background:
+  repeating-linear-gradient(0deg,rgba(246,211,220,.55) 0 22px,transparent 22px 44px),
+  repeating-linear-gradient(90deg,rgba(246,211,220,.55) 0 22px,transparent 22px 44px),#fffaf6}
+.wall.bg-plain{background:#fbeff2}
+.wall-title{position:absolute;left:0;right:0;top:9%;text-align:center;font-family:var(--hand);font-size:clamp(18px,7cqmin,40px);color:#a86b80;container-type:normal}
+.device.desktop .wall-title{display:none}
+.cork{position:absolute;left:5%;right:5%;top:20%;bottom:18%;border:8px solid var(--wood);border-radius:4px;container-type:size;
+  box-shadow:inset 0 0 0 2px #c79d6e,0 4px 10px rgba(0,0,0,.18);
+  background:radial-gradient(circle,#b88e63 1px,transparent 1.5px) 0 0/7px 7px,radial-gradient(circle,#dcb88f 1px,transparent 1.5px) 3px 4px/9px 9px,var(--cork)}
+.device.desktop .cork{left:5%;right:5%;top:7%;bottom:9%;border-width:10px}
+.cork.white-grid{border-color:#fff;box-shadow:inset 0 0 0 1px #eee,0 4px 10px rgba(0,0,0,.12);
+  background:linear-gradient(#e9e3f5 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,#e9e3f5 1px,transparent 1px) 0 0/14px 14px,#fffdf9}
+
+/* ---------- vật trên bảng ---------- */
+.it{position:absolute}
+.pol{width:38cqmin;aspect-ratio:.84;perspective:600px}
+.pol .inner{position:absolute;inset:0;transition:transform .6s;transform-style:preserve-3d}
+.pol.flipped .inner{transform:rotateY(180deg)}
+.pol .face{position:absolute;inset:0;backface-visibility:hidden;background:#fff;padding:7% 7% 24%;box-shadow:0 4px 9px rgba(0,0,0,.25)}
+.pol .face .photo{width:100%;height:100%;display:grid;place-items:center;font-size:15cqmin}
+.pol .face .cap{position:absolute;left:0;right:0;bottom:5%;text-align:center;font-family:var(--hand);font-size:4.6cqmin}
+.pol .back{transform:rotateY(180deg);padding:10%;background:#fffdf6;font-family:var(--hand);font-size:5cqmin;line-height:1.25;
+  background-image:repeating-linear-gradient(#fffdf6 0 5.6cqmin,#f2d9e0 5.6cqmin calc(5.6cqmin + 1px))}
+.pol .back small{display:block;margin-top:6%;font-size:4cqmin;opacity:.65}
+.p1{left:6%;top:6%;transform:rotate(-5deg)} .p2{left:54%;top:4%;transform:rotate(4deg)}
+.device.desktop .p1{left:4%;top:9%} .device.desktop .p2{left:26%;top:22%;transform:rotate(5deg)}
+.tape{position:absolute;width:42%;height:9%;left:29%;top:-4%;background:rgba(246,211,220,.85);transform:rotate(-3deg);z-index:2;
+  background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.45) 5px 9px)}
+.pin{width:5.5cqmin;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#e98aa8 14% 100%);box-shadow:1px 2px 2px rgba(0,0,0,.35);z-index:3}
+.goal{width:46cqmin;background:#fff;border-radius:3cqmin;padding:4cqmin;box-shadow:0 4px 9px rgba(0,0,0,.2);transform:rotate(2deg);left:48%;top:52%}
+.device.desktop .goal{left:52%;top:14%;width:40cqmin}
+.goal h4{margin:0 0 2.5cqmin;font-family:var(--hand);font-size:6cqmin;font-weight:400;color:#a86b80}
+.goal label{display:flex;gap:2cqmin;align-items:center;font-size:4.2cqmin;margin:1.6cqmin 0;font-weight:600}
+.goal input{width:4.5cqmin;height:4.5cqmin;accent-color:var(--pink);margin:0;pointer-events:none}
+.view-mode .goal input{pointer-events:auto;cursor:pointer}
+.goal label.done span{text-decoration:line-through;opacity:.55}
+.stamp{position:absolute;right:-4%;top:-10%;font-weight:700;font-size:7cqmin;color:#d04a74;border:.8cqmin solid #d04a74;border-radius:2cqmin;padding:.5cqmin 2cqmin;
+  transform:rotate(14deg) scale(2.4);opacity:0;transition:.35s cubic-bezier(.3,1.6,.5,1);background:rgba(255,255,255,.75)}
+.goal.complete .stamp{transform:rotate(14deg) scale(1);opacity:1}
+.sticky{width:30cqmin;aspect-ratio:1;background:var(--butter);padding:4cqmin;font-family:var(--hand);font-size:5.6cqmin;box-shadow:0 4px 8px rgba(0,0,0,.18);transform:rotate(-4deg);left:7%;top:58%}
+.device.desktop .sticky{left:78%;top:52%;width:26cqmin}
+.stk{font-size:11cqmin;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.s1{left:72%;top:42%} .s2{left:36%;top:44%} .s3{left:84%;top:88%}
+.device.desktop .s1{left:70%;top:62%} .device.desktop .s2{left:45%;top:70%} .device.desktop .s3{left:90%;top:12%}
+.txt{font-family:var(--hand);font-size:7cqmin;color:#fff;background:var(--pink);padding:.5cqmin 3cqmin;border-radius:99px;left:30%;top:89%;transform:rotate(-2deg)}
+.device.desktop .txt{left:4%;top:80%}
+
+/* chọn vật (chế độ Trang trí) */
+.sel{outline:2px dashed var(--pink);outline-offset:4px}
+.sel::before,.sel::after{content:"";position:absolute;width:10px;height:10px;background:#fff;border:2px solid var(--pink);border-radius:50%;z-index:5}
+.sel::before{left:-9px;top:-9px}.sel::after{right:-9px;bottom:-9px}
+.minibar{position:absolute;left:-4px;top:-42px;transform:rotate(5deg);display:flex;gap:2px;background:var(--ink);border-radius:12px;padding:3px;z-index:6;white-space:nowrap}
+.minibar button{border:0;background:none;color:#fff;font-size:11px;font-weight:700;padding:6px 8px;border-radius:9px}
+.minibar button:hover{background:rgba(255,255,255,.15)}
+.rot{position:absolute;left:50%;bottom:-30px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:2px solid var(--pink);display:grid;place-items:center;font-size:11px;z-index:5}
+
+/* ---------- màn Trang trí ---------- */
+.editor-body{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.toolbar{display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:6px 4px 10px;flex:none}
+.tool{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;padding:6px 8px;border-radius:12px;min-width:64px}
+.tool .ic{font-size:20px}
+.tool.on{background:var(--pink-soft)}
+.sheet{position:absolute;left:0;right:0;bottom:66px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(91,74,79,.15);padding:8px 14px 14px;transform:translateY(110%);transition:.3s;z-index:20}
+.sheet.open{transform:none}
+.grip{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:0 0 10px;font-size:14px}
+.chips{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cell{aspect-ratio:1;border-radius:12px;background:var(--cream);border:1px solid var(--line);display:grid;place-items:center;font-size:24px}
+.panel-body{display:none}.panel-body.on{display:block}
+.upload{border:2px dashed #e7b7c7;border-radius:16px;padding:16px;text-align:center;font-weight:600;font-size:13px;background:#fff7f9}
+.frames{display:flex;gap:8px;margin-top:10px}
+.frames .cell{flex:1;aspect-ratio:auto;padding:10px 4px;font-size:12px;font-weight:700}
+.frames .cell.on{border-color:var(--pink);background:var(--pink-soft)}
+.field{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:var(--hand);font-size:18px;color:var(--ink)}
+.swatches{display:flex;gap:8px;margin-top:10px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+
+/* bố cục máy tính */
+.device.desktop .editor-body{flex-direction:row}
+.device.desktop .toolbar{order:-1;flex-direction:column;justify-content:flex-start;gap:6px;border-top:0;border-right:1px solid var(--line);padding:12px 6px}
+.device.desktop .sheet{position:static;transform:none;width:280px;border-radius:0;box-shadow:none;border-right:1px solid var(--line);order:-1;display:none;overflow:auto}
+.device.desktop .sheet.open{display:block}
+.device.desktop .toolbar{order:-2}
+.device.desktop .grip{display:none}
+.device.desktop .chips{flex-wrap:wrap}
+.device.desktop .grid{grid-template-columns:repeat(4,1fr)}
+
+/* ---------- màn Bắt đầu ---------- */
+.start{overflow:auto;padding:22px 18px 18px}
+.logo{font-family:var(--hand);font-size:34px;color:var(--pink);text-align:center;margin:4px 0 0}
+.tag{text-align:center;font-size:13px;margin:2px 0 16px;opacity:.75}
+.lang{position:absolute;top:10px;right:10px;padding:6px 10px;font-size:12px}
+.continue{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:16px}
+.continue .thumb{width:44px;height:70px;border-radius:6px;background:repeating-linear-gradient(90deg,#fde9ee 0 6px,#e7f3ea 6px 12px);display:grid;place-items:center}
+.continue .thumb i{width:34px;height:40px;background:var(--cork);border:3px solid var(--wood);display:block}
+.step{margin:0 0 6px;font-size:13px;font-weight:700}
+.step b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pink);color:#fff;font-size:11px;margin-right:6px}
+.opts{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:8px;margin-bottom:16px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 6px;font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.opt.on{border-color:var(--pink);background:#fff4f7}
+.pv{border-radius:5px}
+.pv.phone{width:26px;height:50px;border:3px solid var(--ink);border-radius:6px}
+.pv.pc{width:58px;height:36px;border:3px solid var(--ink);border-radius:4px}
+.pv.b1{width:56px;height:40px;background:var(--cork);border:5px solid var(--wood)}
+.pv.b2{width:56px;height:40px;background:linear-gradient(#e9e3f5 1px,transparent 1px) 0 0/7px 7px,linear-gradient(90deg,#e9e3f5 1px,transparent 1px) 0 0/7px 7px,#fffdf9;border:5px solid #fff;box-shadow:0 0 0 1px #ddd}
+.pv.g1{width:46px;height:40px;background:repeating-linear-gradient(90deg,#fde9ee 0 6px,#fff7e8 6px 11px,#e7f3ea 11px 15px,#efe8fb 15px 20px)}
+.pv.g2{width:46px;height:40px;background:repeating-linear-gradient(0deg,rgba(246,211,220,.7) 0 7px,transparent 7px 14px),repeating-linear-gradient(90deg,rgba(246,211,220,.7) 0 7px,transparent 7px 14px),#fff}
+.pv.g3{width:46px;height:40px;background:#fbeff2;border:1px solid var(--line)}
+.device.desktop .start{padding:30px 0}
+.device.desktop .start-inner{max-width:560px;margin:0 auto}
+.start-inner > .btn.primary{width:100%;padding:14px;font-size:16px}
+.continue .btn{flex:none}
+
+/* ---------- màn Xem ---------- */
+.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:99px;white-space:nowrap;z-index:10}
+.view-mode .pol{cursor:pointer}
+.confetti{position:absolute;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:40;animation:fall 1.4s ease-out forwards}
+@keyframes fall{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+
+/* ---------- màn Xuất ---------- */
+.export-body{flex:1;display:flex;flex-direction:column;min-height:0}
+.device.desktop .export-body{flex-direction:row}
+.export-panel{background:#fff;border-top:1px solid var(--line);padding:12px 14px 14px;flex:none}
+.device.desktop .export-panel{width:300px;border-top:0;border-left:1px solid var(--line);order:2;padding:20px}
+.sizes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.switch{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;margin-bottom:12px}
+.tg{width:44px;height:26px;border-radius:99px;background:#ddd;position:relative;border:0}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on{background:var(--pink)}.tg.on::after{left:21px}
+.export-panel .btn.primary{width:100%}
+.safe{position:absolute;inset:0;pointer-events:none;display:none;z-index:30}
+.safe.on{display:block}
+.safe div{position:absolute;left:0;right:0;background:rgba(91,74,79,.42);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;border:1px dashed #fff}
+.safe .clock{top:5%;height:15%;font-size:26px}
+.safe .clock small{display:block;font-size:10px}
+.safe .dock{bottom:2%;height:9%;left:5%;right:5%;border-radius:14px}
+.safe .bar{bottom:0;height:6%;display:none}
+.device.desktop .safe .clock,.device.desktop .safe .dock{display:none}
+.device.desktop .safe .bar{display:grid}
+.toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#7aa889;color:#fff;font-weight:700;font-size:13px;padding:9px 16px;border-radius:99px;opacity:0;transition:.3s;z-index:60;white-space:nowrap}
+.toast.show{opacity:1}
+
+/* menu ⋯ */
+.menu{position:absolute;right:10px;top:58px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(91,74,79,.18);padding:6px;z-index:45;display:none;min-width:210px}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:13px}
+.menu button:hover{background:var(--cream)}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <span class="label">Màn hình:</span>
+  <div class="seg" id="screenSeg">
+    <button data-s="start" class="on">1 · Bắt đầu</button>
+    <button data-s="editor">2 · Trang trí</button>
+    <button data-s="view">3 · Xem</button>
+    <button data-s="export">4 · Xuất hình nền</button>
+  </div>
+  <span class="label">Thiết bị:</span>
+  <div class="seg" id="deviceSeg">
+    <button data-d="phone" class="on">📱 Điện thoại</button>
+    <button data-d="desktop">💻 Máy tính</button>
+  </div>
+</div>
+<p class="note">Bản mẫu giao diện để duyệt — chưa phải web thật. Ảnh và sticker chỉ là hình tạm (emoji); bản thật dùng vật trang trí tự vẽ hoặc nguồn CC0. Bấm thử: các nút công cụ ở màn 2, chạm ảnh và tích checklist ở màn 3, nút "Hiện vùng an toàn" ở màn 4.</p>
+
+<div class="stage">
+<div class="device phone" id="device">
+
+  <!-- ============ 1. BẮT ĐẦU ============ -->
+  <section class="screen start on" data-screen="start">
+    <button class="btn ghost lang">VI · EN</button>
+    <div class="start-inner">
+      <p class="logo">corkboard ✿</p>
+      <p class="tag">Trang trí bảng ghim của riêng bạn, làm hình nền xinh xắn</p>
+
+      <div class="continue">
+        <div class="thumb"><i></i></div>
+        <div style="flex:1"><div style="font-weight:700;font-size:14px">Tiếp tục bảng của bạn</div><div style="font-size:12px;opacity:.65">Sửa lần cuối: hôm nay</div></div>
+        <button class="btn primary" data-go="editor">Mở</button>
+      </div>
+
+      <p class="step"><b>1</b>Bảng dùng cho</p>
+      <div class="opts" data-group="ratio">
+        <button class="opt on" data-d="phone"><span class="pv phone"></span>Điện thoại</button>
+        <button class="opt" data-d="desktop"><span class="pv pc"></span>Máy tính</button>
+      </div>
+      <p class="step"><b>2</b>Kiểu bảng</p>
+      <div class="opts" data-group="board">
+        <button class="opt on" data-b="cork"><span class="pv b1"></span>Gỗ + bần</button>
+        <button class="opt" data-b="white-grid"><span class="pv b2"></span>Trắng + kẻ ô</button>
+      </div>
+      <p class="step"><b>3</b>Nền xung quanh</p>
+      <div class="opts" style="--n:3" data-group="bg">
+        <button class="opt on" data-g=""><span class="pv g1"></span>Sọc pastel</button>
+        <button class="opt" data-g="bg-check"><span class="pv g2"></span>Caro</button>
+        <button class="opt" data-g="bg-plain"><span class="pv g3"></span>Trơn</button>
+      </div>
+      <button class="btn primary" data-go="editor">Bắt đầu trang trí ✨</button>
+    </div>
+  </section>
+
+  <!-- ============ 2. TRANG TRÍ ============ -->
+  <section class="screen" data-screen="editor">
+    <div class="topbar">
+      <button class="icon-btn" data-go="start">←</button>
+      <button class="icon-btn" title="Hoàn tác">↶</button>
+      <button class="icon-btn" title="Làm lại" disabled>↷</button>
+      <span class="title"><span class="tt">Bảng của tôi</span><span class="saved">✓ Đã lưu</span></span>
+      <div class="mode"><button class="on">Trang trí</button><button data-go="view">Xem</button></div>
+      <button class="icon-btn" data-go="export" title="Xuất hình nền">⬇</button>
+      <button class="icon-btn" data-menu title="Menu">⋯</button>
+    </div>
+    <div class="editor-body">
+      <div class="wallwrap"><div class="wall-slot" data-edit></div></div>
+
+      <div class="sheet open" id="sheet">
+        <div class="grip"></div>
+        <div class="panel-body" data-panel="photo">
+          <h3>Ảnh</h3>
+          <div class="upload">📷 Chọn ảnh từ máy<br><span style="font-weight:500;opacity:.6;font-size:12px">Ảnh chỉ lưu trên máy bạn</span></div>
+          <div class="frames"><button class="cell on">Polaroid</button><button class="cell">Ảnh thường</button></div>
+        </div>
+        <div class="panel-body on" data-panel="deco">
+          <h3>Đồ trang trí</h3>
+          <div class="chips"><button class="chip on">Tất cả</button><button class="chip">Ghim</button><button class="chip">Washi</button><button class="chip">Sticker</button><button class="chip">Note</button></div>
+          <div class="grid">
+            <div class="cell">📌</div><div class="cell">🎀</div><div class="cell">🍮</div><div class="cell">🐰</div><div class="cell">🍀</div>
+            <div class="cell">⭐</div><div class="cell">🍓</div><div class="cell">💌</div><div class="cell">🌷</div><div class="cell">🧸</div>
+          </div>
+        </div>
+        <div class="panel-body" data-panel="text">
+          <h3>Chữ</h3>
+          <input class="field" value="2027 ✨ năm của mình">
+          <div class="chips" style="margin-top:10px"><button class="chip on" style="font-family:var(--hand)">Viết tay</button><button class="chip">Tròn gọn</button></div>
+          <div class="swatches"><span class="sw" style="background:#5B4A4F"></span><span class="sw" style="background:#D4789B"></span><span class="sw" style="background:#7aa889"></span><span class="sw" style="background:#9b8bd0"></span><span class="sw" style="background:#fff"></span></div>
+        </div>
+        <div class="panel-body" data-panel="goal">
+          <h3>Thẻ mục tiêu</h3>
+          <input class="field" value="Học IELTS 7.0">
+          <p style="font-size:12px;opacity:.7;margin:8px 0">Thêm việc nhỏ cần làm. Ở chế độ Xem, tích hết sẽ được đóng tem DONE 🎉</p>
+          <button class="btn ghost" style="width:100%">+ Thêm việc</button>
+        </div>
+      </div>
+
+      <nav class="toolbar">
+        <button class="tool" data-p="photo"><span class="ic">🖼️</span>Ảnh</button>
+        <button class="tool on" data-p="deco"><span class="ic">🎀</span>Đồ trang trí</button>
+        <button class="tool" data-p="text"><span class="ic">🔤</span>Chữ</button>
+        <button class="tool" data-p="goal"><span class="ic">🎯</span>Mục tiêu</button>
+      </nav>
+    </div>
+    <div class="menu" id="menu">
+      <button>💾 Sao lưu bảng (tải file)</button>
+      <button>📂 Khôi phục từ file</button>
+      <button>🌐 Ngôn ngữ: Tiếng Việt</button>
+      <button>🆕 Tạo bảng mới</button>
+      <button>📜 Nguồn hình ảnh</button>
+    </div>
+  </section>
+
+  <!-- ============ 3. XEM ============ -->
+  <section class="screen view-mode" data-screen="view">
+    <div class="topbar">
+      <button class="icon-btn" data-go="editor">←</button>
+      <span class="title">Bảng của tôi</span>
+      <div class="mode"><button data-go="editor">Trang trí</button><button class="on">Xem</button></div>
+      <button class="icon-btn" data-go="export">⬇</button>
+    </div>
+    <div class="wallwrap" style="position:relative"><div class="wall-slot" data-view></div>
+      <div class="hint" id="hint">Chạm vào ảnh để lật ✨</div>
+    </div>
+  </section>
+
+  <!-- ============ 4. XUẤT ============ -->
+  <section class="screen" data-screen="export">
+    <div class="topbar">
+      <button class="icon-btn" data-go="editor">←</button>
+      <span class="title">Xuất hình nền</span>
+    </div>
+    <div class="export-body">
+      <div class="wallwrap"><div class="wall-slot" data-export></div></div>
+      <div class="export-panel">
+        <div style="font-weight:700;font-size:13px">Kích thước</div>
+        <div class="sizes" id="sizes"></div>
+        <div class="switch">Hiện vùng an toàn <button class="tg on" id="safeTg"></button></div>
+        <p style="font-size:11px;opacity:.65;margin:-6px 0 12px">Vùng xám = chỗ bị đồng hồ / thanh icon che. Không có trong ảnh tải về.</p>
+        <button class="btn primary" id="dl">Tải ảnh PNG</button>
+      </div>
+    </div>
+    <div class="toast" id="toast">Đã lưu hình nền 🎉</div>
+  </section>
+
+</div>
+</div>
+
+<template id="wallTpl">
+  <div class="wall">
+    <div class="wall-title">my 2027 board ♡</div>
+    <div class="cork">
+      <div class="it pol p1"><div class="tape"></div><div class="inner">
+        <div class="face"><div class="photo" style="background:linear-gradient(135deg,#f9dbe4,#e9e1f7)">🐰</div><div class="cap">bé thỏ nhà mình</div></div>
+        <div class="face back">Ngày đầu đón bé về, bé sợ cả cái gối 🥹<small>20/11/2026</small></div>
+      </div></div>
+      <div class="it pol p2"><div class="it pin" style="left:44%;top:1%"></div><div class="inner">
+        <div class="face"><div class="photo" style="background:linear-gradient(135deg,#dff0e4,#fbefc9)">🌸</div><div class="cap">Đà Lạt</div></div>
+        <div class="face back">Chuyến đi cùng hội bạn, trời lạnh mà vui ghê<small>02/10/2026</small></div>
+      </div></div>
+      <div class="it goal"><div class="stamp">DONE ✓</div>
+        <h4>🎯 Học IELTS 7.0</h4>
+        <label class="done"><input type="checkbox" checked><span>Đăng ký khóa học</span></label>
+        <label><input type="checkbox"><span>Học 30 từ / ngày</span></label>
+        <label><input type="checkbox"><span>Thi thử</span></label>
+      </div>
+      <div class="it sticky">2027 ✨<br>năm của mình</div>
+      <div class="it stk s1">🍮</div><div class="it stk s2">🍀</div><div class="it stk s3">⭐</div>
+      <div class="it txt">be kind ♡</div>
+    </div>
+    <div class="safe on"><div class="clock">9:41<small>Thứ Tư, 2 tháng 12</small></div><div class="dock">thanh icon</div><div class="bar">thanh tác vụ</div></div>
+  </div>
+</template>
+
+<script>
+const device = document.getElementById('device');
+const state = { board:'cork', bg:'' };
+
+function buildWall(slot, mode){
+  slot.innerHTML = '';
+  const w = document.getElementById('wallTpl').content.firstElementChild.cloneNode(true);
+  if (state.bg) w.classList.add(state.bg);
+  if (state.board === 'white-grid') w.querySelector('.cork').classList.add('white-grid');
+  if (mode !== 'export') w.querySelector('.safe').remove();
+  if (mode === 'edit'){
+    const p = w.querySelector('.p1');
+    p.classList.add('sel');
+    p.insertAdjacentHTML('beforeend','<div class="minibar"><button>⬆ Lên trên</button><button>✏️ Ghi chú</button><button>🗑 Xóa</button></div><div class="rot">↻</div>');
+  }
+  if (mode === 'view') wireView(w);
+  slot.replaceWith(w);
+  w.dataset.slot = mode;
+}
+function renderWalls(){
+  document.querySelectorAll('.wall[data-slot]').forEach(w=>{
+    const s=document.createElement('div'); s.className='wall-slot'; s.setAttribute('data-'+w.dataset.slot,''); w.replaceWith(s);
+  });
+  buildWall(document.querySelector('[data-edit]'),'edit');
+  buildWall(document.querySelector('[data-view]'),'view');
+  buildWall(document.querySelector('[data-export]'),'export');
+  syncSafe();
+}
+
+function wireView(w){
+  w.querySelectorAll('.pol').forEach(p=>p.addEventListener('click',()=>{
+    p.classList.toggle('flipped'); document.getElementById('hint').style.display='none';
+  }));
+  const goal = w.querySelector('.goal');
+  goal.querySelectorAll('input').forEach(cb=>cb.addEventListener('change',()=>{
+    cb.parentElement.classList.toggle('done', cb.checked);
+    const all = [...goal.querySelectorAll('input')].every(c=>c.checked);
+    const was = goal.classList.contains('complete');
+    goal.classList.toggle('complete', all);
+    if (all && !was) confetti(goal);
+  }));
+}
+function confetti(el){
+  const host = el.closest('.wallwrap'); const r = el.getBoundingClientRect(), h = host.getBoundingClientRect();
+  const colors=['#D4789B','#F6D3DC','#CFE6D4','#FBE7A6','#DCD3F2'];
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.left=(r.left-h.left+r.width/2)+'px'; c.style.top=(r.top-h.top+r.height/3)+'px';
+    c.style.background=colors[i%5];
+    c.style.setProperty('--dx',(Math.random()*240-120)+'px'); c.style.setProperty('--dy',(Math.random()*-160+60)+'px');
+    host.appendChild(c); setTimeout(()=>c.remove(),1500);
+  }
+}
+
+function go(s){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.dataset.screen===s));
+  document.querySelectorAll('#screenSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+  document.getElementById('menu').classList.remove('open');
+}
+function setDevice(d){
+  device.className='device '+d;
+  document.querySelectorAll('#deviceSeg button').forEach(b=>b.classList.toggle('on',b.dataset.d===d));
+  document.querySelectorAll('[data-group="ratio"] .opt').forEach(b=>b.classList.toggle('on',b.dataset.d===d));
+  const sizes = d==='phone' ? ['1080×2340','1170×2532'] : ['1920×1080','2560×1440'];
+  document.getElementById('sizes').innerHTML = sizes.map((s,i)=>`<button class="chip${i?'':' on'}">${s}</button>`).join('');
+}
+
+document.getElementById('screenSeg').onclick=e=>{const b=e.target.closest('button'); if(b) go(b.dataset.s)};
+document.getElementById('deviceSeg').onclick=e=>{const b=e.target.closest('button'); if(b) setDevice(b.dataset.d)};
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){go(g.dataset.go);return}
+  if(e.target.closest('[data-menu]')){document.getElementById('menu').classList.toggle('open');return}
+  const opt=e.target.closest('.opt');
+  if(opt){
+    const grp=opt.parentElement.dataset.group;
+    opt.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===opt));
+    if(grp==='ratio') setDevice(opt.dataset.d);
+    if(grp==='board'){state.board=opt.dataset.b; renderWalls()}
+    if(grp==='bg'){state.bg=opt.dataset.g; renderWalls()}
+  }
+  const t=e.target.closest('.tool');
+  if(t){
+    const sheet=document.getElementById('sheet'); const same=t.classList.contains('on')&&sheet.classList.contains('open');
+    document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('on',x===t&&!same));
+    sheet.classList.toggle('open',!same);
+    document.querySelectorAll('.panel-body').forEach(p=>p.classList.toggle('on',p.dataset.panel===t.dataset.p));
+  }
+  const chip=e.target.closest('.chip');
+  if(chip) chip.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===chip));
+  const fr=e.target.closest('.frames .cell');
+  if(fr) fr.parentElement.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on',c===fr));
+});
+const safeTg=document.getElementById('safeTg');
+function syncSafe(){const s=document.querySelector('[data-slot="export"] .safe'); if(s) s.classList.toggle('on',safeTg.classList.contains('on'))}
+safeTg.onclick=()=>{safeTg.classList.toggle('on');syncSafe()};
+document.getElementById('dl').onclick=()=>{const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)};
+
+setDevice('phone');
+renderWalls();
+</script>
+</body>
+</html>

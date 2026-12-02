@@ -1,0 +1,20 @@
+/* Biến màu và font chung – xem docs/UI_DESIGN.md */
+:root {
+  --cream: #fff8f0;
+  --pink: #d4789b;
+  --pink-soft: #f6d3dc;
+  --mint: #cfe6d4;
+  --butter: #fbe7a6;
+  --lav: #dcd3f2;
+  --ink: #5b4a4f;
+  --line: #eadbd3;
+  --ui: 'Quicksand', system-ui, sans-serif;
+  --hand: 'Patrick Hand', cursive;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: var(--ui); color: var(--ink); background: var(--cream); }
+#app { height: 100%; display: flex; flex-direction: column; }
+.boot { padding: 16px; text-align: center; }
+.boot h1 { font-family: var(--hand); color: var(--pink); margin: 8px 0 0; }
+.boot-stage { flex: 1; min-height: 0; display: flex; justify-content: center; }
