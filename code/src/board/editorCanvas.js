@@ -6,6 +6,54 @@ import { buildItemNode } from './items.js';
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
+const PINK = '#d4789b';
+const ROTATE_SIZE = 30; // nút xoay to hơn nút góc, có icon ↻ để dễ nhận ra
+
+/** Vẽ icon mũi tên xoay vòng (↻) màu trắng trên nền tròn hồng. */
+function drawRotateIcon(ctx, shape) {
+  const s = shape.width();
+  const c = s / 2;
+  ctx.beginPath();
+  ctx.arc(c, c, c, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.fillStrokeShape(shape);
+  // cung tròn ~3/4 vòng + đầu mũi tên
+  const r = s * 0.24;
+  const start = -Math.PI * 0.35;
+  const end = Math.PI * 1.25;
+  ctx.beginPath();
+  ctx.arc(c, c, r, start, end);
+  ctx.setAttr('strokeStyle', '#fff');
+  ctx.setAttr('lineWidth', 2.4);
+  ctx.setAttr('lineCap', 'round');
+  ctx.stroke();
+  const ex = c + r * Math.cos(start);
+  const ey = c + r * Math.sin(start);
+  const h = s * 0.17;
+  ctx.beginPath();
+  ctx.moveTo(ex - h * 0.15, ey - h);
+  ctx.lineTo(ex + h * 0.25, ey + h * 0.1);
+  ctx.lineTo(ex - h, ey + h * 0.15);
+  ctx.closePath();
+  ctx.setAttr('fillStyle', '#fff');
+  ctx.fill();
+}
+
+function styleAnchor(anchor) {
+  if (!anchor.hasName('rotater')) return;
+  anchor.width(ROTATE_SIZE);
+  anchor.height(ROTATE_SIZE);
+  anchor.offsetX(ROTATE_SIZE / 2);
+  anchor.offsetY(ROTATE_SIZE / 2);
+  anchor.fill(PINK);
+  anchor.stroke('#fff');
+  anchor.strokeWidth(2);
+  anchor.shadowColor('#3d2f33');
+  anchor.shadowBlur(6);
+  anchor.shadowOpacity(0.25);
+  anchor.shadowOffsetY(2);
+  anchor.sceneFunc(drawRotateIcon);
+}
 
 export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit, labels }) {
   const view = createBoardStage(host, board);
@@ -25,9 +73,11 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     borderStroke: '#d4789b',
     borderStrokeWidth: 2,
     borderDash: [8, 6],
-    rotateAnchorOffset: 36,
+    rotateAnchorOffset: 40,
+    rotateAnchorCursor: 'grab',
     padding: 6,
     ignoreStroke: true,
+    anchorStyleFunc: styleAnchor,
     // Không cho vật nhỏ/lớn quá mức
     boundBoxFunc(oldBox, newBox) {
       const node = tr.nodes()[0];
@@ -96,10 +146,16 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     getSelectedScreenRect() {
       const node = selectedId && itemLayer.findOne(`#${selectedId}`);
       if (!node) return null;
+      // Gộp khung vật với nút xoay → thanh nhỏ đặt ra ngoài, không che nút xoay
       const r = node.getClientRect();
+      const rot = tr.findOne('.rotater')?.getClientRect();
+      const x1 = Math.min(r.x, rot?.x ?? r.x);
+      const y1 = Math.min(r.y, rot?.y ?? r.y);
+      const x2 = Math.max(r.x + r.width, rot ? rot.x + rot.width : 0);
+      const y2 = Math.max(r.y + r.height, rot ? rot.y + rot.height : 0);
       // stage.content = khung canvas thật (nằm giữa khung chứa), getClientRect tính từ đó
       const box = stage.content.getBoundingClientRect();
-      return { left: box.left + r.x, top: box.top + r.y, width: r.width, height: r.height };
+      return { left: box.left + x1, top: box.top + y1, width: x2 - x1, height: y2 - y1 };
     },
     surface: view.surface,
     size,

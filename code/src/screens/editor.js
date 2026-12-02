@@ -220,7 +220,7 @@ export function renderEditor(root, { go }) {
     const mw = minibar.offsetWidth;
     const mh = minibar.offsetHeight;
     let left = rect.left - wrap.left + rect.width / 2 - mw / 2;
-    let top = rect.top - wrap.top - mh - 46; // chừa chỗ cho nút xoay
+    let top = rect.top - wrap.top - mh - 10; // rect đã gồm cả nút xoay
     if (top < 6) top = rect.top - wrap.top + rect.height + 12; // không đủ chỗ phía trên → đặt phía dưới
     left = Math.max(6, Math.min(wrap.width - mw - 6, left));
     top = Math.max(6, Math.min(wrap.height - mh - 6, top));
