@@ -62,3 +62,22 @@
 ## 6. Kết luận
 
 10/10 tiêu chí đạt trên trình duyệt Chrome máy tính (khung điện thoại và máy tính). **Đủ điều kiện sang Ngày 7** (triển khai GitHub Pages), với điều kiện thử lại N2, N5, N7 trên điện thoại thật ngay sau khi triển khai.
+
+## 7. Kiểm tra sau triển khai (Ngày 7)
+
+- **Link:** https://myou10.github.io/corkboard/ (GitHub Pages, HTTPS, miễn phí)
+- **Triển khai:** GitHub Actions `deploy.yml`, lần chạy đầu thành công (commit `7b44177`)
+
+| Kiểm tra trên bản thật | Kết quả |
+|---|---|
+| Mở trang qua HTTPS | ✅ Trang tải xong khoảng 1,9 giây (mạng có dây, chưa đo trên 4G) |
+| Tạo bảng, thêm sticker / chữ / thẻ mục tiêu, vào chế độ Xem | ✅ |
+| Xuất ảnh 1080×2340 | ✅ đúng kích thước (đã chặn tải file thật) |
+| Font Quicksand + Patrick Hand tải được | ✅ |
+| Tải lại trang, bảng còn nguyên | ✅ |
+| Lỗi trong console | ✅ không có |
+| Chỉ tải tài nguyên từ chính web | ✅ chỉ `myou10.github.io` |
+
+Dữ liệu thử đã được xóa khỏi trình duyệt kiểm thử sau khi thử xong.
+
+**Còn chờ người dùng thử trên điện thoại thật:** N2 (kéo/xoay bằng ngón tay), N5 (xuất ảnh trên Safari iPhone), N7 (lật ảnh, tem DONE).

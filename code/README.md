@@ -3,7 +3,9 @@
 Web trang trí cork board / vision board và xuất hình nền cho điện thoại, máy tính.
 Chạy hoàn toàn trên trình duyệt: không có máy chủ, ảnh của người dùng không rời khỏi máy họ.
 
-Tài liệu: `../docs/` (PRD, ARCHITECTURE, UI_DESIGN, mockup.html).
+**Web đang chạy:** https://myou10.github.io/corkboard/
+
+Tài liệu: `../docs/` (PRD, ARCHITECTURE, UI_DESIGN, TEST_REPORT, mockup.html).
 
 ## Chạy thử trên máy
 Cần Node.js 20 trở lên.
@@ -13,14 +15,21 @@ npm install
 npm run dev      # mở http://localhost:5180
 ```
 
-## Đóng gói để đưa lên mạng
+## Đóng gói và đưa lên mạng
 ```
-npm run build    # kết quả nằm trong thư mục dist/
+npm run build    # thử đóng gói trên máy; kết quả nằm trong dist/
 ```
+Triển khai là **tự động**: mỗi lần đẩy code lên nhánh `main`, GitHub Actions
+(`../.github/workflows/deploy.yml`) build lại và đưa lên GitHub Pages sau khoảng 1–2 phút.
+Theo dõi ở tab **Actions** của repo; có thể chạy tay bằng nút *Run workflow*.
+
+**Quay lại bản cũ khi bản mới bị lỗi:** `git revert <mã commit lỗi>` rồi `git push`
+→ Pages tự triển khai lại bản trước đó.
 
 ## Cấu trúc
 - `src/main.js` – khởi động app
-- `src/screens/` – các màn hình: Bắt đầu, Trang trí, Xem, Xuất
+- `src/screens/` – các màn hình: Bắt đầu, Trang trí, Xem
+- `src/ui/` – thông báo, hộp thoại Xuất hình nền, khôi phục
 - `src/board/` – bộ vẽ bảng (Konva), các loại vật, xuất ảnh
 - `src/store/` – lưu trên máy (IndexedDB), sao lưu, hoàn tác
 - `src/i18n/` – song ngữ Việt / Anh
