@@ -41,3 +41,5 @@
 .pv-bg-plain { width: 46px; height: 40px; background: #fbeff2; border: 1px solid var(--line); }
 
 .btn.big { width: 100%; padding: 14px; font-size: 16px; margin-top: 4px; }
+.link-btn { display: block; margin: 14px auto 0; border: 0; background: none; font-weight: 700; font-size: 14px; color: var(--pink-dark); padding: 10px; min-height: 44px; }
+.link-btn:hover { text-decoration: underline; }

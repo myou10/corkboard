@@ -88,6 +88,7 @@ MVP không có database. Mỗi bảng là **một khối dữ liệu JSON**, lư
 }
 ```
 
+- **Cập nhật khi lập trình (Ngày 2–3):** vật ảnh có thêm `aspect` (tỉ lệ rộng/cao, để vẽ khung "Ảnh thường" ngay cả khi ảnh chưa tải xong); vật chữ có `font` (`hand` | `round`) và `color` (một trong 6 màu cố định). Dữ liệu đọc từ máy hoặc từ file sao lưu luôn được kiểm tra và làm sạch (`src/store/validate.js`): bỏ vật lạ, giới hạn số, độ dài chữ.
 - **Ảnh** được lưu riêng trong IndexedDB theo `imageId`, ở dạng đã nén (cạnh dài tối đa khoảng 1600px, JPEG/WebP). Bảng chỉ lưu mã tham chiếu tới ảnh.
 - **File sao lưu** gồm bảng JSON và ảnh mã hóa sẵn bên trong, chỉ một file `.json` duy nhất.
 - **Tọa độ** tính theo kích thước "chuẩn" của tỷ lệ đã chọn (ví dụ điện thoại 1080×2340). Nhờ vậy màn hình to hay nhỏ đều hiện giống nhau, và xuất ảnh luôn đúng.

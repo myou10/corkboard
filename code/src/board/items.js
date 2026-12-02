@@ -92,8 +92,43 @@ function buildSticker(group, item, w, h) {
   attachImage(pic, getStickerImage(item.assetId));
 }
 
+// ---------- Chữ ----------
+export const FONTS = {
+  hand: { family: 'Patrick Hand', style: 'normal', size: 96 },
+  round: { family: 'Quicksand', style: 'bold', size: 80 },
+};
+export const TEXT_COLORS = ['#5b4a4f', '#d4789b', '#6ea882', '#8f7dc9', '#a0714f', '#ffffff'];
+
+function makeText(item) {
+  const f = FONTS[item.font] || FONTS.hand;
+  const isLight = (item.color || '').toLowerCase() === '#ffffff';
+  return new Konva.Text({
+    text: item.text || ' ',
+    fontFamily: f.family,
+    fontStyle: f.style,
+    fontSize: f.size,
+    lineHeight: 1.15,
+    align: 'center',
+    fill: item.color || '#5b4a4f',
+    padding: 8,
+    // chữ trắng cần bóng nhẹ để đọc được trên nền sáng
+    shadowColor: '#3d2f33',
+    shadowBlur: isLight ? 8 : 0,
+    shadowOpacity: isLight ? 0.45 : 0,
+    shadowOffsetY: isLight ? 2 : 0,
+  });
+}
+
 export function buildItemNode(item) {
-  const { w, h } = itemSize(item);
+  let textNode = null;
+  let size;
+  if (item.type === 'text') {
+    textNode = makeText(item);
+    size = { w: textNode.width(), h: textNode.height() };
+  } else {
+    size = itemSize(item);
+  }
+  const { w, h } = size;
   const group = new Konva.Group({
     id: item.id,
     name: 'item',
@@ -109,5 +144,6 @@ export function buildItemNode(item) {
   group.setAttr('baseW', w); // bề rộng gốc, dùng giới hạn phóng to/thu nhỏ
   if (item.type === 'photo') buildPhoto(group, item, w, h);
   else if (item.type === 'sticker') buildSticker(group, item, w, h);
+  else if (textNode) group.add(textNode);
   return group;
 }

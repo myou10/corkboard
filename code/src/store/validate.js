@@ -1,0 +1,61 @@
+// Kiểm tra và làm sạch dữ liệu bảng đọc từ máy hoặc từ file sao lưu.
+// File sao lưu có thể bị sửa tay / hỏng → chỉ giữ những trường hợp lệ, bỏ vật lạ.
+import { RATIOS, BOARD_STYLES, BACKGROUNDS } from '../board/styles.js';
+import { getSticker } from '../board/stickers.js';
+import { FONTS, TEXT_COLORS } from '../board/items.js';
+
+const num = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
+const str = (v, maxLen) => (typeof v === 'string' ? v.slice(0, maxLen) : '');
+const ID_RE = /^[a-z]+-[a-z0-9]{4,40}$/i;
+
+function cleanItem(raw, size) {
+  if (!raw || typeof raw !== 'object' || !ID_RE.test(raw.id)) return null;
+  const base = {
+    id: raw.id,
+    x: num(raw.x, 0, size.width, size.width / 2),
+    y: num(raw.y, 0, size.height, size.height / 2),
+    rotation: num(raw.rotation, -360, 360, 0),
+    scale: num(raw.scale, 0.25, 4, 1),
+  };
+  switch (raw.type) {
+    case 'photo':
+      if (!ID_RE.test(raw.imageId)) return null;
+      return {
+        ...base,
+        type: 'photo',
+        frame: raw.frame === 'plain' ? 'plain' : 'polaroid',
+        imageId: raw.imageId,
+        aspect: num(raw.aspect, 0.1, 10, 1),
+        back: { note: str(raw.back?.note, 500), date: str(raw.back?.date, 20) },
+      };
+    case 'sticker':
+      return getSticker(raw.assetId) ? { ...base, type: 'sticker', assetId: raw.assetId } : null;
+    case 'text':
+      return {
+        ...base,
+        type: 'text',
+        text: str(raw.text, 300) || ' ',
+        font: FONTS[raw.font] ? raw.font : 'hand',
+        color: TEXT_COLORS.includes(raw.color) ? raw.color : TEXT_COLORS[0],
+      };
+    default:
+      return null; // loại vật chưa biết (vd. từ phiên bản mới hơn) → bỏ qua
+  }
+}
+
+/** Trả về bảng đã làm sạch, hoặc null nếu dữ liệu không dùng được. */
+export function cleanBoard(raw) {
+  if (!raw || typeof raw !== 'object' || raw.version !== 1) return null;
+  if (!RATIOS[raw.ratio]) return null;
+  const size = RATIOS[raw.ratio];
+  const items = Array.isArray(raw.items) ? raw.items.slice(0, 300).map((i) => cleanItem(i, size)).filter(Boolean) : [];
+  return {
+    version: 1,
+    id: ID_RE.test(raw.id) ? raw.id : `board-${Date.now().toString(36)}`,
+    ratio: raw.ratio,
+    boardStyle: BOARD_STYLES.includes(raw.boardStyle) ? raw.boardStyle : BOARD_STYLES[0],
+    background: BACKGROUNDS.includes(raw.background) ? raw.background : BACKGROUNDS[0],
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
+    items,
+  };
+}

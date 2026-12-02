@@ -17,7 +17,14 @@ export function newBoard({ ratio, boardStyle, background }) {
     updatedAt: new Date().toISOString(),
     items: [],
   };
+  changed();
   return current;
+}
+
+/** Mở một bảng có sẵn (đọc từ máy hoặc từ file sao lưu – đã kiểm tra hợp lệ). */
+export function setBoard(board) {
+  current = board;
+  changed();
 }
 
 export const getBoard = () => current;

@@ -7,7 +7,7 @@ import { buildItemNode } from './items.js';
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
 
-export function createEditorCanvas(host, board, { onSelect, onChange, onMove }) {
+export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit }) {
   const view = createBoardStage(host, board);
   const { stage, itemLayer, size } = view;
   let selectedId = null;
@@ -44,6 +44,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove }) 
     const id = node.id();
     node.on('mousedown touchstart', () => select(id));
     node.on('dragstart', () => select(id));
+    node.on('dblclick dbltap', () => onEdit?.(id)); // chạm 2 lần → sửa (vd. chữ)
     node.on('dragmove transform', () => onMove?.());
     node.on('dragend', () => {
       node.position({ x: clamp(node.x(), size.width), y: clamp(node.y(), size.height) });

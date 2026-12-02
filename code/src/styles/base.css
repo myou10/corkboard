@@ -42,3 +42,4 @@ button:disabled { cursor: not-allowed; }
   font-size: 17px; display: grid; place-items: center;
 }
 .icon-btn:disabled { opacity: 0.35; }
+.boot-loading { flex: 1; display: grid; place-items: center; font-size: 40px; color: var(--pink); }

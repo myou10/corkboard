@@ -3,6 +3,7 @@ import { t, getLang, setLang } from '../i18n/index.js';
 import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP } from '../board/styles.js';
 import { getBoard, newBoard } from '../store/boardState.js';
 import { resetHistory } from '../store/history.js';
+import { pickAndRestore } from '../ui/restore.js';
 
 const RATIO_KEYS = ['phone', 'desktop'];
 
@@ -44,6 +45,7 @@ export function renderStart(root, { go }) {
           <p class="step"><b>3</b>${t('start.step.bg')}</p>
           ${optionGroup('background', BACKGROUNDS, 'bg', 'pv-bg')}
           <button type="button" class="btn primary big" data-action="start">${t('start.go')}</button>
+          <button type="button" class="link-btn" data-action="restore">📂 ${t('start.restore')}</button>
         </div>
       </section>`;
   };
@@ -64,6 +66,8 @@ export function renderStart(root, { go }) {
     if (action === 'lang') {
       setLang(getLang() === 'vi' ? 'en' : 'vi');
       draw();
+    } else if (action === 'restore') {
+      pickAndRestore(() => go('editor'));
     } else if (action === 'continue') {
       go('editor');
     } else if (action === 'start') {

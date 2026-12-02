@@ -106,3 +106,35 @@
   .grip { display: none; }
   .chips { flex-wrap: wrap; }
 }
+
+/* ---------- Ngày 3: chữ, menu, đã lưu, hộp thoại ---------- */
+.topbar { position: relative; z-index: 30; }
+.saved { margin-left: 8px; font-size: 11px; font-weight: 700; color: #6ea882; opacity: 0; transition: opacity 0.4s; }
+.saved.show { opacity: 1; }
+
+.menu {
+  position: absolute; right: 8px; top: calc(100% + 6px); min-width: 230px; z-index: 40;
+  background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 6px;
+  box-shadow: 0 10px 30px rgba(91, 74, 79, 0.18);
+}
+.menu[hidden] { display: none; }
+.menu button { display: block; width: 100%; text-align: left; border: 0; background: none;
+  padding: 11px 12px; border-radius: 10px; font-weight: 600; font-size: 14px; min-height: 44px; }
+.menu button:hover { background: var(--cream); }
+
+.text-input {
+  width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  font-family: var(--hand); font-size: 20px; color: var(--ink); background: #fff;
+}
+.text-input:focus { outline: 2px solid var(--pink); border-color: transparent; }
+.chip.font-hand { font-family: var(--hand); font-size: 15px; font-weight: 400; }
+.swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+.swatch.on { box-shadow: 0 0 0 3px var(--pink); }
+.btn.wide { width: 100%; }
+
+.dialog { border: 0; border-radius: 20px; padding: 20px 22px; max-width: min(420px, 90vw); color: var(--ink); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
+.dialog::backdrop { background: rgba(91, 74, 79, 0.35); }
+.dialog h3 { margin: 0 0 8px; }
+.dialog ul { padding-left: 18px; font-size: 14px; line-height: 1.6; }
+.dialog form { text-align: right; }
