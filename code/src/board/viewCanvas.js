@@ -10,11 +10,12 @@ export function createViewCanvas(host, board, { labels, onToggleRow }) {
   const view = createBoardStage(host, board);
   const { stage, itemLayer } = view;
   const flipped = new Set(); // ảnh đang lật mặt sau (chỉ trong phiên Xem)
-  let busy = false; // đang chạy hiệu ứng lật
 
   function flip(node) {
-    if (busy) return;
-    busy = true;
+    // Cờ "đang lật" gắn vào chính hình đó: nếu bảng vẽ lại giữa chừng (vd. vừa tích việc)
+    // thì hình cũ bị hủy cùng cờ → không bị kẹt.
+    if (node.getAttr('flipping')) return;
+    node.setAttr('flipping', true);
     const sx = node.scaleX();
     const front = node.findOne('.front');
     const back = node.findOne('.back');
@@ -31,7 +32,7 @@ export function createViewCanvas(host, board, { labels, onToggleRow }) {
           scaleX: sx,
           duration: FLIP_HALF,
           easing: Konva.Easings.EaseOut,
-          onFinish: () => (busy = false),
+          onFinish: () => node.setAttr('flipping', false),
         });
       },
     });
