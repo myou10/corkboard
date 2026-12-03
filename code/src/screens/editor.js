@@ -13,7 +13,7 @@ import { downloadBackup } from '../store/backup.js';
 import { compressImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
 import { STICKERS, STICKER_CATS } from '../board/stickers.js';
-import { FONTS, TEXT_COLORS } from '../board/items.js';
+import { FONTS, TEXT_COLORS, FRAMES } from '../board/items.js';
 import { toast } from '../ui/toast.js';
 import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
@@ -90,6 +90,7 @@ export function renderEditor(root, { go }) {
             <p class="panel-label">${t('panel.photo.frame')}</p>
             <div class="chips" data-chips="frame">
               <button type="button" class="chip on" data-value="polaroid">${t('frame.polaroid')}</button>
+              <button type="button" class="chip" data-value="fit">${t('frame.fit')}</button>
               <button type="button" class="chip" data-value="plain">${t('frame.plain')}</button>
             </div>
           </section>
@@ -524,7 +525,10 @@ export function renderEditor(root, { go }) {
       case 'frame': {
         const item = sel && findItem(sel);
         if (item?.type === 'photo') {
-          commit(() => updateItem(sel, { frame: item.frame === 'polaroid' ? 'plain' : 'polaroid' }));
+          // xoay vòng: Polaroid vuông → Polaroid vừa ảnh → Ảnh thường
+          const next = FRAMES[(FRAMES.indexOf(item.frame) + 1) % FRAMES.length];
+          commit(() => updateItem(sel, { frame: next }));
+          toast(`🖼 ${t(`frame.${next}`)}`);
         }
         return;
       }
