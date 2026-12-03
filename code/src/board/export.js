@@ -5,6 +5,7 @@ import { createBoardStage } from './stage.js';
 import { buildItemNode, itemImageIds } from './items.js';
 import { getImage } from '../store/images.js';
 import { getStickerImage } from './stickers.js';
+import { preloadBoothDecos } from './booths.js';
 
 /** Kích thước hình nền cho từng tỷ lệ (PRD mục "Kích thước xuất"). */
 export const EXPORT_SIZES = {
@@ -41,6 +42,7 @@ async function waitForAssets(board) {
     const entries = item.type === 'sticker' ? [getStickerImage(item.assetId)] : itemImageIds(item).map(getImage);
     for (const entry of entries) if (entry && !entry.el) waits.push(entry.ready.catch(() => {}));
   }
+  if (board.items.some((i) => i.type === 'booth')) waits.push(preloadBoothDecos());
   await Promise.all(waits);
 }
 

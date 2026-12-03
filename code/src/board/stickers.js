@@ -1,23 +1,14 @@
-// Thư viện vật trang trí – tự vẽ bằng SVG, thuộc dự án (ghi trong CREDITS.md).
+// Thư viện vật trang trí. Washi tape + giấy ghi chú tự vẽ bằng SVG (thuộc dự án).
 // Mỗi vật: id, nhóm (cat), kích thước chuẩn trên bảng (w, h) và mã SVG.
 // Màu theo bảng màu pastel ở UI_DESIGN.md.
 // Ngoài ra có sticker lấy từ nguồn miễn phí (file trong public/assets/stickers/, nguồn ghi ở CREDITS.md):
-//   - Microsoft Fluent Emoji (bản Flat, SVG) – giấy phép MIT
+//   - Microsoft Fluent Emoji (bản 3D, PNG 256px) – giấy phép MIT
 //   - Google Noto Animated Emoji (GIF, đã thu nhỏ 160px) – giấy phép CC BY 4.0
 import { decodeGif, addAnimSource } from './anim.js';
-
-const WHITE = 'stroke="#fff" stroke-linejoin="round" paint-order="stroke"';
 
 function svg(vbW, vbH, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${vbW * 4}" height="${vbH * 4}" viewBox="0 0 ${vbW} ${vbH}">${body}</svg>`;
 }
-
-const pin = (main, light) =>
-  svg(60, 62, `
-    <ellipse cx="34" cy="54" rx="16" ry="5" fill="#000" opacity=".14"/>
-    <circle cx="30" cy="28" r="22" fill="${main}"/>
-    <circle cx="30" cy="26" r="14" fill="${light}"/>
-    <circle cx="23" cy="19" r="5.5" fill="#fff" opacity=".75"/>`);
 
 const WASHI_EDGE =
   'M6 0 L254 0 L260 7 L254 14 L260 21 L254 28 L260 35 L254 42 L260 49 L254 56 L6 56 L0 49 L6 42 L0 35 L6 28 L0 21 L6 14 L0 7 Z';
@@ -26,11 +17,6 @@ const washi = (defs, fill) =>
   svg(260, 56, `<defs>${defs}</defs><path d="${WASHI_EDGE}" fill="${fill}" opacity=".9"/>`);
 
 const LIST = [
-  // ---- Ghim ----
-  { id: 'pin-pink', cat: 'pin', w: 70, svg: pin('#e98aa8', '#f4a9c0') },
-  { id: 'pin-mint', cat: 'pin', w: 70, svg: pin('#7fbf95', '#a6d8b5') },
-  { id: 'pin-butter', cat: 'pin', w: 70, svg: pin('#e9bf4f', '#f6d97f') },
-
   // ---- Washi tape ----
   {
     id: 'washi-pink', cat: 'washi', w: 300,
@@ -55,112 +41,6 @@ const LIST = [
       'url(#p)'),
   },
 
-  // ---- Sticker ----
-  {
-    id: 'bow', cat: 'sticker', w: 160,
-    svg: svg(120, 92, `
-      <g ${WHITE} stroke-width="5">
-        <path d="M56 46 L38 86 L49 81 L56 90 L63 50 Z" fill="#f4a6bd"/>
-        <path d="M64 46 L82 86 L71 81 L64 90 L57 50 Z" fill="#f4a6bd"/>
-        <path d="M60 40 C40 8 6 12 10 40 C14 64 44 58 60 44 Z" fill="#f4a6bd"/>
-        <path d="M60 40 C80 8 114 12 110 40 C106 64 76 58 60 44 Z" fill="#f4a6bd"/>
-      </g>
-      <path d="M58 40 C44 24 26 22 22 36" stroke="#e98aa8" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M62 40 C76 24 94 22 98 36" stroke="#e98aa8" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <rect x="51" y="31" width="18" height="20" rx="7" fill="#e98aa8" stroke="#fff" stroke-width="3"/>`),
-  },
-  {
-    id: 'heart', cat: 'sticker', w: 130,
-    svg: svg(100, 90, `
-      <path d="M50 82 C20 62 5 45 5 27 C5 13 16 5 28 5 C38 5 46 11 50 19 C54 11 62 5 72 5 C84 5 95 13 95 27 C95 45 80 62 50 82 Z"
-        fill="#f4a6bd" ${WHITE} stroke-width="7"/>
-      <ellipse cx="28" cy="25" rx="9" ry="5" fill="#fff" opacity=".65" transform="rotate(-35 28 25)"/>`),
-  },
-  {
-    id: 'star', cat: 'sticker', w: 130,
-    svg: svg(100, 96, `
-      <polygon points="50,7 62,36 94,38 69,58 78,90 50,73 22,90 31,58 6,38 38,36"
-        fill="#fbe08a" ${WHITE} stroke-width="7"/>
-      <ellipse cx="42" cy="38" rx="6" ry="3.5" fill="#fff" opacity=".7" transform="rotate(-30 42 38)"/>`),
-  },
-  {
-    id: 'clover', cat: 'sticker', w: 130,
-    svg: svg(100, 104, `
-      <path d="M50 52 Q62 74 56 98" stroke="#7fbf8e" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <g fill="#9ed3a8" ${WHITE} stroke-width="5">
-        ${[0, 90, 180, 270]
-          .map((r) => `<path transform="rotate(${r} 50 50)" d="M50 50 C38 40 28 30 35 19 C42 9 50 15 50 23 C50 15 58 9 65 19 C72 30 62 40 50 50 Z"/>`)
-          .join('')}
-      </g>
-      <circle cx="50" cy="50" r="4" fill="#7fbf8e"/>`),
-  },
-  {
-    id: 'strawberry', cat: 'sticker', w: 115,
-    svg: svg(90, 100, `
-      <path d="M45 96 C20 86 8 62 10 44 C12 30 26 26 45 30 C64 26 78 30 80 44 C82 62 70 86 45 96 Z"
-        fill="#f28aa0" ${WHITE} stroke-width="6"/>
-      ${[[30, 48], [45, 44], [60, 48], [26, 62], [40, 60], [54, 62], [66, 60], [36, 74], [50, 76], [44, 86]]
-        .map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2" ry="3" fill="#ffe8a3"/>`)
-        .join('')}
-      <path d="M45 33 L33 20 L44 25 L48 10 L53 25 L65 19 L56 33 Z" fill="#8ccba3" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`),
-  },
-  {
-    id: 'pudding', cat: 'sticker', w: 140,
-    svg: svg(110, 100, `
-      <ellipse cx="55" cy="88" rx="50" ry="9" fill="#fff" stroke="#eadbd3" stroke-width="2"/>
-      <path d="M25 84 L32 40 Q55 32 78 40 L85 84 Q55 92 25 84 Z" fill="#fbe08a" ${WHITE} stroke-width="4"/>
-      <path d="M32 40 Q55 32 78 40 L80 52 Q70 58 62 50 Q55 60 46 50 Q38 58 30 52 Z" fill="#b97a45"/>
-      <ellipse cx="55" cy="34" rx="14" ry="7" fill="#fff"/>
-      <path d="M57 26 Q60 14 68 10" stroke="#7fbf8e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <circle cx="55" cy="25" r="7" fill="#e25a7a"/><circle cx="52.5" cy="22.5" r="2" fill="#fff" opacity=".8"/>`),
-  },
-  {
-    id: 'cloud', cat: 'sticker', w: 170,
-    svg: svg(120, 80, `
-      <path d="M30 70 C14 70 6 58 10 46 C14 34 28 32 34 36 C38 20 54 12 68 18 C80 8 100 16 100 34 C112 36 116 50 110 60 C106 68 98 70 92 70 Z"
-        fill="#fff" stroke="#dcd3f2" stroke-width="4"/>
-      <circle cx="50" cy="48" r="3.2" fill="#5b4a4f"/><circle cx="72" cy="48" r="3.2" fill="#5b4a4f"/>
-      <ellipse cx="42" cy="56" rx="5" ry="3" fill="#f6c5d2"/><ellipse cx="80" cy="56" rx="5" ry="3" fill="#f6c5d2"/>
-      <path d="M57 53 Q61 57 65 53" stroke="#5b4a4f" stroke-width="2" fill="none" stroke-linecap="round"/>`),
-  },
-  {
-    id: 'flower', cat: 'sticker', w: 125,
-    svg: svg(100, 100, `
-      <g fill="#f6c5d2" ${WHITE} stroke-width="5">
-        ${[0, 72, 144, 216, 288].map((r) => `<ellipse cx="50" cy="27" rx="16" ry="22" transform="rotate(${r} 50 50)"/>`).join('')}
-      </g>
-      <circle cx="50" cy="50" r="14" fill="#fbe08a" stroke="#fff" stroke-width="3"/>`),
-  },
-  {
-    id: 'bunny', cat: 'sticker', w: 130,
-    svg: svg(100, 110, `
-      <g stroke="#eadbd3" stroke-width="3" fill="#fff">
-        <ellipse cx="34" cy="32" rx="12" ry="28" transform="rotate(-10 34 32)"/>
-        <ellipse cx="66" cy="32" rx="12" ry="28" transform="rotate(10 66 32)"/>
-      </g>
-      <ellipse cx="34" cy="34" rx="5.5" ry="19" fill="#f6c5d2" transform="rotate(-10 34 34)"/>
-      <ellipse cx="66" cy="34" rx="5.5" ry="19" fill="#f6c5d2" transform="rotate(10 66 34)"/>
-      <circle cx="50" cy="72" r="34" fill="#fff" stroke="#eadbd3" stroke-width="3"/>
-      <ellipse cx="38" cy="70" rx="3.5" ry="4.5" fill="#5b4a4f"/><ellipse cx="62" cy="70" rx="3.5" ry="4.5" fill="#5b4a4f"/>
-      <ellipse cx="30" cy="82" rx="6" ry="3.5" fill="#f6c5d2"/><ellipse cx="70" cy="82" rx="6" ry="3.5" fill="#f6c5d2"/>
-      <path d="M44 81 q3 4 6 0 q3 4 6 0" stroke="#5b4a4f" stroke-width="2" fill="none" stroke-linecap="round"/>`),
-  },
-  {
-    id: 'cherry', cat: 'sticker', w: 120,
-    svg: svg(100, 100, `
-      <path d="M38 70 Q46 30 70 12" stroke="#7fbf8e" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M66 72 Q64 40 70 12" stroke="#7fbf8e" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M70 12 Q86 4 92 16 Q80 22 70 12 Z" fill="#9ed3a8"/>
-      <g fill="#e25a7a" ${WHITE} stroke-width="5"><circle cx="36" cy="74" r="17"/><circle cx="66" cy="76" r="17"/></g>
-      <circle cx="30" cy="68" r="4" fill="#fff" opacity=".7"/><circle cx="60" cy="70" r="4" fill="#fff" opacity=".7"/>`),
-  },
-  {
-    id: 'sparkle', cat: 'sticker', w: 110,
-    svg: svg(100, 100, `
-      <path d="M44 10 Q50 46 86 52 Q50 58 44 94 Q38 58 4 52 Q38 46 44 10 Z" fill="#dcd3f2" ${WHITE} stroke-width="6"/>
-      <path d="M82 6 Q84 18 96 20 Q84 22 82 34 Q80 22 68 20 Q80 18 82 6 Z" fill="#fbe08a" ${WHITE} stroke-width="4"/>`),
-  },
-
   // ---- Note ----
   {
     id: 'note-yellow', cat: 'note', w: 300,
@@ -176,32 +56,52 @@ const LIST = [
       ${[24, 36, 48, 60, 72, 84].map((y) => `<line x1="0" x2="100" y1="${y}" y2="${y}" stroke="#f2bfcd" stroke-width=".8"/>`).join('')}
       <line x1="14" x2="14" y1="0" y2="100" stroke="#e98aa8" stroke-width=".8" opacity=".7"/>`),
   },
-  {
-    id: 'envelope', cat: 'note', w: 230,
-    svg: svg(200, 140, `
-      <rect x="3" y="3" width="194" height="134" rx="8" fill="#fff4e6" stroke="#eadbd3" stroke-width="4"/>
-      <path d="M6 10 L100 82 L194 10" fill="none" stroke="#eadbd3" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M100 96 C88 88 84 82 84 76 C84 70 89 67 93 67 C96 67 99 69 100 72 C101 69 104 67 107 67 C111 67 116 70 116 76 C116 82 112 88 100 96 Z"
-        fill="#e98aa8" stroke="#fff" stroke-width="3"/>`),
-  },
 ];
 
-// ---- Sticker từ Fluent Emoji (SVG 32×32) ----
+// ---- Sticker Microsoft Fluent Emoji 3D (PNG 256×256) ----
+// [id, file, nhóm, cỡ]. Các id cũ (pin-pink, bow, heart…) giữ nguyên để bảng đã lưu vẫn mở được,
+// chỉ thay hình tự vẽ bằng hình Fluent 3D. hidden: trùng hình với sticker khác → không hiện trong ngăn.
 const BASE = import.meta.env.BASE_URL;
-const FLUENT = {
-  study: ['books', 'notebook', 'pencil', 'laptop', 'hot_beverage', 'spiral_calendar', 'light_bulb', 'graduation_cap'],
-  nature: ['sun_with_face', 'cloud', 'sun_behind_cloud', 'rainbow', 'crescent_moon', 'cherry_blossom', 'tulip', 'seedling'],
-  food: ['bubble_tea', 'shortcake', 'soft_ice_cream', 'rice_ball', 'doughnut', 'strawberry', 'peach', 'cookie'],
-  mood: ['smiling_face_with_hearts', 'star-struck', 'sparkling_heart', 'two_hearts', 'speech_balloon', 'love_letter', 'party_popper', 'hundred_points', 'glowing_star'],
-};
-for (const [cat, names] of Object.entries(FLUENT)) {
-  for (const n of names) {
-    LIST.push({ id: `fl-${n.replace(/_/g, '-')}`, cat, w: 110, url: `${BASE}assets/stickers/fluent/${n}.svg`, ratio: 1 });
-  }
+const F3D = [
+  ['pin-pink', 'round_pushpin', 'pin', 70], ['pin-mint', 'pushpin', 'pin', 70], ['pin-butter', 'paperclip', 'pin', 80],
+  ['envelope', 'envelope', 'note', 150],
+  ['bow', 'ribbon', 'sticker'], ['heart', 'red_heart', 'sticker'], ['fl-pink-heart', 'pink_heart', 'sticker'],
+  ['fl-heart-with-ribbon', 'heart_with_ribbon', 'sticker'], ['star', 'star', 'sticker'], ['sparkle', 'sparkles', 'sticker'],
+  ['fl-teddy-bear', 'teddy_bear', 'sticker'], ['bunny', 'rabbit_face', 'sticker'], ['fl-cat-face', 'cat_face', 'sticker'],
+  ['fl-dog-face', 'dog_face', 'sticker'], ['fl-bear', 'bear', 'sticker'], ['fl-hatching-chick', 'hatching_chick', 'sticker'],
+  ['fl-wing', 'wing', 'sticker'], ['fl-halo', 'smiling_face_with_halo', 'sticker'], ['fl-butterfly', 'butterfly', 'sticker'],
+  ['clover', 'four_leaf_clover', 'sticker'], ['flower', 'blossom', 'sticker'], ['fl-hibiscus', 'hibiscus', 'sticker'],
+  ['fl-bouquet', 'bouquet', 'sticker'], ['fl-gift', 'wrapped_gift', 'sticker'], ['fl-mushroom', 'mushroom', 'sticker'],
+  ['fl-camera', 'camera', 'sticker'], ['fl-paw-prints', 'paw_prints', 'sticker'],
+  ['fl-books', 'books', 'study'], ['fl-notebook', 'notebook', 'study'], ['fl-pencil', 'pencil', 'study'], ['fl-laptop', 'laptop', 'study'],
+  ['fl-hot-beverage', 'hot_beverage', 'study'], ['fl-spiral-calendar', 'spiral_calendar', 'study'], ['fl-light-bulb', 'light_bulb', 'study'],
+  ['fl-graduation-cap', 'graduation_cap', 'study'],
+  ['fl-sun-with-face', 'sun_with_face', 'nature'], ['fl-cloud', 'cloud', 'nature'], ['fl-sun-behind-cloud', 'sun_behind_cloud', 'nature'],
+  ['fl-rainbow', 'rainbow', 'nature'], ['fl-crescent-moon', 'crescent_moon', 'nature'], ['fl-cherry-blossom', 'cherry_blossom', 'nature'],
+  ['fl-tulip', 'tulip', 'nature'], ['fl-seedling', 'seedling', 'nature'],
+  ['fl-bubble-tea', 'bubble_tea', 'food'], ['fl-shortcake', 'shortcake', 'food'], ['fl-soft-ice-cream', 'soft_ice_cream', 'food'],
+  ['fl-rice-ball', 'rice_ball', 'food'], ['fl-doughnut', 'doughnut', 'food'], ['fl-strawberry', 'strawberry', 'food'],
+  ['fl-peach', 'peach', 'food'], ['fl-cookie', 'cookie', 'food'], ['pudding', 'custard', 'food'], ['cherry', 'cherries', 'food'],
+  ['fl-lollipop', 'lollipop', 'food'], ['fl-candy', 'candy', 'food'],
+  ['fl-smiling-face-with-hearts', 'smiling_face_with_hearts', 'mood'], ['fl-star-struck', 'star-struck', 'mood'],
+  ['fl-sparkling-heart', 'sparkling_heart', 'mood'], ['fl-two-hearts', 'two_hearts', 'mood'], ['fl-speech-balloon', 'speech_balloon', 'mood'],
+  ['fl-love-letter', 'love_letter', 'mood'], ['fl-party-popper', 'party_popper', 'mood'], ['fl-hundred-points', 'hundred_points', 'mood'],
+  ['fl-glowing-star', 'glowing_star', 'mood'],
+];
+for (const [id, file, cat, w = 110] of F3D) {
+  LIST.push({ id, cat, w, url: `${BASE}assets/stickers/fluent3d/${file}.png`, ratio: 1 });
 }
+// bảng cũ có 'strawberry' / 'cloud' (tự vẽ) → dùng hình Fluent, không hiện trùng trong ngăn
+LIST.push({ id: 'strawberry', cat: 'food', w: 110, url: `${BASE}assets/stickers/fluent3d/strawberry.png`, ratio: 1, hidden: true });
+LIST.push({ id: 'cloud', cat: 'nature', w: 110, url: `${BASE}assets/stickers/fluent3d/cloud.png`, ratio: 1, hidden: true });
 
 // ---- Sticker động (Noto Animated Emoji, GIF 160×160) ----
-for (const n of ['heart-eyes', 'party-face', 'sparkles', 'sparkling-heart', 'party-popper', 'rainbow', 'wave', 'hundred']) {
+for (const n of [
+  'heart-eyes', 'smiling-hearts', 'blow-kiss', 'blush', 'pleading', 'hug', 'cat-heart-eyes', 'cat-kiss',
+  'party-face', 'sparkles', 'glowing-star', 'sparkling-heart', 'pink-heart', 'beating-heart', 'revolving-hearts',
+  'heart-hands', 'finger-heart', 'love-letter', 'bouquet', 'butterfly', 'rainbow', 'birthday-cake', 'gift',
+  'balloon', 'party-popper', 'wave', 'hundred',
+]) {
   LIST.push({ id: `an-${n}`, cat: 'anim', w: 110, url: `${BASE}assets/stickers/anim/${n}.gif`, ratio: 1, anim: true });
 }
 
@@ -225,7 +125,7 @@ for (const s of LIST) {
 
 // Từ khóa tìm kiếm (Việt + Anh) cho từng sticker
 const TAGS = {
-  'pin-pink': 'ghim hong pin pink', 'pin-mint': 'ghim xanh bac ha pin mint green', 'pin-butter': 'ghim vang pin yellow',
+  'pin-pink': 'ghim tron do pin pushpin red', 'pin-mint': 'ghim do pin pushpin red', 'pin-butter': 'kep giay ghim paperclip clip',
   'washi-pink': 'bang dinh washi tape hong pink', 'washi-mint': 'bang dinh washi tape xanh cham bi mint dots', 'washi-lav': 'bang dinh washi tape tim caro lavender',
   bow: 'no ruy bang bow ribbon hong pink', heart: 'tim trai tim yeu love heart', star: 'sao ngoi sao star',
   clover: 'co bon la may man clover luck', strawberry: 'dau tay strawberry trai cay fruit', pudding: 'banh pudding flan dessert',
@@ -243,10 +143,22 @@ const TAGS = {
   'an-heart-eyes': 'mat tim yeu love heart dong', 'an-party-face': 'tiec party sinh nhat birthday dong', 'an-sparkles': 'lap lanh sparkles dong',
   'an-sparkling-heart': 'tim lap lanh love heart dong', 'an-party-popper': 'phao giay chuc mung party dong', 'an-rainbow': 'cau vong rainbow dong',
   'an-wave': 'vay tay xin chao hello hi dong', 'an-hundred': '100 diem tuyet voi dong',
+  'fl-pink-heart': 'tim hong yeu love heart pink', 'fl-heart-with-ribbon': 'tim no qua yeu love heart ribbon gift',
+  'fl-teddy-bear': 'gau bong teddy bear con vat de thuong', 'fl-cat-face': 'meo cat con vat animal', 'fl-dog-face': 'cho cun dog puppy con vat animal',
+  'fl-bear': 'gau bear con vat animal', 'fl-hatching-chick': 'ga con chick con vat animal', 'fl-wing': 'canh thien than wing angel',
+  'fl-halo': 'thien than hao quang angel halo', 'fl-butterfly': 'buom butterfly', 'fl-hibiscus': 'hoa dam but hibiscus flower',
+  'fl-bouquet': 'bo hoa bouquet flower', 'fl-gift': 'qua hop qua gift present sinh nhat', 'fl-mushroom': 'nam mushroom',
+  'fl-camera': 'may anh camera chup photo', 'fl-paw-prints': 'dau chan meo cho paw', 'fl-lollipop': 'keo mut lollipop candy', 'fl-candy': 'keo candy sweet',
+  'an-smiling-hearts': 'mat cuoi tim yeu love heart dong', 'an-blow-kiss': 'hon gio kiss dong', 'an-blush': 'ma hong cuoi blush smile dong',
+  'an-pleading': 'nai ni cun con pleading dong', 'an-hug': 'om hug dong', 'an-cat-heart-eyes': 'meo mat tim cat love dong', 'an-cat-kiss': 'meo hon cat kiss dong',
+  'an-glowing-star': 'sao lap lanh star dong', 'an-pink-heart': 'tim hong heart pink dong', 'an-beating-heart': 'tim dap heart dong',
+  'an-revolving-hearts': 'tim xoay hearts dong', 'an-heart-hands': 'tay tim heart hands dong', 'an-finger-heart': 'tim ngon tay finger heart dong',
+  'an-love-letter': 'thu tinh love letter dong', 'an-bouquet': 'bo hoa bouquet flower dong', 'an-butterfly': 'buom butterfly dong',
+  'an-birthday-cake': 'banh sinh nhat birthday cake dong', 'an-gift': 'qua gift present dong', 'an-balloon': 'bong bay balloon dong',
 };
 for (const s of LIST) s.tags = TAGS[s.id] || s.id.replace(/-/g, ' ');
 
-export const STICKERS = LIST;
+export const STICKERS = LIST.filter((s) => !s.hidden);
 export const getSticker = (id) => byId.get(id);
 
 function loadImage(url) {

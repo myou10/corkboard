@@ -14,7 +14,7 @@ import { prepareImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
 import { STICKERS, STICKER_CATS } from '../board/stickers.js';
 import { FONTS, TEXT_COLORS, FRAMES, buildItemNode } from '../board/items.js';
-import { BOOTHS, BOOTH_IDS, PLAIN_BOOTH_IDS, BOOTH_COLORS } from '../board/booths.js';
+import { BOOTHS, BOOTH_GROUPS, PLAIN_BOOTH_IDS, BOOTH_COLORS, preloadBoothDecos } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
 import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
@@ -117,10 +117,11 @@ export function renderEditor(root, { go }) {
             <div class="booth-grid">
               ${PLAIN_BOOTH_IDS.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
             </div>
-            <p class="panel-label">${t('panel.booth.themed')}</p>
-            <div class="booth-grid" id="boothGrid">
-              ${BOOTH_IDS.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
-            </div>
+            ${BOOTH_GROUPS.map(([g, ids]) => `
+            <p class="panel-label">${t(`panel.booth.g.${g}`)}</p>
+            <div class="booth-grid">
+              ${ids.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
+            </div>`).join('')}
             <input type="file" accept="image/*" hidden id="slotInput">
           </section>
           <section class="panel" data-panel="deco">
@@ -783,6 +784,7 @@ export function renderEditor(root, { go }) {
 
   drawDecoGrid();
   drawBoothThumbs();
+  preloadBoothDecos().then(() => drawBoothThumbs()); // vẽ lại khi hình trang trí đã tải
   setPanel(openPanel);
   syncTextPanel();
   syncGoalPanel();

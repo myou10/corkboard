@@ -71,6 +71,138 @@ function checker(g, x, y, w, h, a, b, step = 16) {
 
 const icon = (g, data, x, y, opts) => g.add(new Konva.Path({ x, y, data, listening: false, ...opts }));
 
+// ---------- Hình trang trí lấy từ sticker Fluent Emoji 3D (MIT) ----------
+const BASE = import.meta.env.BASE_URL;
+const DECO_FILES = ['ribbon', 'sparkles', 'camera', 'red_heart', 'pink_heart', 'heart_with_ribbon', 'teddy_bear', 'rabbit_face', 'paw_prints', 'wing', 'star', 'love_letter'];
+const decoCache = new Map();
+function decoImage(file) {
+  if (!decoCache.has(file)) {
+    const entry = { el: null, ready: null };
+    entry.ready = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve((entry.el = img));
+      img.onerror = reject;
+      img.src = `${BASE}assets/stickers/fluent3d/${file}.png`;
+    });
+    decoCache.set(file, entry);
+  }
+  return decoCache.get(file);
+}
+/** Tải trước hình trang trí (để ảnh xem trước + hình nền xuất ra có đủ hình). */
+export const preloadBoothDecos = () => Promise.all(DECO_FILES.map((f) => decoImage(f).ready.catch(() => {})));
+
+/** Đặt 1 hình trang trí, tâm tại (x, y). flip: lật ngang (vd. cánh bên trái). */
+function deco(g, file, x, y, size, { rotation = 0, flip = false, opacity = 1 } = {}) {
+  const node = new Konva.Image({
+    x, y, width: size, height: size, offsetX: size / 2, offsetY: size / 2,
+    rotation, scaleX: flip ? -1 : 1, opacity, listening: false,
+  });
+  const e = decoImage(file);
+  if (e.el) node.image(e.el);
+  else e.ready.then((el) => { node.image(el); node.getLayer()?.batchDraw(); }).catch(() => {});
+  g.add(node);
+}
+
+/** Viền răng cưa tròn (kiểu ren / tem thư) dọc theo đoạn thẳng. */
+function scallop(g, x1, y1, x2, y2, r, fill) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const n = Math.max(1, Math.round(len / (r * 2)));
+  g.add(new Konva.Shape({
+    listening: false, fill,
+    sceneFunc(ctx, shape) {
+      ctx.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const x = x1 + ((x2 - x1) * i) / n;
+        const y = y1 + ((y2 - y1) * i) / n;
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
+      ctx.fillShape(shape);
+    },
+  }));
+}
+
+/** Nhãn chữ trên nền khối màu (kiểu "angel" trong khung thiên thần). */
+function tag(g, text, x, y, { bg, fg, size = 30 }) {
+  const t = new Konva.Text({ x, y, text, fontFamily: 'Quicksand', fontStyle: 'bold', fontSize: size, fill: fg, padding: 8, listening: false });
+  g.add(new Konva.Rect({ x, y, width: t.width(), height: t.height(), fill: bg, cornerRadius: 4, listening: false }));
+  g.add(t);
+}
+
+/** Hoa văn caro quả trám (argyle). */
+function argyle(g, w, h, a, b, size = 60) {
+  g.add(new Konva.Rect({ width: w, height: h, fill: a, listening: false }));
+  g.add(new Konva.Shape({
+    listening: false, fill: b,
+    sceneFunc(ctx, shape) {
+      ctx.beginPath();
+      for (let y = 0; y < h + size; y += size) {
+        for (let x = (y / size) % 2 ? size / 2 : 0; x < w + size; x += size) {
+          ctx.moveTo(x, y - size / 2);
+          ctx.lineTo(x + size / 2, y);
+          ctx.lineTo(x, y + size / 2);
+          ctx.lineTo(x - size / 2, y);
+          ctx.closePath();
+        }
+      }
+      ctx.fillShape(shape);
+    },
+  }));
+}
+
+/** Phong bì: nắp tam giác + thân, nền chấm bi / kẻ ô, viền răng cưa. */
+function envelope(g, t, { bg, pattern, dot, border }) {
+  const W = t.w;
+  const flapH = 190;
+  const body = new Konva.Group({ listening: false });
+  const shape = (ctx) => {
+    ctx.beginPath();
+    ctx.moveTo(0, flapH);
+    ctx.lineTo(W / 2, 10);
+    ctx.lineTo(W, flapH);
+    ctx.lineTo(W, t.h);
+    ctx.lineTo(0, t.h);
+    ctx.closePath();
+  };
+  g.add(new Konva.Shape({ sceneFunc: (ctx, sh) => { shape(ctx); ctx.fillStrokeShape(sh); }, fill: bg, stroke: border, strokeWidth: 8, lineJoin: 'round', shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.22 }));
+  const clip = new Konva.Group({ clipFunc: shape, listening: false });
+  if (pattern === 'dots') dots(clip, W, t.h, { color: dot, gap: 20, r: 2.6 });
+  else {
+    clip.add(new Konva.Shape({
+      listening: false, stroke: dot, strokeWidth: 1.5,
+      sceneFunc(ctx, sh) {
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 24) { ctx.moveTo(x, 0); ctx.lineTo(x, t.h); }
+        for (let y = 0; y <= t.h; y += 24) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.strokeShape(sh);
+      },
+    }));
+  }
+  g.add(clip);
+  // viền răng cưa bên trong nắp và thân
+  scallop(g, 24, flapH, W / 2, 30, 7, '#fff');
+  scallop(g, W / 2, 30, W - 24, flapH, 7, '#fff');
+  g.add(new Konva.Line({ points: [0, flapH, W, flapH], stroke: border, strokeWidth: 6, listening: false }));
+  g.add(new Konva.Line({ points: [0, 470, W, 470], stroke: border, strokeWidth: 4, dash: [14, 8], listening: false }));
+  scallop(g, 20, t.h - 16, W - 20, t.h - 16, 7, '#fff');
+  g.add(body);
+}
+
+/** Tem thư (viền răng cưa trắng) quanh ô ảnh. */
+function stamp(g, s, color, labelText) {
+  g.add(new Konva.Rect({ x: s.x - 14, y: s.y - 40, width: s.w + 28, height: s.h + 54, fill: '#fff', listening: false, shadowColor: '#3d2f33', shadowBlur: 6, shadowOpacity: 0.18 }));
+  const x1 = s.x - 14, y1 = s.y - 40, x2 = s.x + s.w + 14, y2 = s.y + s.h + 14;
+  scallop(g, x1, y1, x2, y1, 5, color); scallop(g, x1, y2, x2, y2, 5, color);
+  scallop(g, x1, y1, x1, y2, 5, color); scallop(g, x2, y1, x2, y2, 5, color);
+  label(g, labelText, { x: s.x, y: s.y - 34, w: s.w, size: 22, color: '#d13a5e', font: 'Baloo 2' });
+}
+
+/** Thân phong bì: đường kẻ địa chỉ + chữ "love of my life". */
+function letterText(g, ink) {
+  for (let i = 0; i < 4; i++) g.add(new Konva.Line({ points: [44, 250 + i * 26, 290, 250 + i * 26], stroke: ink, strokeWidth: 2.5, dash: [10, 6], listening: false }));
+  label(g, 'love of\nmy life', { x: 40, y: 362, w: 280, size: 44, color: ink, font: 'Baloo 2', align: 'left' });
+}
+
 // ---------- Các mẫu ----------
 const column = (n, { x, y0, w, h, gap, ...rest }) =>
   Array.from({ length: n }, (_, i) => ({ x, y: y0 + i * (h + gap), w, h, ...rest }));
@@ -102,20 +234,24 @@ export const BOOTHS = {
   },
   // Lưới 2×2 hồng, chữ "Photo studio"
   'grid-studio': {
-    w: 600, h: 760,
+    w: 600, h: 780,
     slots: [
-      { x: 40, y: 40, w: 244, h: 296 }, { x: 316, y: 40, w: 244, h: 296 },
-      { x: 40, y: 360, w: 244, h: 296 }, { x: 316, y: 360, w: 244, h: 296 },
+      { x: 44, y: 60, w: 240, h: 290 }, { x: 316, y: 60, w: 240, h: 290 },
+      { x: 44, y: 376, w: 240, h: 290 }, { x: 316, y: 376, w: 240, h: 290 },
     ],
     draw(g, t) {
-      g.add(new Konva.Rect({ width: t.w, height: t.h, fill: '#f2a7bb' }));
-      label(g, 'Photo studio', { y: 684, w: t.w, size: 40, color: '#2b2326', style: 'bold italic' });
-      [[22, 60], [298, 60], [22, 380], [298, 380]].forEach(([x, y], i) =>
-        g.add(new Konva.Text({ x: x + 10, y, text: `▲ ${12 + i}  REMEMBER THE MOMENT`, fontFamily: 'Quicksand', fontStyle: 'bold', fontSize: 9, fill: '#2b2326', rotation: 90, listening: false })),
-      );
+      g.add(new Konva.Rect({ width: t.w, height: t.h, fill: '#f2a7bb', cornerRadius: 10, shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.22 }));
+      dots(g, t.w, t.h, { color: '#fbd3de', gap: 22, r: 3 });
+      // viền trắng quanh từng ô (như ảnh in)
+      t.slots.forEach((s) => g.add(new Konva.Rect({ x: s.x - 8, y: s.y - 8, width: s.w + 16, height: s.h + 16, fill: '#fff', cornerRadius: 6, listening: false })));
+      label(g, 'Photo studio', { x: 40, y: 698, w: t.w - 80, size: 44, color: '#fff', font: 'Pacifico', style: 'normal' });
+      deco(g, 'camera', 70, 716, 70, { rotation: -12 });
+      deco(g, 'heart_with_ribbon', 532, 716, 62, { rotation: 10 });
+      deco(g, 'ribbon', t.w / 2, 30, 96);
+      deco(g, 'sparkles', 34, 40, 50, { rotation: -10 });
+      deco(g, 'sparkles', 568, 360, 44, { rotation: 12 });
     },
   },
-  // Dải đỏ rượu, 3 ô trái tim
   'strip-hearts': {
     w: 300, h: 900,
     slots: column(3, { x: 40, y0: 40, w: 220, h: 200, gap: 40, shape: 'heart' }),
@@ -153,21 +289,31 @@ export const BOOTHS = {
   },
   // Thẻ bài đăng mạng xã hội (vẽ chung chung, không logo)
   'card-post': {
-    w: 440, h: 600,
+    w: 440, h: 690,
     slots: [{ x: 20, y: 76, w: 400, h: 400 }],
     draw(g, t) {
-      g.add(new Konva.Rect({ width: t.w, height: t.h, fill: '#fff' }));
+      g.add(new Konva.Rect({ width: t.w, height: t.h, fill: '#fff', cornerRadius: 6, shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.22 }));
       g.add(new Konva.Circle({ x: 42, y: 38, radius: 17, stroke: '#e98aa8', strokeWidth: 3 }));
-      label(g, 'my.day', { x: 70, y: 26, w: 200, size: 22, color: INK, align: 'left' });
+      g.add(new Konva.Circle({ x: 42, y: 38, radius: 12, fill: '#fbd3de' }));
+      label(g, 'my.day', { x: 70, y: 22, w: 200, size: 21, color: INK, align: 'left' });
+      label(g, 'Đà Lạt, Việt Nam', { x: 70, y: 46, w: 240, size: 13, color: '#8a7a7f', align: 'left', style: 'normal' });
       label(g, '⋯', { x: 360, y: 20, w: 60, size: 28, color: INK, align: 'right' });
-      icon(g, 'M0 8 C-8 -2 -2 -10 4 -4 C10 -10 16 -2 8 8 L4 13 Z', 30, 500, { fill: '#e0424e', scaleX: 1.7, scaleY: 1.7 });
-      g.add(new Konva.Circle({ x: 82, y: 510, radius: 12, stroke: INK, strokeWidth: 2.5 }));
-      icon(g, 'M0 0 L26 -10 L16 16 Z M26 -10 L8 4', 108, 506, { stroke: INK, strokeWidth: 2.5, lineJoin: 'round' });
-      icon(g, 'M0 0 L20 0 L20 28 L10 20 L0 28 Z', 392, 496, { fill: INK });
-      label(g, '♡ 1,234 likes', { x: 22, y: 548, w: 300, size: 18, color: INK, align: 'left' });
+      // hàng biểu tượng + số lượt thích / bình luận / chia sẻ
+      const y = 500;
+      icon(g, 'M0 8 C-8 -2 -2 -10 4 -4 C10 -10 16 -2 8 8 L4 13 Z', 26, y, { fill: '#e0424e', scaleX: 1.6, scaleY: 1.6 });
+      label(g, '12,4k', { x: 54, y: y - 2, w: 70, size: 17, color: INK, align: 'left' });
+      g.add(new Konva.Circle({ x: 140, y: y + 9, radius: 11, stroke: INK, strokeWidth: 2.4 }));
+      label(g, '865', { x: 158, y: y - 2, w: 60, size: 17, color: INK, align: 'left' });
+      icon(g, 'M0 0 L24 -9 L15 15 Z M24 -9 L7 4', 214, y + 6, { stroke: INK, strokeWidth: 2.4, lineJoin: 'round' });
+      label(g, '2,1k', { x: 246, y: y - 2, w: 60, size: 17, color: INK, align: 'left' });
+      icon(g, 'M0 0 L18 0 L18 26 L9 19 L0 26 Z', 396, y - 4, { fill: INK });
+      label(g, 'Được thích bởi bestie và 12.398 người khác', { x: 22, y: 540, w: 400, size: 14, color: INK, align: 'left' });
+      label(g, 'my.day  hôm nay đẹp trời ghê ✨ #corkboard', { x: 22, y: 566, w: 400, size: 15, color: INK, align: 'left', style: 'normal' });
+      label(g, 'Xem tất cả 865 bình luận', { x: 22, y: 596, w: 400, size: 14, color: '#9b8c91', align: 'left', style: 'normal' });
+      label(g, '2 GIỜ TRƯỚC', { x: 22, y: 624, w: 300, size: 11, color: '#b3a6aa', align: 'left' });
+      deco(g, 'sparkles', 405, 650, 40);
     },
   },
-  // Mặt mèo, 1 ô tròn
   'cut-cat': {
     w: 360, h: 340,
     slots: [{ x: 80, y: 120, w: 200, h: 170, shape: 'circle' }],
@@ -203,6 +349,92 @@ export const BOOTHS = {
     },
   },
 };
+
+// ---------- Khung lá thư (phong bì) ----------
+const LETTER_SLOT = { x: 344, y: 250, w: 140, h: 170 };
+const letter = (bg, pattern, dot, border, ink, friend) => ({
+  w: 520, h: 720,
+  slots: [LETTER_SLOT],
+  draw(g, t) {
+    envelope(g, t, { bg, pattern, dot, border });
+    stamp(g, LETTER_SLOT, border, 'my love');
+    letterText(g, ink);
+    deco(g, 'ribbon', t.w / 2, 128, 96);
+    deco(g, friend, 390, 600, 150, { rotation: -8 });
+    label(g, 'happy\nday ♡', { x: 50, y: 520, w: 220, size: 42, color: ink, font: 'Baloo 2', align: 'left' });
+    deco(g, 'pink_heart', 240, 530, 40, { rotation: 14 });
+    deco(g, 'red_heart', 70, 660, 34, { rotation: -12 });
+    deco(g, 'sparkles', 470, 470, 40);
+  },
+});
+Object.assign(BOOTHS, {
+  'letter-yellow': letter('#fbf0b8', 'dots', '#f5a8bf', '#e0457b', '#c8264f', 'teddy_bear'),
+  'letter-pink': letter('#fbd5e0', 'dots', '#ffffff', '#d83a6c', '#b8214a', 'rabbit_face'),
+  'letter-blue': letter('#e5f0fb', 'grid', '#c6dbf2', '#e0457b', '#c8264f', 'teddy_bear'),
+  // Phong bì caro quả trám, khung ren trắng
+  'letter-lace': {
+    w: 520, h: 760,
+    slots: [{ x: 70, y: 200, w: 380, h: 300 }],
+    draw(g, t) {
+      const outline = (ctx) => {
+        ctx.beginPath();
+        ctx.moveTo(0, 150); ctx.lineTo(t.w / 2, 30); ctx.lineTo(t.w, 150);
+        ctx.lineTo(t.w, t.h); ctx.lineTo(0, t.h); ctx.closePath();
+      };
+      g.add(new Konva.Shape({ sceneFunc: (ctx, sh) => { outline(ctx); ctx.fillShape(sh); }, fill: '#6e5560', shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.25 }));
+      const clip = new Konva.Group({ clipFunc: outline, listening: false });
+      argyle(clip, t.w, t.h, '#6e5560', '#5d4651', 64);
+      g.add(clip);
+      // khung ren trắng có tim nhỏ
+      const s = { x: 70, y: 200, w: 380, h: 300 };
+      g.add(new Konva.Rect({ x: s.x - 26, y: s.y - 26, width: s.w + 52, height: s.h + 52, fill: '#fff', listening: false }));
+      [[s.x - 26, s.y - 26, s.x + s.w + 26, s.y - 26], [s.x - 26, s.y + s.h + 26, s.x + s.w + 26, s.y + s.h + 26],
+        [s.x - 26, s.y - 26, s.x - 26, s.y + s.h + 26], [s.x + s.w + 26, s.y - 26, s.x + s.w + 26, s.y + s.h + 26]]
+        .forEach(([a, b, c, d]) => scallop(g, a, b, c, d, 9, '#fff'));
+      g.add(new Konva.Rect({ x: s.x - 10, y: s.y - 10, width: s.w + 20, height: s.h + 20, stroke: '#3d2f33', strokeWidth: 1.5, dash: [2, 5], listening: false }));
+      g.add(new Konva.Line({ points: [0, 560, t.w, 560], stroke: '#8a6f7b', strokeWidth: 2, dash: [10, 8], listening: false }));
+      scallop(g, 0, t.h, t.w, t.h, 9, '#fff');
+      deco(g, 'ribbon', 86, 186, 90, { rotation: -18 });
+      deco(g, 'rabbit_face', t.w / 2, 60, 90);
+      deco(g, 'paw_prints', 200, 620, 60, { rotation: -10 });
+      deco(g, 'paw_prints', 320, 650, 60, { rotation: 12 });
+      deco(g, 'pink_heart', 430, 600, 44, { rotation: 10 });
+    },
+  },
+  // ---------- Khung cánh thiên thần ----------
+  'angel-heart': {
+    w: 640, h: 600,
+    slots: [{ x: 110, y: 70, w: 420, h: 400, shape: 'heart' }],
+    draw(g, t) {
+      g.add(new Konva.Rect({ width: t.w, height: t.h, fill: '#f9e1ea', shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.2 }));
+      dots(g, t.w, t.h, { color: '#fdf1f5', gap: 26, r: 3 });
+      // Hình cánh gốc nằm bên trái, lông vũ xòe sang phải → cánh phải giữ nguyên, cánh trái lật
+      deco(g, 'wing', 104, 230, 190, { flip: true, rotation: 12 });
+      deco(g, 'wing', 536, 230, 190, { rotation: -12 });
+      deco(g, 'wing', 296, 44, 60, { flip: true });
+      deco(g, 'wing', 344, 44, 60);
+      tag(g, 'angel', 36, 500, { bg: '#5c4033', fg: '#fbe3ec', size: 34 });
+      tag(g, 'baby', 494, 500, { bg: '#5c4033', fg: '#fbe3ec', size: 34 });
+      deco(g, 'sparkles', 590, 50, 46);
+      deco(g, 'sparkles', 50, 50, 36, { flip: true });
+    },
+  },
+  'angel-strip': {
+    w: 340, h: 1000,
+    slots: column(3, { x: 30, y0: 70, w: 280, h: 240, gap: 60, shape: 'circle' }),
+    draw(g, t) {
+      g.add(new Konva.Rect({ width: t.w, height: t.h, fill: '#5c4033', shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.25 }));
+      dots(g, t.w, t.h, { color: '#f9d7e3', gap: 48, r: 5 });
+      tag(g, 'your', 10, 10, { bg: '#f9e1ea', fg: '#5c4033', size: 26 });
+      tag(g, 'little', 240, 610, { bg: '#f9e1ea', fg: '#5c4033', size: 26 });
+      tag(g, 'angel', 10, 940, { bg: '#f9e1ea', fg: '#5c4033', size: 26 });
+      deco(g, 'wing', 36, 330, 80, { flip: true, rotation: 10 });
+      deco(g, 'wing', 304, 330, 80, { rotation: -10 });
+      deco(g, 'wing', 250, 960, 50, { flip: true });
+      deco(g, 'wing', 290, 960, 50);
+    },
+  },
+});
 
 // ---------- Khung màu trơn (người dùng chọn màu) ----------
 // Bảng 15 màu pastel người dùng chọn (mã màu ước lượng từ ảnh mẫu) + trắng, đen + "Cloud Dancer" – màu của năm 2026 (PANTONE 11-4201, HEX gần đúng #F0EEE9).
@@ -253,4 +485,11 @@ Object.assign(BOOTHS, {
 });
 
 export const BOOTH_IDS = Object.keys(BOOTHS).filter((id) => !BOOTHS[id].plain);
+// Nhóm hiển thị trong ngăn Photobooth
+export const BOOTH_GROUPS = [
+  ['strips', ['strip-dots', 'strip-pastel', 'grid-studio', 'strip-hearts']],
+  ['letters', ['letter-yellow', 'letter-pink', 'letter-blue', 'letter-lace']],
+  ['angel', ['angel-heart', 'angel-strip']],
+  ['apps', ['card-music', 'card-post', 'cut-cat', 'cut-donut']],
+];
 export const PLAIN_BOOTH_IDS = Object.keys(BOOTHS).filter((id) => BOOTHS[id].plain);

@@ -70,6 +70,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     keepRatio: true,
     enabledAnchors: CORNERS,
     rotationSnaps: [0, 90, 180, 270],
+    flipEnabled: false, // kéo góc qua mặt bên kia không lật ngược vật (chữ bị ngược)
     rotationSnapTolerance: 4,
     anchorSize: 18,
     anchorCornerRadius: 9,
@@ -161,7 +162,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
         x: Math.round(node.x()),
         y: Math.round(node.y()),
         rotation: Math.round(node.rotation() * 10) / 10,
-        scale: Math.round(node.scaleX() * 1000) / 1000,
+        scale: Math.round(Math.abs(node.scaleX()) * 1000) / 1000,
       });
     });
   }
