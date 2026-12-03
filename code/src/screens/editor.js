@@ -17,6 +17,7 @@ import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, buildItemNode } from '../board
 import { FONT_GROUPS } from '../board/fonts.js';
 import { BOOTHS, BOOTH_GROUPS, PLAIN_BOOTH_IDS, BOOTH_COLORS, preloadBoothDecos } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
+import { VI_WORDS } from '../board/viWords.js';
 import { hexInputHtml, showHex, bindHexInput } from '../ui/hex.js';
 import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
@@ -31,9 +32,11 @@ const TOOLS = [
   ['goal', '🎯'],
 ];
 const WEEK = 7 * 24 * 3600 * 1000;
-const CAT_ICON = { all: '✨', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬' };
+const CAT_ICON = { all: '✨', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬',
+  'e-smile': '😊', 'e-people': '🙋', 'e-animal': '🐱', 'e-food': '🍓', 'e-travel': '✈️', 'e-activity': '🎉', 'e-object': '💡', 'e-symbol': '💯', 'e-anim': '🎞️' };
 // tên chủ đề tiếng Anh – để tìm được bằng cả 2 thứ tiếng
-const CAT_EN = { pin: 'pins', washi: 'washi tape', sticker: 'cute stickers', note: 'notes paper', study: 'study school work', nature: 'nature weather', food: 'food drink', mood: 'feelings emotion', anim: 'animated gif' }; 
+const CAT_EN = { pin: 'pins', washi: 'washi tape', sticker: 'cute stickers', note: 'notes paper', study: 'study school work', nature: 'nature weather', food: 'food drink', mood: 'feelings emotion', anim: 'animated gif',
+  'e-smile': 'smileys emotion face', 'e-people': 'people body hand', 'e-animal': 'animals nature', 'e-food': 'food drink', 'e-travel': 'travel places', 'e-activity': 'activities events', 'e-object': 'objects', 'e-symbol': 'symbols', 'e-anim': 'animated gif' }; 
 
 const isDesktop = () => window.matchMedia('(min-width: 768px)').matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -638,16 +641,40 @@ export function renderEditor(root, { go }) {
   /** Bỏ dấu tiếng Việt, chữ thường – để tìm "tra sua" ra "trà sữa". */
   const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
   const stickerBtn = (s) =>
-    `<button type="button" class="deco" data-sticker="${esc(s.id)}" aria-label="${esc(s.id)}" title="${esc(s.tags)}"><img src="${s.url}" alt="" draggable="false" loading="lazy"></button>`;
+    `<button type="button" class="deco" data-sticker="${esc(s.id)}" aria-label="${esc(s.id)}" title="${esc(s.tags)}"><img src="${s.thumb || s.url}" alt="" draggable="false" loading="lazy" decoding="async"></button>`;
+
+  /** Mỗi từ (hoặc cụm 2 từ) người dùng gõ → các cách viết để tìm: chính nó + nghĩa tiếng Anh (từ điển VI_WORDS). */
+  function searchGroups(q) {
+    const w = q.split(/\s+/).filter(Boolean);
+    const groups = [];
+    for (let i = 0; i < w.length; i++) {
+      const pair = i + 1 < w.length ? `${w[i]} ${w[i + 1]}` : '';
+      if (pair && VI_WORDS[pair]) {
+        groups.push({ raw: pair, en: VI_WORDS[pair].split(' ') });
+        i++;
+      } else groups.push({ raw: w[i], en: (VI_WORDS[w[i]] || '').split(' ').filter(Boolean) });
+    }
+    return groups;
+  }
+  // từ tiếng Anh dịch ra: khớp nguyên từ (hoặc thêm "s"), tránh "tea" khớp "tears"
+  const matchGroup = (hay, g) => {
+    const h = ` ${hay.replace(/[^a-z0-9]+/g, ' ')} `;
+    // từ gõ vào: có trong từ điển → khớp nguyên từ ("cho" không khớp "chocolate"); chưa có → khớp đầu từ
+    if (h.includes(g.en.length ? ` ${g.raw} ` : ` ${g.raw}`)) return true;
+    return g.en.some((e) => {
+      const w = e.replace(/_/g, ' '); // "bubble_tea" = cụm từ phải đi liền nhau
+      return h.includes(` ${w} `) || h.includes(` ${w}s `) || h.includes(` ${w}es `);
+    });
+  };
 
   function drawDecoGrid() {
     const q = fold(($('#decoSearch')?.value || '').trim());
     const grid = $('#decoGrid');
     // Đang tìm: lọc theo từ khóa + tên chủ đề (cả tiếng Việt và tiếng Anh), trong chủ đề đang chọn
     if (q) {
-      const words = q.split(/\s+/);
+      const groups = searchGroups(q);
       const hay = (s) => fold(`${s.tags} ${t(`cat.${s.cat}`)} ${CAT_EN[s.cat]}`);
-      const list = STICKERS.filter((s) => (decoCat === 'all' || s.cat === decoCat) && words.every((w) => hay(s).includes(w)));
+      const list = STICKERS.filter((s) => (decoCat === 'all' || s.cat === decoCat) && groups.every((g) => matchGroup(hay(s), g)));
       grid.innerHTML = list.length
         ? `<div class="deco-grid">${list.map(stickerBtn).join('')}</div>`
         : `<p class="deco-empty">${t('deco.none')}</p>`;

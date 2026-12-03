@@ -5,6 +5,7 @@
 //   - Microsoft Fluent Emoji (bản 3D, PNG 256px) – giấy phép MIT
 //   - Google Noto Animated Emoji (GIF, đã thu nhỏ 160px) – giấy phép CC BY 4.0
 import { decodeGif, addAnimSource } from './anim.js';
+import { FLUENT_LIB, NOTO_LIB } from './emojiLib.js';
 
 function svg(vbW, vbH, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${vbW * 4}" height="${vbH * 4}" viewBox="0 0 ${vbW} ${vbH}">${body}</svg>`;
@@ -133,7 +134,20 @@ for (const n of [
   LIST.push({ id: `an-${n}`, cat: 'anim', w: 110, url: `${BASE}assets/stickers/anim/${n}.gif`, ratio: 1, anim: true });
 }
 
-export const STICKER_CATS = ['pin', 'washi', 'sticker', 'note', 'study', 'nature', 'food', 'mood', 'anim'];
+// ---- Thư viện đầy đủ (danh sách sinh tự động ở emojiLib.js) ----
+// Fluent Emoji 3D (MIT): WebP 256px; Noto Animated Emoji (CC BY 4.0): GIF 160px + ảnh tĩnh nhỏ cho ngăn chọn
+for (const [slug, cat, tags] of FLUENT_LIB) {
+  LIST.push({ id: `fe-${slug}`, cat, w: 110, url: `${BASE}assets/stickers/fluent3d-all/${slug}.webp`, ratio: 1, tags });
+}
+for (const [cp, tags] of NOTO_LIB) {
+  LIST.push({
+    id: `nt-${cp}`, cat: 'e-anim', w: 110, ratio: 1, anim: true, tags: `${tags} dong animated`,
+    url: `${BASE}assets/stickers/noto-anim/${cp}.gif`, thumb: `${BASE}assets/stickers/noto-anim/thumb/${cp}.webp`,
+  });
+}
+
+export const STICKER_CATS = ['pin', 'washi', 'sticker', 'note', 'study', 'nature', 'food', 'mood', 'anim',
+  'e-smile', 'e-people', 'e-animal', 'e-food', 'e-travel', 'e-activity', 'e-object', 'e-symbol', 'e-anim'];
 
 const SIZE_BOOST = 1.35; // phóng to chung cho dễ nhìn trên điện thoại
 const ANIM_MAX_SIDE = 200; // khung hình sticker động trên bảng
@@ -190,7 +204,7 @@ const TAGS = {
   'an-love-letter': 'thu tinh love letter dong', 'an-bouquet': 'bo hoa bouquet flower dong', 'an-butterfly': 'buom butterfly dong',
   'an-birthday-cake': 'banh sinh nhat birthday cake dong', 'an-gift': 'qua gift present dong', 'an-balloon': 'bong bay balloon dong',
 };
-for (const s of LIST) s.tags = TAGS[s.id] || s.id.replace(/-/g, ' ');
+for (const s of LIST) s.tags = TAGS[s.id] || s.tags || s.id.replace(/-/g, ' ');
 
 export const STICKERS = LIST.filter((s) => !s.hidden);
 export const getSticker = (id) => byId.get(id);
