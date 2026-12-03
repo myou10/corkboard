@@ -1,6 +1,10 @@
 // Thư viện vật trang trí – tự vẽ bằng SVG, thuộc dự án (ghi trong CREDITS.md).
 // Mỗi vật: id, nhóm (cat), kích thước chuẩn trên bảng (w, h) và mã SVG.
 // Màu theo bảng màu pastel ở UI_DESIGN.md.
+// Ngoài ra có sticker lấy từ nguồn miễn phí (file trong public/assets/stickers/, nguồn ghi ở CREDITS.md):
+//   - Microsoft Fluent Emoji (bản Flat, SVG) – giấy phép MIT
+//   - Google Noto Animated Emoji (GIF, đã thu nhỏ 160px) – giấy phép CC BY 4.0
+import { decodeGif, addAnimSource } from './anim.js';
 
 const WHITE = 'stroke="#fff" stroke-linejoin="round" paint-order="stroke"';
 
@@ -182,36 +186,75 @@ const LIST = [
   },
 ];
 
-export const STICKER_CATS = ['pin', 'washi', 'sticker', 'note'];
+// ---- Sticker từ Fluent Emoji (SVG 32×32) ----
+const BASE = import.meta.env.BASE_URL;
+const FLUENT = {
+  study: ['books', 'notebook', 'pencil', 'laptop', 'hot_beverage', 'spiral_calendar', 'light_bulb', 'graduation_cap'],
+  nature: ['sun_with_face', 'cloud', 'sun_behind_cloud', 'rainbow', 'crescent_moon', 'cherry_blossom', 'tulip', 'seedling'],
+  food: ['bubble_tea', 'shortcake', 'soft_ice_cream', 'rice_ball', 'doughnut', 'strawberry', 'peach', 'cookie'],
+  mood: ['smiling_face_with_hearts', 'star-struck', 'sparkling_heart', 'two_hearts', 'speech_balloon', 'love_letter', 'party_popper', 'hundred_points', 'glowing_star'],
+};
+for (const [cat, names] of Object.entries(FLUENT)) {
+  for (const n of names) {
+    LIST.push({ id: `fl-${n.replace(/_/g, '-')}`, cat, w: 110, url: `${BASE}assets/stickers/fluent/${n}.svg`, ratio: 1 });
+  }
+}
+
+// ---- Sticker động (Noto Animated Emoji, GIF 160×160) ----
+for (const n of ['heart-eyes', 'party-face', 'sparkles', 'sparkling-heart', 'party-popper', 'rainbow', 'wave', 'hundred']) {
+  LIST.push({ id: `an-${n}`, cat: 'anim', w: 110, url: `${BASE}assets/stickers/anim/${n}.gif`, ratio: 1, anim: true });
+}
+
+export const STICKER_CATS = ['pin', 'washi', 'sticker', 'note', 'study', 'nature', 'food', 'mood', 'anim'];
 
 const SIZE_BOOST = 1.35; // phóng to chung cho dễ nhìn trên điện thoại
+const ANIM_MAX_SIDE = 200; // khung hình sticker động trên bảng
 
 const byId = new Map();
 for (const s of LIST) {
   s.w = Math.round(s.w * SIZE_BOOST);
-  const m = s.svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
-  s.h = Math.round((s.w * Number(m[2])) / Number(m[1]));
-  s.url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s.svg)}`;
+  if (s.svg) {
+    const m = s.svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    s.h = Math.round((s.w * Number(m[2])) / Number(m[1]));
+    s.url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s.svg)}`;
+  } else {
+    s.h = Math.round(s.w / s.ratio);
+  }
   byId.set(s.id, s);
 }
 
 export const STICKERS = LIST;
 export const getSticker = (id) => byId.get(id);
 
-// Ảnh của sticker được tải một lần rồi dùng lại
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+// Ảnh của sticker được tải một lần rồi dùng lại (sticker động: 1 canvas tự chuyển khung)
 const cache = new Map();
 export function getStickerImage(id) {
   if (!cache.has(id)) {
-    const img = new Image();
+    const s = byId.get(id);
     const entry = { el: null, ready: null };
-    entry.ready = new Promise((resolve, reject) => {
-      img.onload = () => {
-        entry.el = img;
-        resolve(img);
-      };
-      img.onerror = reject;
+    const load = s.anim
+      ? fetch(s.url)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('load'))))
+          .then((buf) => decodeGif(buf, ANIM_MAX_SIDE))
+          .then((anim) => {
+            if (!anim) return loadImage(s.url);
+            addAnimSource(anim);
+            return anim.canvas;
+          })
+      : loadImage(s.url);
+    entry.ready = load.then((el) => {
+      entry.el = el;
+      return el;
     });
-    img.src = byId.get(id).url;
     cache.set(id, entry);
   }
   return cache.get(id);

@@ -4,6 +4,7 @@
 import Konva from 'konva';
 import { getImage } from '../store/images.js';
 import { getSticker, getStickerImage } from './stickers.js';
+import { BOOTHS, slotPath } from './booths.js';
 
 export const PHOTO = {
   polaroidW: 360,
@@ -15,9 +16,14 @@ export const PHOTO = {
 /** Các kiểu khung: polaroid (ô vuông, cắt ảnh), fit (polaroid theo đúng tỷ lệ ảnh, không cắt), plain. */
 export const FRAMES = ['polaroid', 'fit', 'plain'];
 
+// weight: độ đậm dùng để tải trước font (main.js); style: cách Konva vẽ
 export const FONTS = {
-  hand: { family: 'Patrick Hand', style: 'normal', size: 96 },
-  round: { family: 'Quicksand', style: 'bold', size: 80 },
+  hand: { family: 'Patrick Hand', style: 'normal', weight: 400, size: 96 },
+  round: { family: 'Quicksand', style: 'bold', weight: 700, size: 80 },
+  soft: { family: 'Mali', style: '600', weight: 600, size: 78 },
+  chubby: { family: 'Baloo 2', style: 'bold', weight: 700, size: 86 },
+  type: { family: 'Space Mono', style: 'normal', weight: 400, size: 70 },
+  brush: { family: 'Pacifico', style: 'normal', weight: 400, size: 78 },
 };
 export const TEXT_COLORS = ['#5b4a4f', '#d4789b', '#6ea882', '#8f7dc9', '#a0714f', '#ffffff'];
 
@@ -50,7 +56,7 @@ function attachImage(node, entry, onReady) {
 }
 
 /** Cắt ảnh cho vừa khung (giống object-fit: cover). */
-function coverCrop(img, boxW, boxH) {
+export function coverCrop(img, boxW, boxH) {
   const k = Math.max(boxW / img.width, boxH / img.height);
   const cw = boxW / k;
   const ch = boxH / k;
@@ -58,40 +64,36 @@ function coverCrop(img, boxW, boxH) {
 }
 
 // ---------- Ảnh ----------
+/**
+ * Kích thước ảnh. item.box = kích thước vùng ảnh do người dùng kéo cạnh (nếu có),
+ * ảnh luôn được cắt cho vừa (không méo).
+ * Trả về { w, h, innerW, innerH }: khung ngoài và vùng ảnh bên trong.
+ */
 function photoSize(item) {
-  if (item.frame === 'polaroid') {
-    const inner = PHOTO.polaroidW - PHOTO.pad * 2;
-    return { w: PHOTO.polaroidW, h: PHOTO.pad + inner + PHOTO.bottom, innerW: inner, innerH: inner, bottom: PHOTO.bottom };
-  }
   const a = item.aspect || 1;
-  const box = a >= 1
+  const natural = a >= 1
     ? { w: PHOTO.plainLong, h: Math.round(PHOTO.plainLong / a) }
     : { w: Math.round(PHOTO.plainLong * a), h: PHOTO.plainLong };
-  if (item.frame === 'fit') {
-    // viền trắng quanh toàn bộ ảnh; mép dưới dày theo bề ngang (ảnh dải photobooth hẹp → mép mỏng hơn)
-    const bottom = Math.round(Math.min(PHOTO.bottom, Math.max(44, box.w * 0.26)));
-    return { w: box.w + PHOTO.pad * 2, h: PHOTO.pad + box.h + bottom, innerW: box.w, innerH: box.h, bottom };
-  }
-  return box;
+  const sq = PHOTO.polaroidW - PHOTO.pad * 2;
+  const inner = item.box?.w ? item.box : item.frame === 'polaroid' ? { w: sq, h: sq } : natural;
+  if (item.frame === 'plain') return { w: inner.w, h: inner.h, innerW: inner.w, innerH: inner.h };
+  // Polaroid: viền trắng; mép dưới dày theo bề ngang (ảnh hẹp như dải photobooth → mép mỏng hơn)
+  const bottom = item.frame === 'polaroid' && !item.box?.w
+    ? PHOTO.bottom
+    : Math.round(Math.min(PHOTO.bottom, Math.max(44, inner.w * 0.26)));
+  return { w: inner.w + PHOTO.pad * 2, h: PHOTO.pad + inner.h + bottom, innerW: inner.w, innerH: inner.h };
 }
 
 function photoFront(item, size) {
-  const { w, h } = size;
+  const { w, h, innerW, innerH } = size;
   const front = new Konva.Group({ name: 'front' });
-  const entry = getImage(item.imageId);
-  if (item.frame === 'polaroid' || item.frame === 'fit') {
-    const { innerW, innerH } = size;
-    front.add(new Konva.Rect({ width: w, height: h, fill: '#fff', cornerRadius: 3, ...SOFT_SHADOW }));
-    front.add(new Konva.Rect({ x: PHOTO.pad, y: PHOTO.pad, width: innerW, height: innerH, fill: '#efe6e1' }));
-    const pic = new Konva.Image({ x: PHOTO.pad, y: PHOTO.pad, width: innerW, height: innerH });
-    front.add(pic);
-    attachImage(pic, entry, (el) => pic.crop(coverCrop(el, innerW, innerH)));
-  } else {
-    front.add(new Konva.Rect({ width: w, height: h, fill: '#efe6e1', ...SOFT_SHADOW }));
-    const pic = new Konva.Image({ width: w, height: h });
-    front.add(pic);
-    attachImage(pic, entry);
-  }
+  const framed = item.frame !== 'plain';
+  const x = framed ? PHOTO.pad : 0;
+  if (framed) front.add(new Konva.Rect({ width: w, height: h, fill: '#fff', cornerRadius: 3, ...SOFT_SHADOW }));
+  front.add(new Konva.Rect({ x, y: x, width: innerW, height: innerH, fill: '#efe6e1', ...(framed ? {} : SOFT_SHADOW) }));
+  const pic = new Konva.Image({ name: 'pic', x, y: x, width: innerW, height: innerH });
+  front.add(pic);
+  attachImage(pic, getImage(item.imageId), (el) => pic.crop(coverCrop(el, innerW, innerH)));
   return front;
 }
 
@@ -120,6 +122,33 @@ function photoBack(item, w, h, emptyText) {
     }));
   }
   return back;
+}
+
+// ---------- Khung photobooth ----------
+/** editable: hiện dấu ＋ ở ô trống (màn Trang trí). */
+function buildBooth(group, item, editable) {
+  const t = BOOTHS[item.template] || BOOTHS['strip-dots'];
+  const body = new Konva.Group({ listening: true });
+  t.draw(body, t);
+  group.add(body);
+  t.slots.forEach((s, i) => {
+    const slot = new Konva.Group({ name: 'booth-slot', x: s.x, y: s.y, clipFunc: (ctx) => slotPath(ctx, s) });
+    slot.setAttr('slotIndex', i);
+    slot.add(new Konva.Rect({ width: s.w, height: s.h, fill: '#fbf3f5' }));
+    const imageId = item.slots?.[i];
+    if (imageId) {
+      const pic = new Konva.Image({ width: s.w, height: s.h });
+      slot.add(pic);
+      attachImage(pic, getImage(imageId), (el) => pic.crop(coverCrop(el, s.w, s.h)));
+    } else if (editable) {
+      slot.add(new Konva.Text({
+        width: s.w, height: s.h, align: 'center', verticalAlign: 'middle',
+        text: '＋', fontFamily: 'Quicksand', fontStyle: 'bold', fontSize: Math.min(64, s.w / 3), fill: '#d9b8c2',
+      }));
+    }
+    group.add(slot);
+  });
+  return { w: t.w, h: t.h };
 }
 
 // ---------- Sticker ----------
@@ -242,14 +271,24 @@ export function buildItemNode(item, { labels = DEFAULT_LABELS, draggable = true 
   let size;
   if (item.type === 'photo') {
     size = photoSize(item);
+    group.setAttr('inner', { w: size.innerW, h: size.innerH }); // dùng khi kéo cạnh (editorCanvas.js)
     group.add(photoFront(item, size));
     group.add(photoBack(item, size.w, size.h, labels.noteEmpty));
   } else if (item.type === 'sticker') size = buildSticker(group, item);
   else if (item.type === 'text') size = buildText(group, item);
   else if (item.type === 'goal') size = buildGoal(group, item, labels);
+  else if (item.type === 'booth') size = buildBooth(group, item, draggable);
   else size = { w: 100, h: 100 };
 
   group.offset({ x: size.w / 2, y: size.h / 2 });
   group.setAttr('baseW', size.w); // bề rộng gốc, dùng giới hạn phóng to/thu nhỏ
+  group.setAttr('baseH', size.h);
   return group;
+}
+
+/** Mọi ảnh người dùng mà một vật dùng tới (ảnh thường, hoặc các ô của khung photobooth). */
+export function itemImageIds(item) {
+  if (item.type === 'photo') return [item.imageId];
+  if (item.type === 'booth') return (item.slots || []).filter(Boolean);
+  return [];
 }

@@ -51,3 +51,20 @@ export async function compressImage(file) {
   );
   return { blob, width, height };
 }
+
+const GIF_MAX_BYTES = 10 * 1024 * 1024; // GIF lớn hơn → nén thành ảnh tĩnh
+
+/**
+ * Chuẩn bị ảnh người dùng chọn: GIF (≤10MB) giữ nguyên file để còn chuyển động,
+ * các ảnh khác (và GIF quá lớn) nén như cũ.
+ */
+export async function prepareImage(file) {
+  if (file.type === 'image/gif' && file.size <= GIF_MAX_BYTES) {
+    const bmp = await decode(file);
+    const { width, height } = bmp;
+    if (bmp.close) bmp.close();
+    if (!width || !height) throw new Error('empty-image');
+    return { blob: file, width, height };
+  }
+  return compressImage(file);
+}

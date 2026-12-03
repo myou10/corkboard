@@ -2,6 +2,7 @@
 // File sao lưu có thể bị sửa tay / hỏng → chỉ giữ những trường hợp lệ, bỏ vật lạ.
 import { RATIOS, BOARD_STYLES, BACKGROUNDS } from '../board/styles.js';
 import { getSticker } from '../board/stickers.js';
+import { BOOTHS } from '../board/booths.js';
 import { FONTS, TEXT_COLORS, FRAMES } from '../board/items.js';
 
 const num = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
@@ -27,6 +28,10 @@ function cleanItem(raw, size) {
         frame: FRAMES.includes(raw.frame) ? raw.frame : 'polaroid',
         imageId: raw.imageId,
         aspect: num(raw.aspect, 0.1, 10, 1),
+        // kích thước khung do người dùng kéo cạnh (không có = mặc định theo kiểu khung)
+        ...(Number.isFinite(raw.box?.w) && Number.isFinite(raw.box?.h)
+          ? { box: { w: num(raw.box.w, 40, 3000, 320), h: num(raw.box.h, 40, 3000, 320) } }
+          : {}),
         back: { note: str(raw.back?.note, 500), date: str(raw.back?.date, 20) },
       };
     case 'sticker':
@@ -39,6 +44,17 @@ function cleanItem(raw, size) {
         font: FONTS[raw.font] ? raw.font : 'hand',
         color: TEXT_COLORS.includes(raw.color) ? raw.color : TEXT_COLORS[0],
       };
+    case 'booth': {
+      const t = BOOTHS[raw.template];
+      if (!t) return null;
+      const slots = Array.isArray(raw.slots) ? raw.slots : [];
+      return {
+        ...base,
+        type: 'booth',
+        template: raw.template,
+        slots: t.slots.map((_, i) => (ID_RE.test(slots[i]) ? slots[i] : null)),
+      };
+    }
     case 'goal':
       return {
         ...base,

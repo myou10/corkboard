@@ -2,12 +2,18 @@
 // Không tự sửa dữ liệu: báo ra ngoài qua onChange(id, patch) để màn hình ghi lịch sử hoàn tác.
 import Konva from 'konva';
 import { createBoardStage } from './stage.js';
-import { buildItemNode } from './items.js';
+import { buildItemNode, coverCrop } from './items.js';
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
 const PINK = '#d4789b';
 const ROTATE_SIZE = 30; // nút xoay to hơn nút góc, có icon ↻ để dễ nhận ra
+const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+// Ảnh có thêm nút giữa cạnh: kéo để đổi kích thước khung (ảnh tự cắt cho vừa, không méo)
+const WITH_EDGES = [...CORNERS, 'top-center', 'middle-left', 'middle-right', 'bottom-center'];
+const MIN_BOX = 60; // cạnh khung ảnh nhỏ nhất (đơn vị bảng)
+const MAX_BOX = 3000;
+const isEdge = (a) => !!a && /center|middle/.test(a);
 
 /** Vẽ icon mũi tên xoay vòng (↻) màu trắng trên nền tròn hồng. */
 function drawRotateIcon(ctx, shape) {
@@ -55,14 +61,14 @@ function styleAnchor(anchor) {
   anchor.sceneFunc(drawRotateIcon);
 }
 
-export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit, labels }) {
+export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit, onSlot, labels }) {
   const view = createBoardStage(host, board);
   const { stage, itemLayer, size } = view;
   let selectedId = null;
 
   const tr = new Konva.Transformer({
     keepRatio: true,
-    enabledAnchors: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
+    enabledAnchors: CORNERS,
     rotationSnaps: [0, 90, 180, 270],
     rotationSnapTolerance: 4,
     anchorSize: 18,
@@ -82,6 +88,12 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     boundBoxFunc(oldBox, newBox) {
       const node = tr.nodes()[0];
       if (!node) return newBox;
+      if (isEdge(tr.getActiveAnchor())) {
+        const s = stage.scaleX();
+        const w = Math.abs(newBox.width) / s;
+        const h = Math.abs(newBox.height) / s;
+        return w < MIN_BOX || h < MIN_BOX || w > MAX_BOX || h > MAX_BOX ? oldBox : newBox;
+      }
       const k = Math.abs(newBox.width) / (node.getAttr('baseW') * stage.scaleX());
       return k < MIN_SCALE || k > MAX_SCALE ? oldBox : newBox;
     },
@@ -92,15 +104,59 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
 
   function wire(node) {
     const id = node.id();
-    node.on('mousedown touchstart', () => select(id));
+    let wasSelected = false;
+    node.on('mousedown touchstart', () => {
+      wasSelected = selectedId === id;
+      select(id);
+    });
+    // Khung photobooth đã được chọn → chạm vào 1 ô để thêm / thay ảnh ô đó
+    node.on('click tap', (e) => {
+      const slot = e.target.findAncestor('.booth-slot', true);
+      if (slot && wasSelected) onSlot?.(id, slot.getAttr('slotIndex'));
+    });
     node.on('dragstart', () => select(id));
     node.on('dblclick dbltap', () => onEdit?.(id)); // chạm 2 lần → sửa (vd. chữ)
-    node.on('dragmove transform', () => onMove?.());
+    node.on('dragmove', () => onMove?.());
+    let edgeAnchor = null;
+    node.on('transform', () => {
+      onMove?.();
+      const a = tr.getActiveAnchor();
+      if (!isEdge(a) || node.getAttr('itemType') !== 'photo') return;
+      edgeAnchor = a;
+      // Đang kéo cạnh: khung bị giãn tạm thời → cắt lại ảnh theo tỷ lệ mới để ảnh không méo
+      const pic = node.findOne('.pic');
+      const el = pic?.image();
+      const inner = node.getAttr('inner');
+      if (el && inner) pic.crop(coverCrop(el, inner.w * node.scaleX(), inner.h * node.scaleY()));
+    });
     node.on('dragend', () => {
       node.position({ x: clamp(node.x(), size.width), y: clamp(node.y(), size.height) });
       onChange(id, { x: Math.round(node.x()), y: Math.round(node.y()) });
     });
     node.on('transformend', () => {
+      if (edgeAnchor) {
+        // Đổi kích thước khung: giữ độ phóng cũ (trục không bị kéo), lưu kích thước vùng ảnh mới
+        const sx = node.scaleX();
+        const sy = node.scaleY();
+        const s = /left|right/.test(edgeAnchor) ? sy : sx;
+        edgeAnchor = null;
+        const inner = node.getAttr('inner');
+        const W = node.getAttr('baseW');
+        const H = node.getAttr('baseH');
+        const clampBox = (v) => Math.round(Math.max(MIN_BOX, Math.min(MAX_BOX, v)));
+        const box = {
+          w: clampBox((W * sx) / s - (W - inner.w)),
+          h: clampBox((H * sy) / s - (H - inner.h)),
+        };
+        onChange(id, {
+          x: Math.round(node.x()),
+          y: Math.round(node.y()),
+          rotation: Math.round(node.rotation() * 10) / 10,
+          scale: Math.round(s * 1000) / 1000,
+          box,
+        }, { rerender: true });
+        return;
+      }
       onChange(id, {
         x: Math.round(node.x()),
         y: Math.round(node.y()),
@@ -125,6 +181,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
   function select(id) {
     selectedId = id;
     const node = id ? itemLayer.findOne(`#${id}`) : null;
+    tr.enabledAnchors(node?.getAttr('itemType') === 'photo' ? WITH_EDGES : CORNERS);
     tr.nodes(node ? [node] : []);
     itemLayer.batchDraw();
     onSelect?.(id);

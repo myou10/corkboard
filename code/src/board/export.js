@@ -2,7 +2,7 @@
 // Vẽ lại bảng trên một khung Konva ẩn ở kích thước chuẩn → ảnh xuất không dính
 // khung chọn, ảnh đang lật hay lớp "vùng an toàn".
 import { createBoardStage } from './stage.js';
-import { buildItemNode } from './items.js';
+import { buildItemNode, itemImageIds } from './items.js';
 import { getImage } from '../store/images.js';
 import { getStickerImage } from './stickers.js';
 
@@ -38,8 +38,8 @@ export const SAFE_ZONES = {
 async function waitForAssets(board) {
   const waits = [];
   for (const item of board.items) {
-    const entry = item.type === 'photo' ? getImage(item.imageId) : item.type === 'sticker' ? getStickerImage(item.assetId) : null;
-    if (entry && !entry.el) waits.push(entry.ready.catch(() => {}));
+    const entries = item.type === 'sticker' ? [getStickerImage(item.assetId)] : itemImageIds(item).map(getImage);
+    for (const entry of entries) if (entry && !entry.el) waits.push(entry.ready.catch(() => {}));
   }
   await Promise.all(waits);
 }
@@ -51,7 +51,7 @@ async function waitForAssets(board) {
 export async function renderBoardCanvas(board, target, { labels, preview = false } = {}) {
   await waitForAssets(board);
   const host = document.createElement('div'); // không gắn vào trang → không bị co lại
-  const view = createBoardStage(host, board);
+  const view = createBoardStage(host, board, { animate: false });
   try {
     for (const item of board.items) view.itemLayer.add(buildItemNode(item, { labels, draggable: false }));
     view.stage.draw();

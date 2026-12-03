@@ -2,6 +2,7 @@
 // - Lớp nền (bgLayer): hình nền xung quanh + khung + mặt bảng.
 // - Lớp vật (itemLayer): ảnh, sticker, chữ… (thêm ở Ngày 2).
 import Konva from 'konva';
+import { registerAnimLayer } from './anim.js';
 import { RATIOS, BOARD_AREA } from './styles.js';
 import { corkTile, gridTile, stripeTile, checkTile } from './patterns.js';
 
@@ -59,7 +60,8 @@ function drawBoard(layer, board, size) {
   return { x: x + frame, y: y + frame, width: w - frame * 2, height: h - frame * 2 };
 }
 
-export function createBoardStage(container, board) {
+/** animate: false cho bảng ẩn dùng để xuất ảnh (không cần chạy GIF). */
+export function createBoardStage(container, board, { animate = true } = {}) {
   const size = RATIOS[board.ratio];
   const stage = new Konva.Stage({ container, width: size.width, height: size.height });
   const bgLayer = new Konva.Layer({ listening: false });
@@ -81,6 +83,7 @@ export function createBoardStage(container, board) {
   fit();
   const ro = new ResizeObserver(fit);
   ro.observe(container);
+  const stopAnim = animate ? registerAnimLayer(itemLayer) : null;
 
   return {
     stage,
@@ -89,6 +92,7 @@ export function createBoardStage(container, board) {
     size,
     destroy() {
       ro.disconnect();
+      stopAnim?.();
       stage.destroy();
     },
   };

@@ -68,6 +68,10 @@
 .deco { aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line); background: var(--cream); padding: 8px; display: grid; place-items: center; }
 .deco:hover { border-color: var(--pink); }
 .deco img { max-width: 100%; max-height: 100%; pointer-events: none; }
+.booth-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.booth-pick { height: 150px; border-radius: 12px; border: 1px solid var(--line); background: var(--cream); padding: 8px; display: grid; place-items: center; cursor: pointer; }
+.booth-pick:hover { border-color: var(--pink); }
+.booth-pick img { max-width: 100%; max-height: 100%; pointer-events: none; }
 .upload {
   display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
   border: 2px dashed #e7b7c7; border-radius: 16px; padding: 16px; background: #fff7f9; text-align: center;
@@ -128,6 +132,10 @@
 }
 .text-input:focus { outline: 2px solid var(--pink); border-color: transparent; }
 .chip.font-hand { font-family: var(--hand); font-size: 15px; font-weight: 400; }
+.chip.font-soft { font-family: 'Mali', var(--hand); font-weight: 600; }
+.chip.font-chubby { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 15px; }
+.chip.font-type { font-family: 'Space Mono', monospace; font-weight: 400; font-size: 13px; }
+.chip.font-brush { font-family: 'Pacifico', cursive; font-weight: 400; }
 .swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .swatch { width: 34px; height: 34px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); }
 .swatch.on { box-shadow: 0 0 0 3px var(--pink); }

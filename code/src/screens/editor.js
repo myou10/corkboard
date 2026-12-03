@@ -10,10 +10,11 @@ import { record, undo, redo, canUndo, canRedo } from '../store/history.js';
 import { putImage, getImage } from '../store/images.js';
 import { isQuotaError } from '../store/db.js';
 import { downloadBackup } from '../store/backup.js';
-import { compressImage } from '../utils/image.js';
+import { prepareImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
 import { STICKERS, STICKER_CATS } from '../board/stickers.js';
-import { FONTS, TEXT_COLORS, FRAMES } from '../board/items.js';
+import { FONTS, TEXT_COLORS, FRAMES, buildItemNode } from '../board/items.js';
+import { BOOTHS, BOOTH_IDS } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
 import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
@@ -22,6 +23,7 @@ import { openExportDialog } from '../ui/exportDialog.js';
 
 const TOOLS = [
   ['photo', '🖼️'],
+  ['booth', '📸'],
   ['deco', '🎀'],
   ['text', '🔤'],
   ['goal', '🎯'],
@@ -74,6 +76,7 @@ export function renderEditor(root, { go }) {
             <button type="button" data-action="front">⬆ ${t('sel.front')}</button>
             <button type="button" data-action="note" data-only="photo">📝 ${t('sel.note')}</button>
             <button type="button" data-action="frame" data-only="photo">🖼 ${t('sel.frame')}</button>
+            <button type="button" data-action="slot" data-only="booth">📷 ${t('sel.slot')}</button>
             <button type="button" data-action="edit" data-only="text goal">✏️ ${t('sel.edit')}</button>
             <button type="button" data-action="delete">🗑 ${t('sel.delete')}</button>
           </div>
@@ -93,6 +96,15 @@ export function renderEditor(root, { go }) {
               <button type="button" class="chip" data-value="fit">${t('frame.fit')}</button>
               <button type="button" class="chip" data-value="plain">${t('frame.plain')}</button>
             </div>
+            <p class="panel-hint">${t('panel.photo.frameHint')}</p>
+          </section>
+          <section class="panel" data-panel="booth">
+            <h3>${t('panel.booth.title')}</h3>
+            <p class="panel-hint">${t('panel.booth.hint')}</p>
+            <div class="booth-grid" id="boothGrid">
+              ${BOOTH_IDS.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
+            </div>
+            <input type="file" accept="image/*" hidden id="slotInput">
           </section>
           <section class="panel" data-panel="deco">
             <h3>${t('panel.deco.title')}</h3>
@@ -153,8 +165,11 @@ export function renderEditor(root, { go }) {
         <ul>
           <li>Quicksand – Andrew Paglinawan (SIL OFL 1.1)</li>
           <li>Patrick Hand – Patrick Wagesreiter (SIL OFL 1.1)</li>
+          <li>Mali, Baloo 2, Space Mono, Pacifico – Google Fonts (SIL OFL 1.1)</li>
+          <li><a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener noreferrer">Fluent Emoji</a> © Microsoft Corporation (MIT) – ${t('credits.fluent')}</li>
+          <li><a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener noreferrer">Noto Animated Emoji</a> © Google, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> – ${t('credits.noto')}</li>
           <li>${t('credits.own')}</li>
-          <li>Konva.js, idb-keyval, canvas-confetti (MIT)</li>
+          <li>Konva.js, idb-keyval, canvas-confetti, gifuct-js (MIT / Apache-2.0 / ISC)</li>
         </ul>
         <form method="dialog"><button class="btn primary">${t('dialog.close')}</button></form>
       </dialog>
@@ -177,12 +192,22 @@ export function renderEditor(root, { go }) {
       placeMinibar();
       syncTextPanel();
       syncGoalPanel();
+      syncFrameChips();
     },
     onMove: () => placeMinibar(),
-    onChange: (id, patch) => commit(() => updateItem(id, patch), { rerender: false }),
+    // rerender: true khi kéo cạnh khung ảnh (phải dựng lại hình theo kích thước mới)
+    onChange: (id, patch, opts) => commit(() => updateItem(id, patch), { rerender: !!opts?.rerender }),
     onEdit: (id) => openEditorFor(findItem(id)),
+    onSlot: (id, index) => pickSlotPhoto(id, index),
     labels: boardLabels(),
   });
+
+  /** Nút khung ở ngăn Ảnh: hiện khung của ảnh đang chọn, nếu không thì khung cho ảnh mới. */
+  function syncFrameChips() {
+    const sel = canvas ? findItem(canvas.getSelectedId()) : null;
+    const value = sel?.type === 'photo' ? sel.frame : photoFrame;
+    root.querySelectorAll('[data-chips=frame] .chip').forEach((c) => c.classList.toggle('on', c.dataset.value === value));
+  }
 
   /** Mọi thay đổi đi qua đây để ghi lịch sử hoàn tác. */
   function commit(fn, { rerender = true } = {}) {
@@ -256,7 +281,7 @@ export function renderEditor(root, { go }) {
     let failed = 0;
     for (const file of files) {
       try {
-        const { blob, width, height } = await compressImage(file);
+        const { blob, width, height } = await prepareImage(file);
         const imageId = putImage(blob);
         getImage(imageId).saved.catch(onSaveError);
         addAndSelect({
@@ -272,6 +297,51 @@ export function renderEditor(root, { go }) {
     label.querySelector('.upload-main').textContent = `📷 ${t('panel.photo.pick')}`;
     if (failed) toast(t('toast.imgError'), 'error');
   }
+
+  // ---------- Khung photobooth ----------
+  /** Ảnh xem trước của từng mẫu khung (vẽ 1 lần khi mở màn hình). */
+  function drawBoothThumbs() {
+    root.querySelectorAll('[data-booth]').forEach((btn) => {
+      const node = buildItemNode({ id: 'thumb', type: 'booth', template: btn.dataset.booth, slots: [], x: 0, y: 0 }, { draggable: false });
+      const k = 150 / Math.max(node.getAttr('baseW'), node.getAttr('baseH'));
+      btn.innerHTML = `<img src="${node.toDataURL({ pixelRatio: k * 1.5 })}" alt="" draggable="false">`;
+      node.destroy();
+    });
+  }
+
+  function addBooth(template) {
+    const n = BOOTHS[template].slots.length;
+    addAndSelect({
+      id: newId('i'), type: 'booth', template, slots: Array(n).fill(null),
+      scale: 1, ...spawnPoint(), rotation: Math.round((Math.random() - 0.5) * 6),
+    });
+    toast(t('booth.added'));
+  }
+
+  const slotInput = $('#slotInput');
+  let slotTarget = null;
+  function pickSlotPhoto(id, index) {
+    slotTarget = { id, index };
+    slotInput.value = '';
+    slotInput.click();
+  }
+  slotInput.addEventListener('change', async () => {
+    const file = slotInput.files?.[0];
+    const target = slotTarget;
+    slotTarget = null;
+    const item = target && findItem(target.id);
+    if (!file || !item) return;
+    try {
+      const { blob } = await prepareImage(file);
+      const imageId = putImage(blob);
+      getImage(imageId).saved.catch(onSaveError);
+      const slots = [...item.slots];
+      slots[target.index] = imageId;
+      commit(() => updateItem(item.id, { slots }));
+    } catch {
+      toast(t('toast.imgError'), 'error');
+    }
+  });
 
   // ---------- Chữ ----------
   /** Gõ liên tục vào cùng một vật → chỉ ghi lịch sử 1 lần. */
@@ -491,6 +561,9 @@ export function renderEditor(root, { go }) {
     const tool = e.target.closest('.tool');
     if (tool) return setPanel(openPanel === tool.dataset.tool ? null : tool.dataset.tool);
 
+    const boothPick = e.target.closest('[data-booth]');
+    if (boothPick) return addBooth(boothPick.dataset.booth);
+
     const sticker = e.target.closest('[data-sticker]');
     if (sticker) return addSticker(sticker.dataset.sticker);
 
@@ -502,7 +575,14 @@ export function renderEditor(root, { go }) {
       const group = chip.parentElement.dataset.chips;
       if (group === 'font') return setTextStyle({ font: chip.dataset.value });
       chip.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === chip));
-      if (group === 'frame') photoFrame = chip.dataset.value;
+      if (group === 'frame') {
+        photoFrame = chip.dataset.value;
+        // Đang chọn 1 ảnh → đổi luôn khung ảnh đó (khung về kích thước mặc định)
+        const item = selectedItem();
+        if (item?.type === 'photo' && item.frame !== photoFrame) {
+          commit(() => updateItem(item.id, { frame: photoFrame, box: undefined }));
+        }
+      }
       if (group === 'cat') {
         decoCat = chip.dataset.value;
         drawDecoGrid();
@@ -527,7 +607,8 @@ export function renderEditor(root, { go }) {
         if (item?.type === 'photo') {
           // xoay vòng: Polaroid vuông → Polaroid vừa ảnh → Ảnh thường
           const next = FRAMES[(FRAMES.indexOf(item.frame) + 1) % FRAMES.length];
-          commit(() => updateItem(sel, { frame: next }));
+          commit(() => updateItem(sel, { frame: next, box: undefined }));
+          syncFrameChips();
           toast(`🖼 ${t(`frame.${next}`)}`);
         }
         return;
@@ -535,6 +616,12 @@ export function renderEditor(root, { go }) {
       case 'edit':
       case 'note':
         return openEditorFor(selectedItem());
+      case 'slot': {
+        // nút "Thêm ảnh": điền ô trống đầu tiên (hết ô trống → thay ô đầu)
+        const item = selectedItem();
+        if (item?.type === 'booth') pickSlotPhoto(item.id, Math.max(0, item.slots.indexOf(null)));
+        return;
+      }
       case 'add-goal':
         return addGoal();
       case 'goal-add-row':
@@ -624,6 +711,7 @@ export function renderEditor(root, { go }) {
   window.addEventListener('resize', onResize);
 
   drawDecoGrid();
+  drawBoothThumbs();
   setPanel(openPanel);
   syncTextPanel();
   syncGoalPanel();

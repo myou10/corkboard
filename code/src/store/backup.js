@@ -1,6 +1,7 @@
 // Sao lưu / khôi phục bảng bằng một file .json duy nhất (bảng + ảnh mã hóa bên trong).
 import { getImage, putImage } from './images.js';
 import { cleanBoard } from './validate.js';
+import { itemImageIds } from '../board/items.js';
 import { downloadBlob, today } from '../utils/download.js';
 
 const APP = 'corkboard';
@@ -15,18 +16,17 @@ const blobToDataUrl = (blob) =>
   });
 
 async function dataUrlToBlob(url) {
-  if (typeof url !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(url)) throw new Error('bad-image');
+  if (typeof url !== 'string' || !/^data:image\/(jpeg|png|webp|gif);base64,/.test(url)) throw new Error('bad-image');
   return (await fetch(url)).blob();
 }
 
 /** Tải file sao lưu về máy người dùng. */
 export async function downloadBackup(board) {
   const images = {};
-  for (const item of board.items) {
-    if (item.type === 'photo' && !images[item.imageId]) {
-      const entry = getImage(item.imageId);
-      if (entry) images[item.imageId] = await blobToDataUrl(entry.blob);
-    }
+  for (const id of board.items.flatMap(itemImageIds)) {
+    if (images[id]) continue;
+    const entry = getImage(id);
+    if (entry) images[id] = await blobToDataUrl(entry.blob);
   }
   const data = { app: APP, format: 1, exportedAt: new Date().toISOString(), board, images };
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -53,21 +53,25 @@ export async function readBackup(file) {
   const images = data.images && typeof data.images === 'object' ? data.images : {};
   const saves = [];
   const kept = [];
-  for (const item of board.items) {
-    if (item.type !== 'photo') {
-      kept.push(item);
-      continue;
-    }
+  const load = async (id) => {
     try {
-      if (!getImage(item.imageId)) {
-        const blob = await dataUrlToBlob(images[item.imageId]);
-        putImage(blob, { id: item.imageId });
-        saves.push(getImage(item.imageId).saved);
+      if (!getImage(id)) {
+        const blob = await dataUrlToBlob(images[id]);
+        putImage(blob, { id });
+        saves.push(getImage(id).saved);
       }
-      kept.push(item);
+      return true;
     } catch {
-      /* ảnh thiếu / hỏng → bỏ vật ảnh đó */
+      return false; // ảnh thiếu / hỏng
     }
+  };
+  for (const item of board.items) {
+    if (item.type === 'photo') {
+      if (await load(item.imageId)) kept.push(item); // ảnh hỏng → bỏ vật ảnh đó
+    } else if (item.type === 'booth') {
+      for (let i = 0; i < item.slots.length; i++) if (item.slots[i] && !(await load(item.slots[i]))) item.slots[i] = null;
+      kept.push(item);
+    } else kept.push(item);
   }
   await Promise.all(saves);
   board.items = kept;
