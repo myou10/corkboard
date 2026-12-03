@@ -73,7 +73,7 @@ const icon = (g, data, x, y, opts) => g.add(new Konva.Path({ x, y, data, listeni
 
 // ---------- Hình trang trí lấy từ sticker Fluent Emoji 3D (MIT) ----------
 const BASE = import.meta.env.BASE_URL;
-const DECO_FILES = ['ribbon', 'sparkles', 'camera', 'red_heart', 'pink_heart', 'heart_with_ribbon', 'teddy_bear', 'rabbit_face', 'paw_prints', 'star', 'love_letter', 'wings/angel_wing'];
+const DECO_FILES = ['ribbon', 'sparkles', 'camera', 'red_heart', 'pink_heart', 'heart_with_ribbon', 'teddy_bear', 'rabbit_face', 'paw_prints', 'star', 'love_letter', 'wings/angel_wing_line'];
 const decoCache = new Map();
 function decoImage(file) {
   if (!decoCache.has(file)) {
@@ -104,12 +104,12 @@ function deco(g, file, x, y, size, { rotation = 0, flip = false, opacity = 1 } =
 }
 
 /**
- * Cánh thiên thần: ảnh người dùng cung cấp (tạo bằng Gemini, input/), đã tách cánh phải,
- * thêm quầng sáng hồng, lưu ở public/assets/stickers/wings/angel_wing.png.
+ * Cánh thiên thần: ảnh người dùng cung cấp (input/wings.png, nét đen), đã tách cánh phải,
+ * tô trắng phần bên trong (để nhìn rõ trên nền tối), lưu ở public/assets/stickers/wings/angel_wing_line.png.
  * Gốc cánh (mép trong, giữa chiều cao) ở (x, y); cánh xòe sang phải, flip: true → xòe sang trái.
  * size: bề ngang phần cánh (không tính quầng sáng).
  */
-const WING_IMG = { w: 297, h: 284, pad: 26, cw: 245, ch: 232 }; // kích thước file ảnh (px)
+const WING_IMG = { w: 262, h: 228, pad: 8, cw: 246, ch: 212 }; // kích thước file ảnh (px)
 function angelWing(g, x, y, size, { flip = false, rotation = 0 } = {}) {
   const k = size / WING_IMG.cw;
   const node = new Konva.Image({
@@ -118,7 +118,7 @@ function angelWing(g, x, y, size, { flip = false, rotation = 0 } = {}) {
     offsetX: WING_IMG.pad * k, offsetY: (WING_IMG.pad + WING_IMG.ch * 0.5) * k,
     scaleX: flip ? -1 : 1,
   });
-  const e = decoImage('wings/angel_wing');
+  const e = decoImage('wings/angel_wing_line');
   if (e.el) node.image(e.el);
   else e.ready.then((el) => { node.image(el); node.getLayer()?.batchDraw(); }).catch(() => {});
   g.add(node);
