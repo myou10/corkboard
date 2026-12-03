@@ -429,11 +429,16 @@ Object.assign(BOOTHS, {
     draw(g, t) {
       g.add(new Konva.Rect({ width: t.w, height: t.h, fill: '#f9e1ea', shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.2 }));
       dots(g, t.w, t.h, { color: '#fdf1f5', gap: 26, r: 3 });
-      // Cánh vẽ bằng code, gốc nằm sau mép tim (ô ảnh vẽ đè lên gốc cánh)
+      // Viền trái tim: tim to hơn ô ảnh 16px, nền trắng + nét hồng (ô ảnh vẽ đè lên phần giữa)
+      const P = 16;
+      g.add(new Konva.Shape({
+        listening: false, fill: '#ffffff', stroke: '#e98aa8', strokeWidth: 5,
+        shadowColor: '#c76b8c', shadowBlur: 10, shadowOpacity: 0.25,
+        sceneFunc(ctx, sh) { ctx.beginPath(); heartPath(ctx, 110 - P, 70 - P, 420 + P * 2, 400 + P * 2); ctx.closePath(); ctx.fillStrokeShape(sh); },
+      }));
+      // Cánh hai bên, gốc nằm sau mép tim (ô ảnh vẽ đè lên gốc cánh)
       angelWing(g, 140, 200, 130, { flip: true, rotation: 8 });
       angelWing(g, 500, 200, 130, { rotation: -8 });
-      angelWing(g, 316, 44, 56, { flip: true });
-      angelWing(g, 324, 44, 56);
       tag(g, 'angel', 36, 500, { bg: '#5c4033', fg: '#fbe3ec', size: 34 });
       tag(g, 'baby', 494, 500, { bg: '#5c4033', fg: '#fbe3ec', size: 34 });
       deco(g, 'sparkles', 590, 50, 46);
