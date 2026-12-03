@@ -41,6 +41,34 @@ const LIST = [
       'url(#p)'),
   },
 
+  // Thêm mẫu washi (tự vẽ): mỗi mẫu = [id, màu nền, hoa văn SVG lặp lại, kích thước ô lặp, xoay]
+  ...[
+    ['washi-stripe-blue', '#d9ebf7', '<rect width="7" height="14" fill="#8ec1e3" opacity=".8"/>', 14, 45],
+    ['washi-dots-pink', '#fff4f6', '<circle cx="9" cy="9" r="3.6" fill="#f2a7bd"/>', 18, 0],
+    ['washi-gingham', '#fff', '<rect width="16" height="8" fill="#f08fa6" opacity=".45"/><rect width="8" height="16" fill="#f08fa6" opacity=".45"/>', 16, 0],
+    ['washi-hearts', '#fbd3df', '<path d="M11 15 C6 11.5 4.5 9 6 7 C7.5 5 10 5.5 11 7.2 C12 5.5 14.5 5 16 7 C17.5 9 16 11.5 11 15Z" fill="#fff"/>', 22, 0],
+    ['washi-stars', '#3b4a75', '<path d="M11 4 L12.8 8.6 L17.6 8.8 L13.8 11.8 L15.2 16.5 L11 13.8 L6.8 16.5 L8.2 11.8 L4.4 8.8 L9.2 8.6Z" fill="#f8d66d"/>', 22, 0],
+    ['washi-grid', '#fffaf0', '<path d="M0 .5 H12 M.5 0 V12" stroke="#c9b8a6" stroke-width="1"/>', 12, 0],
+    ['washi-kraft', '#c8a27c', '<circle cx="5" cy="5" r="1.8" fill="#fff" opacity=".8"/><circle cx="15" cy="15" r="1.8" fill="#fff" opacity=".8"/>', 20, 0],
+    ['washi-rainbow', '#ffd6d6', '<rect y="0" width="10" height="9.33" fill="#ffd6d6"/><rect y="9.33" width="10" height="9.33" fill="#ffe9c7"/><rect y="18.67" width="10" height="9.33" fill="#fff6c2"/><rect y="28" width="10" height="9.33" fill="#d8f3d4"/><rect y="37.33" width="10" height="9.33" fill="#d3e8fb"/><rect y="46.67" width="10" height="9.33" fill="#e6dcfa"/>', 56, 0, 10],
+    ['washi-lemon', '#fff3b0', '<rect width="6" height="12" fill="#fff" opacity=".75"/>', 12, 0],
+    ['washi-cloud', '#cfe6f7', '<g fill="#fff"><circle cx="10" cy="14" r="5"/><circle cx="16" cy="11" r="6"/><circle cx="22" cy="14" r="5"/><rect x="10" y="14" width="12" height="5"/></g>', 32, 0],
+    ['washi-flower', '#cfeadb', '<g fill="#fff"><circle cx="12" cy="8" r="2.8"/><circle cx="16" cy="11" r="2.8"/><circle cx="14.5" cy="15.5" r="2.8"/><circle cx="9.5" cy="15.5" r="2.8"/><circle cx="8" cy="11" r="2.8"/></g><circle cx="12" cy="12" r="2.2" fill="#f6c453"/>', 24, 0],
+    ['washi-checker', '#fff', '<rect width="8" height="8" fill="#3d3336"/><rect x="8" y="8" width="8" height="8" fill="#3d3336"/>', 16, 0],
+    ['washi-red-hearts', '#fff', '<path d="M11 15 C6 11.5 4.5 9 6 7 C7.5 5 10 5.5 11 7.2 C12 5.5 14.5 5 16 7 C17.5 9 16 11.5 11 15Z" fill="#e04a5f"/>', 22, 0],
+    ['washi-polka-lav', '#cdbff0', '<circle cx="11" cy="11" r="5.5" fill="#fff" opacity=".85"/>', 22, 0],
+    ['washi-zigzag', '#ffd8c2', '<path d="M0 10 L5 5 L10 10 L15 5 L20 10" fill="none" stroke="#fff" stroke-width="2.2"/>', 20, 0, 20, 14],
+    ['washi-gold', '#e9c977', '<path d="M6 2 L7 5 L10 6 L7 7 L6 10 L5 7 L2 6 L5 5Z" fill="#fff8dc"/><circle cx="16" cy="15" r="1" fill="#fff8dc"/>', 20, 0],
+    ['washi-mint-stripe', '#bfe0c9', '<rect width="5" height="10" fill="#fff" opacity=".6"/>', 10, 0],
+    ['washi-sakura', '#fde3ea', '<g fill="#f4a3bb"><ellipse cx="12" cy="8" rx="2.2" ry="3.4"/><ellipse cx="12" cy="16" rx="2.2" ry="3.4"/><ellipse cx="8" cy="12" rx="3.4" ry="2.2"/><ellipse cx="16" cy="12" rx="3.4" ry="2.2"/></g><circle cx="12" cy="12" r="1.6" fill="#fff"/>', 26, 15],
+  ].map(([id, bg, motif, size, rot, w = size, h = size]) => ({
+    id, cat: 'washi', w: 300,
+    svg: washi(
+      `<pattern id="p" width="${w}" height="${h}" patternUnits="userSpaceOnUse"${rot ? ` patternTransform="rotate(${rot})"` : ''}>
+         <rect width="${w}" height="${h}" fill="${bg}"/>${motif}</pattern>`,
+      'url(#p)'),
+  })),
+
   // ---- Note ----
   {
     id: 'note-yellow', cat: 'note', w: 300,
@@ -127,6 +155,12 @@ for (const s of LIST) {
 const TAGS = {
   'pin-pink': 'ghim tron do pin pushpin red', 'pin-mint': 'ghim do pin pushpin red', 'pin-butter': 'kep giay ghim paperclip clip',
   'washi-pink': 'bang dinh washi tape hong pink', 'washi-mint': 'bang dinh washi tape xanh cham bi mint dots', 'washi-lav': 'bang dinh washi tape tim caro lavender',
+  'washi-stripe-blue': 'washi soc xanh duong blue stripe', 'washi-dots-pink': 'washi cham bi hong polka dots pink', 'washi-gingham': 'washi caro hong gingham',
+  'washi-hearts': 'washi tim trai tim hong heart pink', 'washi-stars': 'washi sao ngoi sao dem navy star night', 'washi-grid': 'washi ke o luoi grid giay',
+  'washi-kraft': 'washi giay kraft nau brown', 'washi-rainbow': 'washi cau vong rainbow pastel soc', 'washi-lemon': 'washi vang chanh soc yellow lemon stripe',
+  'washi-cloud': 'washi may troi xanh cloud sky', 'washi-flower': 'washi hoa xanh mint flower', 'washi-checker': 'washi caro den trang checker black white',
+  'washi-red-hearts': 'washi tim do red heart', 'washi-polka-lav': 'washi cham bi tim lavender polka', 'washi-zigzag': 'washi zigzag cam dao peach',
+  'washi-gold': 'washi vang kim tuyen lap lanh gold glitter', 'washi-mint-stripe': 'washi soc xanh mint stripe', 'washi-sakura': 'washi hoa anh dao sakura hong',
   bow: 'no ruy bang bow ribbon hong pink', heart: 'tim trai tim yeu love heart', star: 'sao ngoi sao star',
   clover: 'co bon la may man clover luck', strawberry: 'dau tay strawberry trai cay fruit', pudding: 'banh pudding flan dessert',
   cloud: 'may troi cloud', flower: 'hoa flower', bunny: 'tho bunny rabbit con vat animal', cherry: 'anh dao cherry trai cay fruit',

@@ -6,6 +6,7 @@ import { buildItemNode, itemImageIds } from './items.js';
 import { getImage } from '../store/images.js';
 import { getStickerImage } from './stickers.js';
 import { preloadBoothDecos } from './booths.js';
+import { loadFontsFor } from './fonts.js';
 
 /** Kích thước hình nền cho từng tỷ lệ (PRD mục "Kích thước xuất"). */
 export const EXPORT_SIZES = {
@@ -43,6 +44,7 @@ async function waitForAssets(board) {
     for (const entry of entries) if (entry && !entry.el) waits.push(entry.ready.catch(() => {}));
   }
   if (board.items.some((i) => i.type === 'booth')) waits.push(preloadBoothDecos());
+  waits.push(loadFontsFor(board.items)); // font của chữ trên bảng (chỉ font đang dùng)
   await Promise.all(waits);
 }
 

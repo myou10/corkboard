@@ -5,15 +5,10 @@ Chỉ dùng: tự vẽ, CC0, hoặc giấy phép cho phép dùng thương mại 
 
 | Tài nguyên | Loại | Nguồn | Tác giả | Giấy phép |
 |---|---|---|---|---|
-| Quicksand | Font | Google Fonts, gói npm @fontsource/quicksand | Andrew Paglinawan | SIL OFL 1.1 |
-| Patrick Hand | Font | Google Fonts, gói npm @fontsource/patrick-hand | Patrick Wagesreiter | SIL OFL 1.1 |
+| 44 font chữ (xem danh sách bên dưới) + Quicksand cho chữ giao diện | Font | Google Fonts, cài qua gói npm @fontsource/* | Tác giả từng font (ghi trong file LICENSE của từng gói) | SIL OFL 1.1 |
 | Hoa văn bần, giấy kẻ ô, sọc, caro | Nền | Tự vẽ bằng code (src/board/patterns.js) | Dự án CorkBoard | Thuộc dự án |
-| 5 vật trang trí (3 băng washi, 2 giấy note) | Sticker SVG | Tự vẽ bằng code (src/board/stickers.js). Các sticker tự vẽ khác (ghim, nơ, tim, sao, thỏ…) đã được thay bằng Fluent Emoji 3D từ 03/12/2026 | Dự án CorkBoard | Thuộc dự án |
-| Mali (font "Mềm mại") | Font | Google Fonts, gói npm @fontsource/mali – https://github.com/cadsondemak/Mali | The Mali Project Authors (Cadson Demak) | SIL OFL 1.1 |
-| Baloo 2 (font "Tròn mập") | Font | Google Fonts, gói npm @fontsource/baloo-2 – https://github.com/EkType/Baloo2 | The Baloo 2 Project Authors (Ek Type) | SIL OFL 1.1 |
-| Space Mono (font "Máy đánh chữ") | Font | Google Fonts, gói npm @fontsource/space-mono – https://github.com/googlefonts/spacemono | The Space Mono Project Authors (Colophon Foundry) | SIL OFL 1.1 |
-| Pacifico (font "Bút lông") | Font | Google Fonts, gói npm @fontsource/pacifico – https://github.com/googlefonts/Pacifico | The Pacifico Project Authors (Vernon Adams) | SIL OFL 1.1 |
-| 14 khung photobooth (dải chấm bi, dải pastel, lưới 2×2 "Photo studio", dải trái tim, 4 khung lá thư, 2 khung cánh thiên thần, thẻ nghe nhạc, thẻ bài đăng, mặt mèo, donut) + 4 khung màu trơn | Khung vẽ bằng code | Tự vẽ bằng code (src/board/booths.js), lấy cảm hứng phong cách từ ảnh người dùng gửi, KHÔNG sao chép hình, nhân vật (vd. nhân vật Sanrio), tên tài khoản hay logo nào. Hình trang trí nhỏ trên khung (nơ, tim, gấu, thỏ, cánh, máy ảnh…) là Fluent Emoji 3D – xem bên dưới | Dự án CorkBoard | Thuộc dự án |
+| 23 vật trang trí (21 mẫu băng washi, 2 giấy note) | Sticker SVG | Tự vẽ bằng code (src/board/stickers.js). Các sticker tự vẽ khác (ghim, nơ, tim, sao, thỏ…) đã được thay bằng Fluent Emoji 3D từ 03/12/2026 | Dự án CorkBoard | Thuộc dự án |
+| 14 khung photobooth (dải chấm bi, dải pastel, lưới 2×2 "Photo studio", dải trái tim, 4 khung lá thư, 2 khung cánh thiên thần, thẻ nghe nhạc, thẻ bài đăng, mặt mèo, donut) + 4 khung màu trơn | Khung vẽ bằng code | Tự vẽ bằng code (src/board/booths.js), lấy cảm hứng phong cách từ ảnh người dùng gửi, KHÔNG sao chép hình, nhân vật (vd. nhân vật Sanrio), tên tài khoản hay logo nào. Cánh thiên thần trên 2 khung thiên thần tự vẽ bằng code (theo phong cách ảnh mẫu người dùng gửi, vẽ lại hoàn toàn, không chép chữ/watermark trên ảnh mẫu). Hình trang trí nhỏ khác (nơ, tim, gấu, thỏ, máy ảnh…) là Fluent Emoji 3D – xem bên dưới | Dự án CorkBoard | Thuộc dự án |
 | 64 sticker Fluent Emoji 3D (xem danh sách bên dưới) | Sticker PNG | Microsoft Fluent Emoji – https://github.com/microsoft/fluentui-emoji (bản "3D") | Microsoft Corporation | MIT |
 | 27 sticker động Noto Animated Emoji (xem danh sách bên dưới) | Sticker GIF | Google Noto Emoji Animation – https://googlefonts.github.io/noto-emoji-animation/ | Google | CC BY 4.0 |
 
@@ -76,6 +71,59 @@ Chỉ dùng: tự vẽ, CC0, hoặc giấy phép cho phép dùng thương mại 
 | balloon.gif | 1f388 🎈 |
 | butterfly.gif | 1f98b 🦋 |
 
+
+## Font chữ (44 font, đều có bộ chữ tiếng Việt)
+
+- Nguồn: Google Fonts, cài bằng gói npm `@fontsource/<tên>` (cập nhật 03/12/2026). Mỗi gói kèm file LICENSE (SIL Open Font License 1.1) – cho phép dùng miễn phí, kể cả thương mại, nhúng vào web.
+- Đã kiểm tra từng gói có file bộ chữ "vietnamese". Bỏ Playwrite VN vì bản đóng gói thiếu dấu tiếng Việt.
+- Trình duyệt chỉ tải file font khi chữ dùng tới font đó.
+
+| Font | Nhóm trên web | Nguồn | Giấy phép |
+|---|---|---|---|
+| Patrick Hand | Viết tay | https://fonts.google.com/specimen/Patrick+Hand – gói npm @fontsource/patrick-hand | SIL OFL 1.1 |
+| Itim | Viết tay | https://fonts.google.com/specimen/Itim – gói npm @fontsource/itim | SIL OFL 1.1 |
+| Pangolin | Viết tay | https://fonts.google.com/specimen/Pangolin – gói npm @fontsource/pangolin | SIL OFL 1.1 |
+| Sriracha | Viết tay | https://fonts.google.com/specimen/Sriracha – gói npm @fontsource/sriracha | SIL OFL 1.1 |
+| Mynerve | Viết tay | https://fonts.google.com/specimen/Mynerve – gói npm @fontsource/mynerve | SIL OFL 1.1 |
+| Shantell Sans | Viết tay | https://fonts.google.com/specimen/Shantell+Sans – gói npm @fontsource/shantell-sans | SIL OFL 1.1 |
+| Playpen Sans | Viết tay | https://fonts.google.com/specimen/Playpen+Sans – gói npm @fontsource/playpen-sans | SIL OFL 1.1 |
+| Sedgwick Ave | Viết tay | https://fonts.google.com/specimen/Sedgwick+Ave – gói npm @fontsource/sedgwick-ave | SIL OFL 1.1 |
+| Quicksand | Tròn dễ thương | https://fonts.google.com/specimen/Quicksand – gói npm @fontsource/quicksand | SIL OFL 1.1 |
+| Mali | Tròn dễ thương | https://fonts.google.com/specimen/Mali – gói npm @fontsource/mali | SIL OFL 1.1 |
+| Baloo 2 | Tròn dễ thương | https://fonts.google.com/specimen/Baloo+2 – gói npm @fontsource/baloo-2 | SIL OFL 1.1 |
+| Grandstander | Tròn dễ thương | https://fonts.google.com/specimen/Grandstander – gói npm @fontsource/grandstander | SIL OFL 1.1 |
+| Coiny | Tròn dễ thương | https://fonts.google.com/specimen/Coiny – gói npm @fontsource/coiny | SIL OFL 1.1 |
+| Gluten | Tròn dễ thương | https://fonts.google.com/specimen/Gluten – gói npm @fontsource/gluten | SIL OFL 1.1 |
+| Lemonada | Tròn dễ thương | https://fonts.google.com/specimen/Lemonada – gói npm @fontsource/lemonada | SIL OFL 1.1 |
+| Comfortaa | Tròn dễ thương | https://fonts.google.com/specimen/Comfortaa – gói npm @fontsource/comfortaa | SIL OFL 1.1 |
+| Kodchasan | Tròn dễ thương | https://fonts.google.com/specimen/Kodchasan – gói npm @fontsource/kodchasan | SIL OFL 1.1 |
+| Pacifico | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Pacifico – gói npm @fontsource/pacifico | SIL OFL 1.1 |
+| Dancing Script | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Dancing+Script – gói npm @fontsource/dancing-script | SIL OFL 1.1 |
+| Lobster | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Lobster – gói npm @fontsource/lobster | SIL OFL 1.1 |
+| Great Vibes | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Great+Vibes – gói npm @fontsource/great-vibes | SIL OFL 1.1 |
+| Alex Brush | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Alex+Brush – gói npm @fontsource/alex-brush | SIL OFL 1.1 |
+| Allura | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Allura – gói npm @fontsource/allura | SIL OFL 1.1 |
+| Pinyon Script | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Pinyon+Script – gói npm @fontsource/pinyon-script | SIL OFL 1.1 |
+| Charm | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Charm – gói npm @fontsource/charm | SIL OFL 1.1 |
+| Pattaya | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Pattaya – gói npm @fontsource/pattaya | SIL OFL 1.1 |
+| Borel | Uốn lượn, thư pháp | https://fonts.google.com/specimen/Borel – gói npm @fontsource/borel | SIL OFL 1.1 |
+| Nunito | Cơ bản | https://fonts.google.com/specimen/Nunito – gói npm @fontsource/nunito | SIL OFL 1.1 |
+| Be Vietnam Pro | Cơ bản | https://fonts.google.com/specimen/Be+Vietnam+Pro – gói npm @fontsource/be-vietnam-pro | SIL OFL 1.1 |
+| Montserrat | Cơ bản | https://fonts.google.com/specimen/Montserrat – gói npm @fontsource/montserrat | SIL OFL 1.1 |
+| Lexend | Cơ bản | https://fonts.google.com/specimen/Lexend – gói npm @fontsource/lexend | SIL OFL 1.1 |
+| Josefin Sans | Cơ bản | https://fonts.google.com/specimen/Josefin+Sans – gói npm @fontsource/josefin-sans | SIL OFL 1.1 |
+| Chakra Petch | Cơ bản | https://fonts.google.com/specimen/Chakra+Petch – gói npm @fontsource/chakra-petch | SIL OFL 1.1 |
+| Space Mono | Cơ bản | https://fonts.google.com/specimen/Space+Mono – gói npm @fontsource/space-mono | SIL OFL 1.1 |
+| Playfair Display | Sang trọng | https://fonts.google.com/specimen/Playfair+Display – gói npm @fontsource/playfair-display | SIL OFL 1.1 |
+| Lora | Sang trọng | https://fonts.google.com/specimen/Lora – gói npm @fontsource/lora | SIL OFL 1.1 |
+| Cormorant Garamond | Sang trọng | https://fonts.google.com/specimen/Cormorant+Garamond – gói npm @fontsource/cormorant-garamond | SIL OFL 1.1 |
+| Yeseva One | Sang trọng | https://fonts.google.com/specimen/Yeseva+One – gói npm @fontsource/yeseva-one | SIL OFL 1.1 |
+| Prata | Sang trọng | https://fonts.google.com/specimen/Prata – gói npm @fontsource/prata | SIL OFL 1.1 |
+| Bungee | Nổi bật | https://fonts.google.com/specimen/Bungee – gói npm @fontsource/bungee | SIL OFL 1.1 |
+| Paytone One | Nổi bật | https://fonts.google.com/specimen/Paytone+One – gói npm @fontsource/paytone-one | SIL OFL 1.1 |
+| Bangers | Nổi bật | https://fonts.google.com/specimen/Bangers – gói npm @fontsource/bangers | SIL OFL 1.1 |
+| Anton | Nổi bật | https://fonts.google.com/specimen/Anton – gói npm @fontsource/anton | SIL OFL 1.1 |
+| Oswald | Nổi bật | https://fonts.google.com/specimen/Oswald – gói npm @fontsource/oswald | SIL OFL 1.1 |
 
 ## Thư viện mã nguồn mở
 

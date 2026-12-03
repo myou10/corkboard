@@ -5,6 +5,7 @@ import Konva from 'konva';
 import { getImage } from '../store/images.js';
 import { getSticker, getStickerImage } from './stickers.js';
 import { BOOTHS, slotPath } from './booths.js';
+import { FONTS, fontReady, loadFont } from './fonts.js';
 
 export const PHOTO = {
   polaroidW: 360,
@@ -16,16 +17,18 @@ export const PHOTO = {
 /** Các kiểu khung: polaroid (ô vuông, cắt ảnh), fit (polaroid theo đúng tỷ lệ ảnh, không cắt), plain. */
 export const FRAMES = ['polaroid', 'fit', 'plain'];
 
-// weight: độ đậm dùng để tải trước font (main.js); style: cách Konva vẽ
-export const FONTS = {
-  hand: { family: 'Patrick Hand', style: 'normal', weight: 400, size: 96 },
-  round: { family: 'Quicksand', style: 'bold', weight: 700, size: 80 },
-  soft: { family: 'Mali', style: '600', weight: 600, size: 78 },
-  chubby: { family: 'Baloo 2', style: 'bold', weight: 700, size: 86 },
-  type: { family: 'Space Mono', style: 'normal', weight: 400, size: 70 },
-  brush: { family: 'Pacifico', style: 'normal', weight: 400, size: 78 },
-};
-export const TEXT_COLORS = ['#5b4a4f', '#d4789b', '#6ea882', '#8f7dc9', '#a0714f', '#ffffff'];
+export { FONTS } from './fonts.js';
+
+/** Bảng màu chữ có sẵn; ngoài ra người dùng tự chọn màu bất kỳ (#rrggbb). */
+export const TEXT_COLORS = [
+  '#5b4a4f', '#000000', '#ffffff', '#d4789b', '#e8507a', '#c0392b',
+  '#f08a5d', '#f6c453', '#6ea882', '#2e8b57', '#5fa8d3', '#2f5d9e',
+  '#8f7dc9', '#6b3fa0', '#a0714f', '#f7b6c8', '#b8e0d2', '#c9b6f2',
+];
+export const isHexColor = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+
+/** Kiểu uốn chữ: thẳng, cong lên, cong xuống, lượn sóng, vòng tròn. */
+export const TEXT_CURVES = ['none', 'arc', 'smile', 'wave', 'circle'];
 
 const INK = '#5b4a4f';
 const PINK = '#d4789b';
@@ -125,6 +128,42 @@ function photoBack(item, w, h, emptyText) {
 }
 
 // ---------- Khung photobooth ----------
+/**
+ * Đặt ảnh trong 1 ô khung. view = { z, x, y }: z = độ phóng (1 = vừa phủ kín ô),
+ * x, y = điểm của ảnh (0..1) nằm giữa ô. Ảnh luôn phủ kín ô, không để lộ khoảng trống.
+ */
+export function placeSlotPic(pic, el, s, view) {
+  const iw = el.width || 1;
+  const ih = el.height || 1;
+  const z = Math.max(1, Math.min(SLOT_ZOOM_MAX, view?.z || 1));
+  const k = Math.max(s.w / iw, s.h / ih) * z;
+  const dw = iw * k;
+  const dh = ih * k;
+  const fx = Number.isFinite(view?.x) ? view.x : 0.5;
+  const fy = Number.isFinite(view?.y) ? view.y : 0.5;
+  pic.setAttrs({
+    crop: undefined,
+    width: dw,
+    height: dh,
+    x: Math.min(0, Math.max(s.w - dw, s.w / 2 - fx * dw)),
+    y: Math.min(0, Math.max(s.h - dh, s.h / 2 - fy * dh)),
+  });
+}
+export const SLOT_ZOOM_MAX = 4;
+
+/** Đọc lại view { z, x, y } từ vị trí/kích thước hiện tại của ảnh trong ô. */
+export function readSlotView(pic, s) {
+  const el = pic.image();
+  if (!el) return null;
+  const k0 = Math.max(s.w / el.width, s.h / el.height);
+  const r = (v) => Math.round(v * 1000) / 1000;
+  return {
+    z: r(pic.width() / (el.width * k0)),
+    x: r((s.w / 2 - pic.x()) / pic.width()),
+    y: r((s.h / 2 - pic.y()) / pic.height()),
+  };
+}
+
 /** editable: hiện dấu ＋ ở ô trống (màn Trang trí). */
 function buildBooth(group, item, editable) {
   const t = BOOTHS[item.template] || BOOTHS['strip-dots'];
@@ -137,9 +176,9 @@ function buildBooth(group, item, editable) {
     slot.add(new Konva.Rect({ width: s.w, height: s.h, fill: '#fbf3f5' }));
     const imageId = item.slots?.[i];
     if (imageId) {
-      const pic = new Konva.Image({ width: s.w, height: s.h });
+      const pic = new Konva.Image({ name: 'slot-pic', width: s.w, height: s.h });
       slot.add(pic);
-      attachImage(pic, getImage(imageId), (el) => pic.crop(coverCrop(el, s.w, s.h)));
+      attachImage(pic, getImage(imageId), (el) => placeSlotPic(pic, el, s, item.views?.[i]));
     } else if (editable) {
       slot.add(new Konva.Text({
         width: s.w, height: s.h, align: 'center', verticalAlign: 'middle',
@@ -166,18 +205,92 @@ function buildSticker(group, item) {
 }
 
 // ---------- Chữ ----------
-function buildText(group, item) {
+/** Màu sáng (gần trắng) → thêm bóng nhẹ để đọc được trên nền sáng. */
+function isLightColor(hex) {
+  if (!isHexColor(hex)) return false;
+  const n = parseInt(hex.slice(1), 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.82;
+}
+
+/**
+ * Đường cong cho chữ uốn (SVG path) theo bề ngang chữ L và cỡ chữ fs.
+ * Trả về { data, w, h }: đường đi và khung bao.
+ */
+export function curvePath(curve, L, fs) {
+  const pad = fs * 0.75;
+  if (curve === 'arc' || curve === 'smile') {
+    const th = (140 * Math.PI) / 180;
+    const R = (L * 1.06) / th;
+    const C = 2 * R * Math.sin(th / 2);
+    const sag = R * (1 - Math.cos(th / 2));
+    const y = curve === 'arc' ? pad + sag : pad;
+    return {
+      data: `M ${pad} ${y} A ${R} ${R} 0 0 ${curve === 'arc' ? 1 : 0} ${pad + C} ${y}`,
+      w: C + pad * 2,
+      h: sag + pad * 2,
+    };
+  }
+  if (curve === 'wave') {
+    const A = fs * 0.32;
+    const wl = fs * 2.6;
+    const X = L * 1.02;
+    const pts = [];
+    for (let x = 0; x <= X + 0.1; x += 4) pts.push(`${(pad + x).toFixed(1)} ${(pad + A + A * Math.sin((2 * Math.PI * x) / wl)).toFixed(1)}`);
+    return { data: `M ${pts.join(' L ')}`, w: X + pad * 2, h: A * 2 + pad * 2 };
+  }
+  // circle: chữ chạy vòng qua đỉnh, giữa chữ nằm ở đỉnh vòng tròn
+  const R = Math.max((L * 1.12) / (2 * Math.PI), fs * 0.8);
+  const c = R + pad;
+  return {
+    data: `M ${c} ${c + R} A ${R} ${R} 0 1 1 ${c} ${c - R} A ${R} ${R} 0 1 1 ${c} ${c + R}`,
+    w: c * 2,
+    h: c * 2,
+  };
+}
+
+function drawText(group, item) {
   const f = FONTS[item.font] || FONTS.hand;
-  const isLight = (item.color || '').toLowerCase() === '#ffffff';
-  const node = new Konva.Text({
-    text: item.text || ' ',
-    fontFamily: f.family, fontStyle: f.style, fontSize: f.size, lineHeight: 1.15,
-    align: 'center', fill: item.color || INK, padding: 8,
-    // chữ trắng cần bóng nhẹ để đọc được trên nền sáng
-    shadowColor: '#3d2f33', shadowBlur: isLight ? 8 : 0, shadowOpacity: isLight ? 0.45 : 0, shadowOffsetY: isLight ? 2 : 0,
-  });
-  group.add(node);
-  return { w: node.width(), h: node.height() };
+  const color = isHexColor(item.color) ? item.color : INK;
+  const light = isLightColor(color);
+  const look = {
+    fontFamily: f.family, fontStyle: f.style, fontSize: f.size, fill: color,
+    // chữ màu sáng cần bóng nhẹ để đọc được trên nền sáng
+    shadowColor: '#3d2f33', shadowBlur: light ? 8 : 0, shadowOpacity: light ? 0.45 : 0, shadowOffsetY: light ? 2 : 0,
+  };
+  const curve = TEXT_CURVES.includes(item.curve) ? item.curve : 'none';
+  if (curve === 'none') {
+    const node = new Konva.Text({ text: item.text || ' ', lineHeight: 1.15, align: 'center', padding: 8, ...look });
+    group.add(node);
+    return { w: node.width(), h: node.height() };
+  }
+  // Chữ uốn: gộp các dòng thành 1 dòng, đặt chữ chạy theo đường cong
+  const line = (item.text || ' ').replace(/\s*\n\s*/g, ' ').trim() || ' ';
+  const L = new Konva.Text({ ...look, text: line }).measureSize(line).width;
+  const path = curvePath(curve, L, f.size);
+  // nền trong suốt để bấm chọn được cả khoảng trống giữa các chữ
+  group.add(new Konva.Rect({ width: path.w, height: path.h, fill: 'transparent' }));
+  group.add(new Konva.TextPath({ data: path.data, text: line, align: 'center', ...look }));
+  return { w: path.w, h: path.h };
+}
+
+function buildText(group, item) {
+  const size = drawText(group, item);
+  const f = FONTS[item.font] || FONTS.hand;
+  if (!fontReady(f)) {
+    // Font chưa tải → vẽ lại khi tải xong (kích thước chữ đổi theo font thật)
+    loadFont(item.font).then(() => {
+      if (!group.getParent()) return;
+      group.destroyChildren();
+      const s = drawText(group, item);
+      group.offset({ x: s.w / 2, y: s.h / 2 });
+      group.setAttr('baseW', s.w);
+      group.setAttr('baseH', s.h);
+      group.getStage()?.find('Transformer').forEach((tr) => tr.forceUpdate());
+      group.getLayer()?.batchDraw();
+    });
+  }
+  return size;
 }
 
 // ---------- Thẻ mục tiêu ----------

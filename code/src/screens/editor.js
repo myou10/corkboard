@@ -13,7 +13,8 @@ import { downloadBackup } from '../store/backup.js';
 import { prepareImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
 import { STICKERS, STICKER_CATS } from '../board/stickers.js';
-import { FONTS, TEXT_COLORS, FRAMES, buildItemNode } from '../board/items.js';
+import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, buildItemNode } from '../board/items.js';
+import { FONT_GROUPS } from '../board/fonts.js';
 import { BOOTHS, BOOTH_GROUPS, PLAIN_BOOTH_IDS, BOOTH_COLORS, preloadBoothDecos } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
 import { pickAndRestore } from '../ui/restore.js';
@@ -43,7 +44,7 @@ export function renderEditor(root, { go }) {
   let openPanel = isDesktop() ? 'deco' : null;
   let photoFrame = 'polaroid'; // khung cho ảnh mới
   let decoCat = 'all';
-  const textStyle = { font: 'hand', color: TEXT_COLORS[0] }; // kiểu cho chữ mới
+  const textStyle = { font: 'hand', color: TEXT_COLORS[0], curve: 'none' }; // kiểu cho chữ mới
   let textSyncedId; // vật chữ đang hiện trong ô nhập
   let goalSyncedId; // thẻ mục tiêu đang hiện trong ngăn kéo
   let liveEditFor = null; // gõ liên tục vào 1 vật chỉ tính 1 bước hoàn tác
@@ -88,6 +89,16 @@ export function renderEditor(root, { go }) {
             <button type="button" data-action="slot" data-only="booth">📷 ${t('sel.slot')}</button>
             <button type="button" data-action="edit" data-only="text goal">✏️ ${t('sel.edit')}</button>
             <button type="button" data-action="delete">🗑 ${t('sel.delete')}</button>
+          </div>
+          <div class="slotbar" id="slotbar" hidden>
+            <span class="slotbar-tip">${t('slot.tip')}</span>
+            <div class="slotbar-row">
+              <button type="button" data-action="slot-zoom-out" aria-label="${t('slot.zoomOut')}">−</button>
+              <input type="range" id="slotZoom" min="1" max="4" step="0.01" value="1" aria-label="${t('slot.zoom')}">
+              <button type="button" data-action="slot-zoom-in" aria-label="${t('slot.zoomIn')}">＋</button>
+              <button type="button" data-action="slot-replace">🔄 ${t('slot.replace')}</button>
+              <button type="button" data-action="slot-done" class="done">✓ ${t('slot.done')}</button>
+            </div>
           </div>
         </div>
         <aside class="sheet" id="sheet" aria-hidden="true">
@@ -138,14 +149,27 @@ export function renderEditor(root, { go }) {
             <h3 id="textTitle">${t('panel.text.title')}</h3>
             <textarea id="textInput" class="text-input" rows="2" maxlength="300" placeholder="${t('text.placeholder')}"></textarea>
             <p class="panel-label">${t('panel.text.font')}</p>
-            <div class="chips" data-chips="font">
-              ${Object.keys(FONTS)
-                .map((f) => `<button type="button" class="chip font-${f}" data-value="${f}">${t(`font.${f}`)}</button>`)
-                .join('')}
+            <div class="font-box">
+              ${FONT_GROUPS.map(
+                (g) => `<p class="font-group">${t(`fontg.${g}`)}</p>
+                <div class="chips" data-chips="font">
+                  ${Object.entries(FONTS)
+                    .filter(([, f]) => f.group === g)
+                    .map(([k, f]) => `<button type="button" class="chip font-chip" data-value="${k}" style="font-family:'${f.family}';font-weight:${f.weight}">${f.family}</button>`)
+                    .join('')}
+                </div>`,
+              ).join('')}
+            </div>
+            <p class="panel-label">${t('panel.text.curve')}</p>
+            <div class="chips" data-chips="curve">
+              ${TEXT_CURVES.map((c) => `<button type="button" class="chip" data-value="${c}">${t(`curve.${c}`)}</button>`).join('')}
             </div>
             <p class="panel-label">${t('panel.text.color')}</p>
             <div class="swatches">
               ${TEXT_COLORS.map((c) => `<button type="button" class="swatch" data-color="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}
+              <label class="swatch custom" title="${t('panel.text.customColor')}">
+                <input type="color" id="textColorPick" value="#d4789b" aria-label="${t('panel.text.customColor')}">
+              </label>
             </div>
             <button type="button" class="btn primary wide" data-action="add-text" id="addTextBtn">＋ ${t('panel.text.add')}</button>
           </section>
@@ -197,9 +221,19 @@ export function renderEditor(root, { go }) {
   const $ = (sel) => root.querySelector(sel);
   const wallwrap = $('#wallwrap');
   const minibar = $('#minibar');
+  const slotbar = $('#slotbar');
+  const slotZoom = $('#slotZoom');
+  let slotState = null; // đang chỉnh ảnh trong 1 ô khung photobooth
+  slotZoom.addEventListener('input', () => canvas.setSlotZoom(Number(slotZoom.value)));
+  slotZoom.addEventListener('change', () => canvas.setSlotZoom(Number(slotZoom.value), true));
+  const stepSlotZoom = (k) => {
+    const z = canvas.setSlotZoom(Number(slotZoom.value) * k, true);
+    if (z) slotZoom.value = String(z);
+  };
   const sheet = $('#sheet');
   const menu = $('#menu');
   const textInput = $('#textInput');
+  const colorPick = $('#textColorPick');
   const goalRowsEl = $('#goalRows');
   const goalName = $('#goalName');
 
@@ -218,6 +252,23 @@ export function renderEditor(root, { go }) {
     onChange: (id, patch, opts) => commit(() => updateItem(id, patch), { rerender: !!opts?.rerender }),
     onEdit: (id) => openEditorFor(findItem(id)),
     onSlot: (id, index) => pickSlotPhoto(id, index),
+    // Kéo / phóng to ảnh trong ô xong → lưu vị trí ảnh của ô đó (không dựng lại hình để giữ chế độ chỉnh)
+    onSlotView: (id, index, view) => {
+      const item = findItem(id);
+      if (!item || !view) return;
+      const views = item.slots.map((_, i) => item.views?.[i] ?? null);
+      views[index] = view;
+      commit(() => updateItem(id, { views }), { rerender: false });
+    },
+    onSlotEdit: (state) => {
+      slotState = state;
+      slotbar.hidden = !state;
+      if (state) {
+        slotZoom.max = String(state.max);
+        slotZoom.value = String(state.zoom);
+      }
+      placeMinibar();
+    },
     labels: boardLabels(),
   });
 
@@ -253,7 +304,7 @@ export function renderEditor(root, { go }) {
   // ---------- Thanh nhỏ trên vật đang chọn ----------
   function placeMinibar() {
     if (!canvas) return; // bảng đang được tạo
-    const rect = canvas.getSelectedId() && canvas.getSelectedScreenRect();
+    const rect = !slotState && canvas.getSelectedId() && canvas.getSelectedScreenRect();
     if (!rect) {
       minibar.hidden = true;
       return;
@@ -360,7 +411,9 @@ export function renderEditor(root, { go }) {
       getImage(imageId).saved.catch(onSaveError);
       const slots = [...item.slots];
       slots[target.index] = imageId;
-      commit(() => updateItem(item.id, { slots }));
+      // ảnh mới → về vị trí / độ phóng mặc định
+      const views = item.views ? item.views.map((v, i) => (i === target.index ? null : v)) : undefined;
+      commit(() => updateItem(item.id, { slots, ...(views ? { views } : {}) }));
     } catch {
       toast(t('toast.imgError'), 'error');
     }
@@ -378,6 +431,15 @@ export function renderEditor(root, { go }) {
   function showTextStyle(style) {
     root.querySelectorAll('[data-chips=font] .chip').forEach((c) => c.classList.toggle('on', c.dataset.value === style.font));
     root.querySelectorAll('.swatches [data-color]').forEach((sw) => sw.classList.toggle('on', sw.dataset.color === style.color));
+    root.querySelectorAll('[data-chips=curve] .chip').forEach((c) => c.classList.toggle('on', c.dataset.value === (style.curve || 'none')));
+    // màu tự chọn (không có trong bảng màu) → ô "tự chọn" sáng lên và mang màu đó
+    const custom = $('.swatch.custom');
+    const isCustom = !TEXT_COLORS.includes(style.color);
+    custom.classList.toggle('on', isCustom);
+    if (isCustom) {
+      custom.style.setProperty('--c', style.color);
+      colorPick.value = style.color;
+    } else custom.style.removeProperty('--c');
     const f = FONTS[style.font] || FONTS.hand;
     textInput.style.fontFamily = `"${f.family}", sans-serif`;
     textInput.style.fontWeight = String(f.weight);
@@ -395,6 +457,19 @@ export function renderEditor(root, { go }) {
     showTextStyle(style);
   }
 
+
+  // Ô tự chọn màu: kéo chọn màu → chữ đổi màu ngay (cả lần kéo chỉ ghi lịch sử 1 lần)
+  colorPick.addEventListener('input', () => {
+    const color = colorPick.value.toLowerCase();
+    const item = selectedItem();
+    if (item?.type === 'text') {
+      recordLiveEdit(item.id);
+      updateItem(item.id, { color });
+      canvas.render();
+      refresh();
+    } else textStyle.color = color;
+    showTextStyle(item?.type === 'text' ? selectedItem() : textStyle);
+  });
 
   textInput.addEventListener('input', () => {
     const item = selectedItem();
@@ -420,7 +495,7 @@ export function renderEditor(root, { go }) {
     const sel = selectedItem();
     // Đang sửa một chữ → nút này tạo chữ MỚI với nội dung mặc định
     const text = (sel?.type === 'text' ? '' : textInput.value.trim()) || t('text.default');
-    const style = sel?.type === 'text' ? { font: sel.font, color: sel.color } : textStyle;
+    const style = sel?.type === 'text' ? { font: sel.font, color: sel.color, curve: sel.curve || 'none' } : textStyle;
     addAndSelect({ id: newId('i'), type: 'text', text, ...style, scale: 1, ...spawnPoint() });
   }
 
@@ -643,6 +718,7 @@ export function renderEditor(root, { go }) {
     if (chip) {
       const group = chip.parentElement.dataset.chips;
       if (group === 'font') return setTextStyle({ font: chip.dataset.value });
+      if (group === 'curve') return setTextStyle({ curve: chip.dataset.value });
       chip.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === chip));
       if (group === 'frame') {
         photoFrame = chip.dataset.value;
@@ -709,6 +785,18 @@ export function renderEditor(root, { go }) {
         return openExportDialog(board, { labels: boardLabels() });
       case 'add-text':
         return addText();
+      case 'slot-zoom-in':
+        return stepSlotZoom(1.2);
+      case 'slot-zoom-out':
+        return stepSlotZoom(1 / 1.2);
+      case 'slot-replace': {
+        const st = slotState;
+        canvas.endSlotEdit();
+        if (st) pickSlotPhoto(st.id, st.index);
+        return;
+      }
+      case 'slot-done':
+        return canvas.endSlotEdit();
       case 'delete':
         return deleteSelected();
       case 'menu':

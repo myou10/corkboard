@@ -73,7 +73,7 @@ const icon = (g, data, x, y, opts) => g.add(new Konva.Path({ x, y, data, listeni
 
 // ---------- Hình trang trí lấy từ sticker Fluent Emoji 3D (MIT) ----------
 const BASE = import.meta.env.BASE_URL;
-const DECO_FILES = ['ribbon', 'sparkles', 'camera', 'red_heart', 'pink_heart', 'heart_with_ribbon', 'teddy_bear', 'rabbit_face', 'paw_prints', 'wing', 'star', 'love_letter'];
+const DECO_FILES = ['ribbon', 'sparkles', 'camera', 'red_heart', 'pink_heart', 'heart_with_ribbon', 'teddy_bear', 'rabbit_face', 'paw_prints', 'star', 'love_letter'];
 const decoCache = new Map();
 function decoImage(file) {
   if (!decoCache.has(file)) {
@@ -101,6 +101,84 @@ function deco(g, file, x, y, size, { rotation = 0, flip = false, opacity = 1 } =
   if (e.el) node.image(e.el);
   else e.ready.then((el) => { node.image(el); node.getLayer()?.batchDraw(); }).catch(() => {});
   g.add(node);
+}
+
+/**
+ * Cánh thiên thần kiểu hoạt hình vẽ bằng code (theo phong cách ảnh mẫu người dùng gửi, tự vẽ lại):
+ * cánh trắng phồng, đầu cánh tròn vểnh lên, mép dưới 3 múi mây, quầng sáng hồng như đèn neon,
+ * đường viền hồng song song mép, 2 đường chia lớp lông từ khe giữa các múi, xoắn ốc ở gốc, 3 ngôi sao.
+ * Gốc cánh ở (x, y), cánh xòe sang phải; flip: true → xòe sang trái. size: bề ngang (cao ≈ 0.8 × size).
+ */
+const WING_PATH = new Path2D(
+  'M0.02 0.3 C0.25 0.12 0.6 0.02 0.86 0.03 C1 0.04 1.04 0.2 0.94 0.27 ' +
+  'C0.98 0.36 0.86 0.42 0.78 0.36 C0.8 0.5 0.64 0.58 0.56 0.48 ' +
+  'C0.56 0.7 0.3 0.78 0.16 0.7 C0.02 0.64 -0.02 0.45 0.02 0.3 Z',
+);
+// đường chia lớp lông: từ khe giữa 2 múi chạy vào trong
+const WING_FEATHERS = new Path2D(
+  'M0.84 0.33 Q0.66 0.3 0.5 0.36 M0.62 0.46 Q0.52 0.42 0.44 0.46',
+);
+function wingStar(c, x, y, r) {
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rr = i % 2 ? r * 0.42 : r;
+    const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+    c.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr);
+  }
+  c.closePath();
+  c.fill();
+}
+function angelWing(g, x, y, size, { flip = false, rotation = 0, fill = '#ffffff', line = '#f3a9c2', glow = 'rgba(243,140,178,0.85)' } = {}) {
+  const S = size;
+  g.add(new Konva.Shape({
+    x, y, rotation, scaleX: flip ? -1 : 1, listening: false,
+    sceneFunc(ctx) {
+      const c = ctx._context;
+      c.save();
+      c.scale(S, S);
+      c.translate(0, -0.42); // gốc cánh (giữa mép trái) nằm tại (x, y)
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      // thân cánh trắng + quầng sáng hồng (vẽ 2 lần cho sáng đậm hơn)
+      c.shadowColor = glow;
+      c.shadowBlur = S * 0.09;
+      c.fillStyle = fill;
+      c.fill(WING_PATH);
+      c.fill(WING_PATH);
+      c.shadowBlur = 0;
+      // đường hồng song song mép: cắt theo hình cánh, tô nét hồng dày rồi nét trắng mỏng hơn
+      c.save();
+      c.clip(WING_PATH);
+      c.strokeStyle = line;
+      c.lineWidth = 0.175;
+      c.stroke(WING_PATH);
+      c.strokeStyle = fill;
+      c.lineWidth = 0.14;
+      c.stroke(WING_PATH);
+      c.restore();
+      // đường chia lớp lông + xoắn ốc
+      c.strokeStyle = line;
+      c.lineWidth = 0.022;
+      c.stroke(WING_FEATHERS);
+      c.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const t = i / 80;
+        const ang = Math.PI * 0.95 + t * Math.PI * 3;
+        const r = 0.11 * (1 - t * 0.78);
+        const px = 0.3 + Math.cos(ang) * r;
+        const py = 0.55 + Math.sin(ang) * r;
+        if (i) c.lineTo(px, py);
+        else c.moveTo(px, py);
+      }
+      c.stroke();
+      // 3 ngôi sao nhỏ
+      c.fillStyle = line;
+      wingStar(c, 0.8, 0.16, 0.05);
+      wingStar(c, 0.7, 0.21, 0.028);
+      wingStar(c, 0.47, 0.64, 0.026);
+      c.restore();
+    },
+  }));
 }
 
 /** Viền răng cưa tròn (kiểu ren / tem thư) dọc theo đoạn thẳng. */
@@ -408,11 +486,11 @@ Object.assign(BOOTHS, {
     draw(g, t) {
       g.add(new Konva.Rect({ width: t.w, height: t.h, fill: '#f9e1ea', shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.2 }));
       dots(g, t.w, t.h, { color: '#fdf1f5', gap: 26, r: 3 });
-      // Hình cánh gốc nằm bên trái, lông vũ xòe sang phải → cánh phải giữ nguyên, cánh trái lật
-      deco(g, 'wing', 104, 230, 190, { flip: true, rotation: 12 });
-      deco(g, 'wing', 536, 230, 190, { rotation: -12 });
-      deco(g, 'wing', 296, 44, 60, { flip: true });
-      deco(g, 'wing', 344, 44, 60);
+      // Cánh vẽ bằng code, gốc nằm sau mép tim (ô ảnh vẽ đè lên gốc cánh)
+      angelWing(g, 140, 200, 130, { flip: true, rotation: 8 });
+      angelWing(g, 500, 200, 130, { rotation: -8 });
+      angelWing(g, 316, 44, 56, { flip: true });
+      angelWing(g, 324, 44, 56);
       tag(g, 'angel', 36, 500, { bg: '#5c4033', fg: '#fbe3ec', size: 34 });
       tag(g, 'baby', 494, 500, { bg: '#5c4033', fg: '#fbe3ec', size: 34 });
       deco(g, 'sparkles', 590, 50, 46);
@@ -428,10 +506,10 @@ Object.assign(BOOTHS, {
       tag(g, 'your', 10, 10, { bg: '#f9e1ea', fg: '#5c4033', size: 26 });
       tag(g, 'little', 240, 610, { bg: '#f9e1ea', fg: '#5c4033', size: 26 });
       tag(g, 'angel', 10, 940, { bg: '#f9e1ea', fg: '#5c4033', size: 26 });
-      deco(g, 'wing', 36, 330, 80, { flip: true, rotation: 10 });
-      deco(g, 'wing', 304, 330, 80, { rotation: -10 });
-      deco(g, 'wing', 250, 960, 50, { flip: true });
-      deco(g, 'wing', 290, 960, 50);
+      angelWing(g, 92, 340, 80, { flip: true });
+      angelWing(g, 248, 340, 80);
+      angelWing(g, 276, 966, 44, { flip: true });
+      angelWing(g, 280, 966, 44);
     },
   },
 });

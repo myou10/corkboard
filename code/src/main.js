@@ -2,20 +2,16 @@
 import '@fontsource/quicksand/500.css';
 import '@fontsource/quicksand/600.css';
 import '@fontsource/quicksand/700.css';
-import '@fontsource/patrick-hand/400.css';
-import '@fontsource/mali/600.css';
-import '@fontsource/baloo-2/700.css';
-import '@fontsource/space-mono/400.css';
-import '@fontsource/pacifico/400.css';
 import './styles/base.css';
 import './styles/start.css';
 import './styles/editor.css';
 import { setLang, getLang } from './i18n/index.js';
-import { FONTS, itemImageIds } from './board/items.js';
+import { itemImageIds } from './board/items.js';
+import { loadFont, loadFontsFor } from './board/fonts.js';
 import { renderStart } from './screens/start.js';
 import { renderEditor } from './screens/editor.js';
 import { renderView } from './screens/view.js';
-import { setBoard } from './store/boardState.js';
+import { setBoard, getBoard } from './store/boardState.js';
 import { loadBoard, loadImageBlob, removeUnusedImages } from './store/db.js';
 import { putImage, getImage } from './store/images.js';
 import { cleanBoard } from './store/validate.js';
@@ -34,12 +30,12 @@ function go(name) {
   cleanup = screens[name](root, { go }) || null;
 }
 
-/** Chữ trên bảng vẽ bằng canvas → phải tải font xong trước, nếu không sẽ hiện font mặc định. */
-async function preloadFonts() {
-  const sample = 'Tiếng Việt ✨';
+/** Chữ trên bảng vẽ bằng canvas → tải trước font giao diện + font mà bảng đã lưu đang dùng. */
+async function preloadFonts(items) {
   const loads = [
-    ...Object.values(FONTS).map((f) => document.fonts.load(`${f.weight} 40px "${f.family}"`, sample)),
-    document.fonts.load('700 40px "Quicksand"', sample), // chữ giao diện
+    loadFont('hand'),
+    document.fonts.load('700 40px "Quicksand"', 'Tiếng Việt ✨'), // chữ giao diện
+    loadFontsFor(items),
   ];
   const timeout = new Promise((r) => setTimeout(r, 2500));
   await Promise.race([Promise.all(loads), timeout]).catch(() => {});
@@ -73,12 +69,12 @@ async function restoreSaved() {
 
 async function boot() {
   root.innerHTML = '<div class="boot-loading">✿</div>';
-  await preloadFonts();
   try {
     await restoreSaved();
   } catch (err) {
     console.warn('Không đọc được bảng đã lưu', err);
   }
+  await preloadFonts(getBoard()?.items);
   startAutosave();
   go('start');
 }

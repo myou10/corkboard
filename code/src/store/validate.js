@@ -3,7 +3,7 @@
 import { RATIOS, BOARD_STYLES, BACKGROUNDS } from '../board/styles.js';
 import { getSticker } from '../board/stickers.js';
 import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
-import { FONTS, TEXT_COLORS, FRAMES } from '../board/items.js';
+import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, isHexColor } from '../board/items.js';
 
 const num = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
 const str = (v, maxLen) => (typeof v === 'string' ? v.slice(0, maxLen) : '');
@@ -42,7 +42,8 @@ function cleanItem(raw, size) {
         type: 'text',
         text: str(raw.text, 300) || ' ',
         font: FONTS[raw.font] ? raw.font : 'hand',
-        color: TEXT_COLORS.includes(raw.color) ? raw.color : TEXT_COLORS[0],
+        color: isHexColor(raw.color) ? raw.color.toLowerCase() : TEXT_COLORS[0],
+        ...(TEXT_CURVES.includes(raw.curve) && raw.curve !== 'none' ? { curve: raw.curve } : {}),
       };
     case 'booth': {
       const t = BOOTHS[raw.template];
@@ -53,6 +54,17 @@ function cleanItem(raw, size) {
         type: 'booth',
         template: raw.template,
         slots: t.slots.map((_, i) => (ID_RE.test(slots[i]) ? slots[i] : null)),
+        // vị trí + độ phóng ảnh trong từng ô (người dùng kéo / phóng to trong ô)
+        ...(Array.isArray(raw.views)
+          ? {
+              views: t.slots.map((_, i) => {
+                const v = raw.views[i];
+                return v && typeof v === 'object'
+                  ? { z: num(v.z, 1, SLOT_ZOOM_MAX, 1), x: num(v.x, 0, 1, 0.5), y: num(v.y, 0, 1, 0.5) }
+                  : null;
+              }),
+            }
+          : {}),
         ...(t.plain ? { color: BOOTH_COLORS.some((c) => c.hex === raw.color) ? raw.color : BOOTH_COLORS[0].hex } : {}),
       };
     }

@@ -2,7 +2,8 @@
 // Không tự sửa dữ liệu: báo ra ngoài qua onChange(id, patch) để màn hình ghi lịch sử hoàn tác.
 import Konva from 'konva';
 import { createBoardStage } from './stage.js';
-import { buildItemNode, coverCrop } from './items.js';
+import { buildItemNode, coverCrop, placeSlotPic, readSlotView, SLOT_ZOOM_MAX } from './items.js';
+import { BOOTHS, slotPath } from './booths.js';
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
@@ -61,7 +62,7 @@ function styleAnchor(anchor) {
   anchor.sceneFunc(drawRotateIcon);
 }
 
-export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit, onSlot, labels }) {
+export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit, onSlot, onSlotView, onSlotEdit, labels }) {
   const view = createBoardStage(host, board);
   const { stage, itemLayer, size } = view;
   let selectedId = null;
@@ -110,10 +111,14 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
       wasSelected = selectedId === id;
       select(id);
     });
-    // Khung photobooth đã được chọn → chạm vào 1 ô để thêm / thay ảnh ô đó
+    // Khung photobooth đã được chọn → chạm vào 1 ô: ô trống → thêm ảnh; ô có ảnh → chỉnh ảnh trong ô
     node.on('click tap', (e) => {
+      if (slotEdit) return;
       const slot = e.target.findAncestor('.booth-slot', true);
-      if (slot && wasSelected) onSlot?.(id, slot.getAttr('slotIndex'));
+      if (!slot || !wasSelected) return;
+      const index = slot.getAttr('slotIndex');
+      if (slot.findOne('.slot-pic')?.image()) startSlotEdit(id, index);
+      else onSlot?.(id, index);
     });
     node.on('dragstart', () => select(id));
     node.on('dblclick dbltap', () => onEdit?.(id)); // chạm 2 lần → sửa (vd. chữ)
@@ -167,8 +172,85 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     });
   }
 
+  // ---------- Chỉnh ảnh trong 1 ô khung photobooth (kéo để dời, phóng to / thu nhỏ) ----------
+  let slotEdit = null; // { id, index, node, pic, s, frame }
+
+  function startSlotEdit(id, index) {
+    endSlotEdit();
+    const node = itemLayer.findOne(`#${id}`);
+    const item = board.items.find((i) => i.id === id);
+    const slotNode = node?.find('.booth-slot').find((n) => n.getAttr('slotIndex') === index);
+    const pic = slotNode?.findOne('.slot-pic');
+    const s = BOOTHS[item?.template]?.slots[index];
+    if (!pic?.image() || !s) return;
+    node.draggable(false); // kéo lúc này là dời ảnh, không dời cả khung
+    tr.nodes([]);
+    pic.draggable(true);
+    pic.on('dragmove.slotedit', () => {
+      pic.x(Math.min(0, Math.max(s.w - pic.width(), pic.x())));
+      pic.y(Math.min(0, Math.max(s.h - pic.height(), pic.y())));
+    });
+    pic.on('dragend.slotedit', () => saveSlotView());
+    // viền nét đứt quanh ô đang chỉnh
+    const frame = new Konva.Shape({
+      x: slotNode.x(), y: slotNode.y(), listening: false,
+      stroke: PINK, strokeWidth: 4, dash: [12, 8], strokeScaleEnabled: false,
+      sceneFunc(ctx, shape) {
+        slotPath(ctx, s);
+        ctx.strokeShape(shape);
+      },
+    });
+    node.add(frame);
+    slotEdit = { id, index, node, pic, s, frame };
+    itemLayer.batchDraw();
+    onSlotEdit?.({ id, index, zoom: readSlotView(pic, s)?.z || 1, max: SLOT_ZOOM_MAX });
+  }
+
+  function saveSlotView() {
+    if (!slotEdit) return;
+    const { id, index, pic, s } = slotEdit;
+    onSlotView?.(id, index, readSlotView(pic, s));
+  }
+
+  /** Phóng to / thu nhỏ ảnh trong ô, giữ nguyên điểm đang nằm giữa ô. save: ghi lại (lịch sử). */
+  function setSlotZoom(z, save = false) {
+    if (!slotEdit) return;
+    const { pic, s } = slotEdit;
+    const v = readSlotView(pic, s);
+    placeSlotPic(pic, pic.image(), s, { ...v, z: Math.max(1, Math.min(SLOT_ZOOM_MAX, z)) });
+    itemLayer.batchDraw();
+    if (save) saveSlotView();
+    return readSlotView(pic, s).z;
+  }
+
+  function endSlotEdit() {
+    if (!slotEdit) return;
+    const { id, node, pic, frame } = slotEdit;
+    slotEdit = null;
+    pic.draggable(false);
+    pic.off('.slotedit');
+    frame.destroy();
+    node.draggable(true);
+    if (selectedId === id) tr.nodes([node]);
+    itemLayer.batchDraw();
+    onSlotEdit?.(null);
+  }
+
+  // Con lăn chuột trên ô đang chỉnh → phóng to / thu nhỏ
+  stage.on('wheel', (e) => {
+    if (!slotEdit) return;
+    e.evt.preventDefault();
+    const z = readSlotView(slotEdit.pic, slotEdit.s).z;
+    const nz = setSlotZoom(z * (e.evt.deltaY < 0 ? 1.1 : 1 / 1.1));
+    onSlotEdit?.({ id: slotEdit.id, index: slotEdit.index, zoom: nz, max: SLOT_ZOOM_MAX });
+    clearTimeout(wheelSave);
+    wheelSave = setTimeout(saveSlotView, 400);
+  });
+  let wheelSave = 0;
+
   /** Vẽ lại toàn bộ vật theo dữ liệu bảng (sau khi thêm, xóa, hoàn tác…). */
   function render() {
+    endSlotEdit();
     itemLayer.find('.item').forEach((n) => n.destroy());
     for (const item of board.items) {
       const node = buildItemNode(item, { labels });
@@ -180,16 +262,18 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
   }
 
   function select(id) {
+    if (slotEdit && slotEdit.id !== id) endSlotEdit();
     selectedId = id;
     const node = id ? itemLayer.findOne(`#${id}`) : null;
     tr.enabledAnchors(node?.getAttr('itemType') === 'photo' ? WITH_EDGES : CORNERS);
-    tr.nodes(node ? [node] : []);
+    tr.nodes(node && !slotEdit ? [node] : []);
     itemLayer.batchDraw();
     onSelect?.(id);
   }
 
-  // Chạm vào chỗ trống → bỏ chọn
+  // Chạm vào chỗ trống → bỏ chọn; đang chỉnh ảnh trong ô mà chạm ra ngoài ô → xong
   stage.on('mousedown touchstart', (e) => {
+    if (slotEdit && e.target !== slotEdit.pic) endSlotEdit();
     if (e.target === stage) select(null);
   });
 
@@ -199,6 +283,9 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
   return {
     render,
     select,
+    startSlotEdit,
+    setSlotZoom,
+    endSlotEdit,
     getSelectedId: () => selectedId,
     /** Khung bao vật đang chọn, tính theo pixel trên màn hình (dùng đặt thanh công cụ nhỏ). */
     getSelectedScreenRect() {
