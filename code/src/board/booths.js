@@ -73,7 +73,7 @@ const icon = (g, data, x, y, opts) => g.add(new Konva.Path({ x, y, data, listeni
 
 // ---------- Hình trang trí lấy từ sticker Fluent Emoji 3D (MIT) ----------
 const BASE = import.meta.env.BASE_URL;
-const DECO_FILES = ['ribbon', 'sparkles', 'camera', 'red_heart', 'pink_heart', 'heart_with_ribbon', 'teddy_bear', 'rabbit_face', 'paw_prints', 'star', 'love_letter', 'wings/angel_wing'];
+const DECO_FILES = ['ribbon', 'sparkles', 'camera', 'red_heart', 'pink_heart', 'heart_with_ribbon', 'teddy_bear', 'rabbit_face', 'paw_prints', 'star', 'love_letter'];
 const decoCache = new Map();
 function decoImage(file) {
   if (!decoCache.has(file)) {
@@ -104,24 +104,43 @@ function deco(g, file, x, y, size, { rotation = 0, flip = false, opacity = 1 } =
 }
 
 /**
- * Cánh thiên thần: ảnh người dùng tự tạo bằng Gemini (input/), đã tách cánh phải + thêm quầng sáng hồng,
- * lưu ở public/assets/stickers/wings/angel_wing.png. (Cánh Flaticon nét hồng: chờ có tên tác giả để ghi nguồn.)
- * Gốc cánh (mép trong, giữa chiều cao) ở (x, y); cánh xòe sang phải, flip: true → xòe sang trái.
- * size: bề ngang phần cánh (không tính quầng sáng).
+ * Cánh thiên thần vẽ bằng code (thuộc dự án): cánh hoạt hình đơn giản, đầu cánh tròn vểnh lên,
+ * mép dưới 3 múi lông, 2 đường chia lông + xoắn ốc ở gốc. Nền hồng nhạt, viền hồng #e98aa8 mỏng
+ * cùng màu/độ dày với viền trái tim của khung "angel baby".
+ * Gốc cánh ở (x, y) (mép trong, khoảng giữa chiều cao); cánh xòe sang phải, flip: true → xòe sang trái.
+ * size: bề ngang cánh.
  */
-const WING_IMG = { w: 297, h: 284, pad: 26, cw: 245, ch: 232 }; // kích thước file ảnh (px)
-function angelWing(g, x, y, size, { flip = false, rotation = 0 } = {}) {
-  const k = size / WING_IMG.cw;
-  const node = new Konva.Image({
-    x, y, rotation, listening: false,
-    width: WING_IMG.w * k, height: WING_IMG.h * k,
-    offsetX: WING_IMG.pad * k, offsetY: (WING_IMG.pad + WING_IMG.ch * 0.5) * k,
-    scaleX: flip ? -1 : 1,
-  });
-  const e = decoImage('wings/angel_wing');
-  if (e.el) node.image(e.el);
-  else e.ready.then((el) => { node.image(el); node.getLayer()?.batchDraw(); }).catch(() => {});
-  g.add(node);
+const WING_OUTLINE = new Path2D(
+  'M0.05 0.62 C0.15 0.3 0.6 0.04 0.92 0.04 C1.0 0.04 1.01 0.15 0.94 0.19 ' +
+  'C0.99 0.25 0.95 0.34 0.85 0.34 C0.91 0.41 0.85 0.51 0.73 0.5 ' +
+  'C0.77 0.61 0.65 0.69 0.55 0.65 C0.52 0.8 0.3 0.87 0.17 0.81 C0.04 0.75 0.0 0.67 0.05 0.62 Z',
+);
+const WING_LINES = new Path2D(
+  'M0.85 0.34 Q0.72 0.31 0.61 0.35 M0.73 0.5 Q0.63 0.47 0.53 0.51 ' +
+  // xoắn ốc nhỏ ở gốc cánh
+  'M0.36 0.7 C0.36 0.6 0.22 0.58 0.2 0.67 C0.18 0.74 0.27 0.77 0.3 0.71 C0.32 0.67 0.27 0.65 0.25 0.68',
+);
+function angelWing(g, x, y, size, { flip = false, rotation = 0, fill = '#fde2eb', line = '#e98aa8' } = {}) {
+  const S = size;
+  const lw = Math.max(2.5, Math.min(5, size * 0.04)); // độ dày nét (px của khung), lớn nhất = viền tim
+  g.add(new Konva.Shape({
+    x, y, rotation, scaleX: flip ? -1 : 1, listening: false,
+    sceneFunc(ctx) {
+      const c = ctx._context;
+      c.save();
+      c.scale(S, S);
+      c.translate(0, -0.6); // gốc cánh nằm tại (x, y)
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      c.lineWidth = lw / S;
+      c.fillStyle = fill;
+      c.strokeStyle = line;
+      c.fill(WING_OUTLINE);
+      c.stroke(WING_OUTLINE);
+      c.stroke(WING_LINES);
+      c.restore();
+    },
+  }));
 }
 
 /** Viền răng cưa tròn (kiểu ren / tem thư) dọc theo đoạn thẳng. */
