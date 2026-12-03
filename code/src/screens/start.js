@@ -1,6 +1,6 @@
 // Màn Bắt đầu: chọn tỷ lệ → kiểu bảng → nền (UI_DESIGN.md mục 3.1).
 import { t, getLang, setLang } from '../i18n/index.js';
-import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP } from '../board/styles.js';
+import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP, BG_COLORS } from '../board/styles.js';
 import { getBoard, newBoard } from '../store/boardState.js';
 import { resetHistory } from '../store/history.js';
 import { pickAndRestore } from '../ui/restore.js';
@@ -15,7 +15,7 @@ export function renderStart(root, { go }) {
       ${keys
         .map(
           (k) => `<button type="button" class="opt${choice[group] === k ? ' on' : ''}" data-value="${k}" aria-pressed="${choice[group] === k}">
-            <span class="pv ${previewClass}-${k}"></span>${t(`${labelPrefix}.${k}`)}
+            <span class="pv ${previewClass}-${k}"${group === 'background' && k === 'plain' ? ` style="background:${choice.bgColor}"` : ''}></span>${t(`${labelPrefix}.${k}`)}
           </button>`,
         )
         .join('')}
@@ -44,6 +44,15 @@ export function renderStart(root, { go }) {
           ${optionGroup('boardStyle', BOARD_STYLES, 'board', 'pv-board')}
           <p class="step"><b>3</b>${t('start.step.bg')}</p>
           ${optionGroup('background', BACKGROUNDS, 'bg', 'pv-bg')}
+          <div class="bg-colors"${choice.background === 'plain' ? '' : ' hidden'}>
+            <p class="bg-colors-label">${t('start.bgColor')}</p>
+            <div class="swatches">
+              ${BG_COLORS.map((c) => `<button type="button" class="swatch${c === choice.bgColor ? ' on' : ''}" style="--c:${c}" data-bgcolor="${c}" aria-label="${c}"></button>`).join('')}
+              <label class="swatch custom${BG_COLORS.includes(choice.bgColor) ? '' : ' on'}" title="${t('panel.text.customColor')}"${BG_COLORS.includes(choice.bgColor) ? '' : ` style="--c:${choice.bgColor}"`}>
+                <input type="color" id="bgColorPick" value="${choice.bgColor}" aria-label="${t('panel.text.customColor')}">
+              </label>
+            </div>
+          </div>
           <button type="button" class="btn primary big" data-action="start">${t('start.go')}</button>
           <button type="button" class="link-btn" data-action="restore">📂 ${t('start.restore')}</button>
         </div>
@@ -52,7 +61,24 @@ export function renderStart(root, { go }) {
 
   draw();
 
+  // Đổi màu nền trơn: cập nhật ô xem trước + vòng chọn, không vẽ lại cả màn
+  const setBgColor = (c, custom) => {
+    choice.bgColor = c;
+    root.querySelector('.pv-bg-plain')?.style.setProperty('background', c);
+    root.querySelectorAll('.bg-colors .swatch').forEach((s) => {
+      s.classList.toggle('on', custom ? s.classList.contains('custom') : s.dataset.bgcolor === c);
+    });
+    const cust = root.querySelector('.bg-colors .swatch.custom');
+    if (cust) { if (custom) cust.style.setProperty('--c', c); else cust.style.removeProperty('--c'); }
+  };
+
+  root.oninput = (e) => {
+    if (e.target.id === 'bgColorPick') setBgColor(e.target.value.toLowerCase(), true);
+  };
+
   root.onclick = (e) => {
+    const sw = e.target.closest('[data-bgcolor]');
+    if (sw) { setBgColor(sw.dataset.bgcolor, false); return; }
     const opt = e.target.closest('.opt');
     if (opt) {
       choice[opt.parentElement.dataset.group] = opt.dataset.value;
@@ -60,6 +86,9 @@ export function renderStart(root, { go }) {
         o.classList.toggle('on', o === opt);
         o.setAttribute('aria-pressed', String(o === opt));
       });
+      if (opt.parentElement.dataset.group === 'background') {
+        root.querySelector('.bg-colors').hidden = opt.dataset.value !== 'plain';
+      }
       return;
     }
     const action = e.target.closest('[data-action]')?.dataset.action;

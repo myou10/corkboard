@@ -3,7 +3,7 @@
 // - Lớp vật (itemLayer): ảnh, sticker, chữ… (thêm ở Ngày 2).
 import Konva from 'konva';
 import { registerAnimLayer } from './anim.js';
-import { RATIOS, BOARD_AREA } from './styles.js';
+import { RATIOS, BOARD_AREA, DEFAULT_BG_COLOR } from './styles.js';
 import { corkTile, gridTile, stripeTile, checkTile } from './patterns.js';
 
 // Tạo ô hoa văn một lần rồi dùng lại
@@ -21,7 +21,7 @@ function drawBackground(layer, board, size) {
   } else if (board.background === 'check-pastel') {
     layer.add(new Konva.Rect({ ...base, fillPatternImage: t.check, fillPatternRepeat: 'repeat' }));
   } else {
-    layer.add(new Konva.Rect({ ...base, fill: '#fbeff2' }));
+    layer.add(new Konva.Rect({ ...base, fill: board.bgColor || DEFAULT_BG_COLOR }));
   }
 }
 

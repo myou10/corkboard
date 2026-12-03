@@ -15,4 +15,8 @@ export const BOARD_AREA = {
 export const BOARD_STYLES = ['wood-cork', 'white-grid'];
 export const BACKGROUNDS = ['stripe-pastel', 'check-pastel', 'plain'];
 
-export const DEFAULT_SETUP = { ratio: 'phone', boardStyle: 'wood-cork', background: 'stripe-pastel' };
+// Màu gợi ý cho nền trơn (người dùng vẫn chọn được màu bất kỳ)
+export const BG_COLORS = ['#fbeff2', '#fde2e4', '#fff1e6', '#fff8dc', '#e8f5e9', '#e0f2f1', '#e3f2fd', '#ede7f6', '#f5f5f5', '#ffffff', '#3b3a4a', '#1f2a44'];
+export const DEFAULT_BG_COLOR = BG_COLORS[0];
+
+export const DEFAULT_SETUP = { ratio: 'phone', boardStyle: 'wood-cork', background: 'stripe-pastel', bgColor: DEFAULT_BG_COLOR };

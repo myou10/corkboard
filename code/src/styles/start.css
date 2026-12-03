@@ -39,6 +39,11 @@
 .pv-bg-check-pastel { width: 46px; height: 40px;
   background: repeating-linear-gradient(0deg, rgba(246,211,220,.7) 0 7px, transparent 7px 14px), repeating-linear-gradient(90deg, rgba(246,211,220,.7) 0 7px, transparent 7px 14px), #fff; }
 .pv-bg-plain { width: 46px; height: 40px; background: #fbeff2; border: 1px solid var(--line); }
+/* Bảng màu cho nền trơn (chỉ hiện khi chọn Trơn) */
+.bg-colors { margin: -8px 0 18px; padding: 10px 12px 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.bg-colors[hidden] { display: none; }
+.bg-colors-label { margin: 0 0 8px; font-size: 13px; font-weight: 700; opacity: 0.75; }
+.bg-colors .swatches { margin-bottom: 10px; }
 
 .btn.big { width: 100%; padding: 14px; font-size: 16px; margin-top: 4px; }
 .link-btn { display: block; margin: 14px auto 0; border: 0; background: none; font-weight: 700; font-size: 14px; color: var(--pink-dark); padding: 10px; min-height: 44px; }
