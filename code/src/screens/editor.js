@@ -33,10 +33,10 @@ const TOOLS = [
 ];
 const WEEK = 7 * 24 * 3600 * 1000;
 const CAT_ICON = { all: '✨', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬',
-  'e-smile': '😊', 'e-people': '🙋', 'e-animal': '🐱', 'e-food': '🍓', 'e-travel': '✈️', 'e-activity': '🎉', 'e-object': '💡', 'e-symbol': '💯', 'e-anim': '🎞️' };
+  'e-smile': '😊', 'e-people': '🙋', 'e-animal': '🐱', 'e-food': '🍓', 'e-travel': '✈️', 'e-activity': '🎉', 'e-object': '💡', 'e-symbol': '💯' };
 // tên chủ đề tiếng Anh – để tìm được bằng cả 2 thứ tiếng
 const CAT_EN = { pin: 'pins', washi: 'washi tape', sticker: 'cute stickers', note: 'notes paper', study: 'study school work', nature: 'nature weather', food: 'food drink', mood: 'feelings emotion', anim: 'animated gif',
-  'e-smile': 'smileys emotion face', 'e-people': 'people body hand', 'e-animal': 'animals nature', 'e-food': 'food drink', 'e-travel': 'travel places', 'e-activity': 'activities events', 'e-object': 'objects', 'e-symbol': 'symbols', 'e-anim': 'animated gif' }; 
+  'e-smile': 'smileys emotion face', 'e-people': 'people body hand', 'e-animal': 'animals nature', 'e-food': 'food drink', 'e-travel': 'travel places', 'e-activity': 'activities events', 'e-object': 'objects', 'e-symbol': 'symbols' }; 
 
 const isDesktop = () => window.matchMedia('(min-width: 768px)').matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

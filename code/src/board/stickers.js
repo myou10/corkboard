@@ -139,15 +139,18 @@ for (const n of [
 for (const [slug, cat, tags] of FLUENT_LIB) {
   LIST.push({ id: `fe-${slug}`, cat, w: 110, url: `${BASE}assets/stickers/fluent3d-all/${slug}.webp`, ratio: 1, tags });
 }
+// 27 hình động chọn sẵn ở trên cũng là Noto → ẩn bản trùng trong thư viện (bảng cũ vẫn mở được)
+const NOTO_PICKED = new Set(['1f60d', '1f970', '1f618', '1f60a', '1f97a', '1f917', '1f63b', '1f63d', '1f973', '2728', '1f31f',
+  '1f496', '1fa77', '1f493', '1f49e', '1faf6', '1faf0', '1f48c', '1f490', '1f98b', '1f308', '1f382', '1f381', '1f388', '1f389', '1f44b', '1f4af']);
 for (const [cp, tags] of NOTO_LIB) {
   LIST.push({
-    id: `nt-${cp}`, cat: 'e-anim', w: 110, ratio: 1, anim: true, tags: `${tags} dong animated`,
+    id: `nt-${cp}`, cat: 'anim', hidden: NOTO_PICKED.has(cp), w: 110, ratio: 1, anim: true, tags: `${tags} dong animated`,
     url: `${BASE}assets/stickers/noto-anim/${cp}.gif`, thumb: `${BASE}assets/stickers/noto-anim/thumb/${cp}.webp`,
   });
 }
 
 export const STICKER_CATS = ['pin', 'washi', 'sticker', 'note', 'study', 'nature', 'food', 'mood', 'anim',
-  'e-smile', 'e-people', 'e-animal', 'e-food', 'e-travel', 'e-activity', 'e-object', 'e-symbol', 'e-anim'];
+  'e-smile', 'e-people', 'e-animal', 'e-food', 'e-travel', 'e-activity', 'e-object', 'e-symbol'];
 
 const SIZE_BOOST = 1.35; // phóng to chung cho dễ nhìn trên điện thoại
 const ANIM_MAX_SIDE = 200; // khung hình sticker động trên bảng
