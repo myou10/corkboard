@@ -180,6 +180,13 @@
 }
 .swatch.custom::after { content: '＋'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 700; text-shadow: 0 0 3px #0006; }
 .swatch.custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
+/* ô gõ mã màu #RRGGBB cạnh ô ＋ */
+.hex-input {
+  width: 92px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 17px; background: #fff;
+  font: 700 13px/1 ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--ink); text-transform: uppercase; letter-spacing: 0.5px;
+}
+.hex-input:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 0 3px #f7c9d8; }
+.hex-input.bad { border-color: #e05a5a; box-shadow: 0 0 0 3px #f8d3d3; }
 .btn.wide { width: 100%; }
 
 .dialog { border: 0; border-radius: 20px; padding: 20px 22px; max-width: min(420px, 90vw); color: var(--ink); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }

@@ -9,6 +9,7 @@
   "start.step.board": "Board style",
   "start.step.bg": "Background",
   "start.bgColor": "Background color (tap ＋ for any color)",
+  "color.hex": "Type a color code, e.g. #F7B6C8",
   "start.go": "Start decorating ✨",
   "start.replaceConfirm": "A new board will replace your current one. Continue?",
   "ratio.phone": "Phone",

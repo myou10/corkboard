@@ -4,6 +4,7 @@ import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP, BG_COLORS } from '../board/st
 import { getBoard, newBoard } from '../store/boardState.js';
 import { resetHistory } from '../store/history.js';
 import { pickAndRestore } from '../ui/restore.js';
+import { hexInputHtml, showHex, bindHexInput } from '../ui/hex.js';
 
 const RATIO_KEYS = ['phone', 'desktop'];
 
@@ -51,12 +52,19 @@ export function renderStart(root, { go }) {
               <label class="swatch custom${BG_COLORS.includes(choice.bgColor) ? '' : ' on'}" title="${t('panel.text.customColor')}"${BG_COLORS.includes(choice.bgColor) ? '' : ` style="--c:${choice.bgColor}"`}>
                 <input type="color" id="bgColorPick" value="${choice.bgColor}" aria-label="${t('panel.text.customColor')}">
               </label>
+              ${hexInputHtml('bgColorHex', choice.bgColor, t('color.hex'))}
             </div>
           </div>
           <button type="button" class="btn primary big" data-action="start">${t('start.go')}</button>
           <button type="button" class="link-btn" data-action="restore">📂 ${t('start.restore')}</button>
         </div>
       </section>`;
+  };
+
+  // Ô gõ mã màu phải gắn lại mỗi lần vẽ lại màn (đổi ngôn ngữ)
+  const bindHex = () => {
+    const el = root.querySelector('#bgColorHex');
+    if (el) bindHexInput(el, (c) => setBgColor(c, !BG_COLORS.includes(c)), () => choice.bgColor);
   };
 
   draw();
@@ -70,7 +78,11 @@ export function renderStart(root, { go }) {
     });
     const cust = root.querySelector('.bg-colors .swatch.custom');
     if (cust) { if (custom) cust.style.setProperty('--c', c); else cust.style.removeProperty('--c'); }
+    const pick = root.querySelector('#bgColorPick');
+    if (pick && document.activeElement !== pick) pick.value = c;
+    showHex(root.querySelector('#bgColorHex'), c);
   };
+  bindHex();
 
   root.oninput = (e) => {
     if (e.target.id === 'bgColorPick') setBgColor(e.target.value.toLowerCase(), true);
@@ -95,6 +107,7 @@ export function renderStart(root, { go }) {
     if (action === 'lang') {
       setLang(getLang() === 'vi' ? 'en' : 'vi');
       draw();
+      bindHex();
     } else if (action === 'restore') {
       pickAndRestore(() => go('editor'));
     } else if (action === 'continue') {

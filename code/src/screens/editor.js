@@ -17,6 +17,7 @@ import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, buildItemNode } from '../board
 import { FONT_GROUPS } from '../board/fonts.js';
 import { BOOTHS, BOOTH_GROUPS, PLAIN_BOOTH_IDS, BOOTH_COLORS, preloadBoothDecos } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
+import { hexInputHtml, showHex, bindHexInput } from '../ui/hex.js';
 import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
 import { boardLabels } from './labels.js';
@@ -170,6 +171,7 @@ export function renderEditor(root, { go }) {
               <label class="swatch custom" title="${t('panel.text.customColor')}">
                 <input type="color" id="textColorPick" value="#d4789b" aria-label="${t('panel.text.customColor')}">
               </label>
+              ${hexInputHtml('textColorHex', TEXT_COLORS[0], t('color.hex'))}
             </div>
             <button type="button" class="btn primary wide" data-action="add-text" id="addTextBtn">＋ ${t('panel.text.add')}</button>
           </section>
@@ -234,6 +236,7 @@ export function renderEditor(root, { go }) {
   const menu = $('#menu');
   const textInput = $('#textInput');
   const colorPick = $('#textColorPick');
+  const colorHex = $('#textColorHex');
   const goalRowsEl = $('#goalRows');
   const goalName = $('#goalName');
 
@@ -440,6 +443,7 @@ export function renderEditor(root, { go }) {
       custom.style.setProperty('--c', style.color);
       colorPick.value = style.color;
     } else custom.style.removeProperty('--c');
+    showHex(colorHex, style.color);
     const f = FONTS[style.font] || FONTS.hand;
     textInput.style.fontFamily = `"${f.family}", sans-serif`;
     textInput.style.fontWeight = String(f.weight);
@@ -459,8 +463,7 @@ export function renderEditor(root, { go }) {
 
 
   // Ô tự chọn màu: kéo chọn màu → chữ đổi màu ngay (cả lần kéo chỉ ghi lịch sử 1 lần)
-  colorPick.addEventListener('input', () => {
-    const color = colorPick.value.toLowerCase();
+  function applyTextColor(color) {
     const item = selectedItem();
     if (item?.type === 'text') {
       recordLiveEdit(item.id);
@@ -469,6 +472,12 @@ export function renderEditor(root, { go }) {
       refresh();
     } else textStyle.color = color;
     showTextStyle(item?.type === 'text' ? selectedItem() : textStyle);
+  }
+  colorPick.addEventListener('input', () => applyTextColor(colorPick.value.toLowerCase()));
+  // Ô gõ mã màu (#RRGGBB) cạnh ô ＋
+  bindHexInput(colorHex, applyTextColor, () => {
+    const item = selectedItem();
+    return (item?.type === 'text' ? item : textStyle).color;
   });
 
   textInput.addEventListener('input', () => {
