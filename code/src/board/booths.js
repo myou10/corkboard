@@ -73,7 +73,7 @@ const icon = (g, data, x, y, opts) => g.add(new Konva.Path({ x, y, data, listeni
 
 // ---------- Hình trang trí lấy từ sticker Fluent Emoji 3D (MIT) ----------
 const BASE = import.meta.env.BASE_URL;
-const DECO_FILES = ['ribbon', 'sparkles', 'camera', 'red_heart', 'pink_heart', 'heart_with_ribbon', 'teddy_bear', 'rabbit_face', 'paw_prints', 'star', 'love_letter', 'wings/angel_wing_line'];
+const DECO_FILES = ['ribbon', 'sparkles', 'camera', 'red_heart', 'pink_heart', 'heart_with_ribbon', 'teddy_bear', 'rabbit_face', 'paw_prints', 'star', 'love_letter', 'wings/angel_wing_pink'];
 const decoCache = new Map();
 function decoImage(file) {
   if (!decoCache.has(file)) {
@@ -105,7 +105,7 @@ function deco(g, file, x, y, size, { rotation = 0, flip = false, opacity = 1 } =
 
 /**
  * Cánh thiên thần: ảnh người dùng cung cấp (input/wings.png, nét đen), đã tách cánh phải,
- * tô trắng phần bên trong (để nhìn rõ trên nền tối), lưu ở public/assets/stickers/wings/angel_wing_line.png.
+ * đổi sang hồng (nền hồng nhạt + nét #e98aa8 làm mỏng, đồng bộ viền tim), lưu ở public/assets/stickers/wings/angel_wing_pink.png.
  * Gốc cánh (mép trong, giữa chiều cao) ở (x, y); cánh xòe sang phải, flip: true → xòe sang trái.
  * size: bề ngang phần cánh (không tính quầng sáng).
  */
@@ -118,7 +118,7 @@ function angelWing(g, x, y, size, { flip = false, rotation = 0 } = {}) {
     offsetX: WING_IMG.pad * k, offsetY: (WING_IMG.pad + WING_IMG.ch * 0.5) * k,
     scaleX: flip ? -1 : 1,
   });
-  const e = decoImage('wings/angel_wing_line');
+  const e = decoImage('wings/angel_wing_pink');
   if (e.el) node.image(e.el);
   else e.ready.then((el) => { node.image(el); node.getLayer()?.batchDraw(); }).catch(() => {});
   g.add(node);
