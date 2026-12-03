@@ -129,7 +129,7 @@ function photoBack(item, w, h, emptyText) {
 function buildBooth(group, item, editable) {
   const t = BOOTHS[item.template] || BOOTHS['strip-dots'];
   const body = new Konva.Group({ listening: true });
-  t.draw(body, t);
+  t.draw(body, t, item);
   group.add(body);
   t.slots.forEach((s, i) => {
     const slot = new Konva.Group({ name: 'booth-slot', x: s.x, y: s.y, clipFunc: (ctx) => slotPath(ctx, s) });

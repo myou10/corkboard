@@ -223,6 +223,29 @@ for (const s of LIST) {
   byId.set(s.id, s);
 }
 
+// Từ khóa tìm kiếm (Việt + Anh) cho từng sticker
+const TAGS = {
+  'pin-pink': 'ghim hong pin pink', 'pin-mint': 'ghim xanh bac ha pin mint green', 'pin-butter': 'ghim vang pin yellow',
+  'washi-pink': 'bang dinh washi tape hong pink', 'washi-mint': 'bang dinh washi tape xanh cham bi mint dots', 'washi-lav': 'bang dinh washi tape tim caro lavender',
+  bow: 'no ruy bang bow ribbon hong pink', heart: 'tim trai tim yeu love heart', star: 'sao ngoi sao star',
+  clover: 'co bon la may man clover luck', strawberry: 'dau tay strawberry trai cay fruit', pudding: 'banh pudding flan dessert',
+  cloud: 'may troi cloud', flower: 'hoa flower', bunny: 'tho bunny rabbit con vat animal', cherry: 'anh dao cherry trai cay fruit',
+  sparkle: 'lap lanh sparkle', 'note-yellow': 'giay ghi chu note vang yellow', 'note-pink': 'giay ghi chu note hong pink', envelope: 'phong bi thu letter envelope',
+  'fl-books': 'sach books hoc study', 'fl-notebook': 'vo so tay notebook hoc', 'fl-pencil': 'but chi pencil viet hoc study', 'fl-laptop': 'may tinh laptop lam viec work hoc study',
+  'fl-hot-beverage': 'ca phe tra nong coffee tea hoc study', 'fl-spiral-calendar': 'lich calendar ngay deadline hoc study', 'fl-light-bulb': 'bong den y tuong idea hoc study', 'fl-graduation-cap': 'mu tot nghiep graduation thi hoc study',
+  'fl-sun-with-face': 'mat troi nang sun', 'fl-cloud': 'may cloud troi', 'fl-sun-behind-cloud': 'nang may thoi tiet weather', 'fl-rainbow': 'cau vong rainbow',
+  'fl-crescent-moon': 'trang mat trang dem moon night', 'fl-cherry-blossom': 'hoa anh dao sakura flower', 'fl-tulip': 'hoa tulip flower', 'fl-seedling': 'mam cay la plant leaf',
+  'fl-bubble-tea': 'tra sua tran chau bubble tea boba', 'fl-shortcake': 'banh kem cake', 'fl-soft-ice-cream': 'kem ice cream', 'fl-rice-ball': 'com nam onigiri',
+  'fl-doughnut': 'banh donut doughnut', 'fl-strawberry': 'dau tay strawberry', 'fl-peach': 'dao trai cay peach', 'fl-cookie': 'banh quy cookie',
+  'fl-smiling-face-with-hearts': 'mat cuoi vui yeu tim happy love heart smile', 'fl-star-struck': 'mat ngoi sao wow ngac nhien', 'fl-sparkling-heart': 'tim lap lanh yeu love heart',
+  'fl-two-hearts': 'hai trai tim yeu love hearts', 'fl-speech-balloon': 'bong bong loi noi chat tin nhan message', 'fl-love-letter': 'thu tinh love letter',
+  'fl-party-popper': 'phao giay chuc mung party', 'fl-hundred-points': '100 diem tuyet voi perfect', 'fl-glowing-star': 'sao lap lanh star',
+  'an-heart-eyes': 'mat tim yeu love heart dong', 'an-party-face': 'tiec party sinh nhat birthday dong', 'an-sparkles': 'lap lanh sparkles dong',
+  'an-sparkling-heart': 'tim lap lanh love heart dong', 'an-party-popper': 'phao giay chuc mung party dong', 'an-rainbow': 'cau vong rainbow dong',
+  'an-wave': 'vay tay xin chao hello hi dong', 'an-hundred': '100 diem tuyet voi dong',
+};
+for (const s of LIST) s.tags = TAGS[s.id] || s.id.replace(/-/g, ' ');
+
 export const STICKERS = LIST;
 export const getSticker = (id) => byId.get(id);
 

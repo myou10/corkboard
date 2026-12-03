@@ -2,7 +2,7 @@
 // File sao lưu có thể bị sửa tay / hỏng → chỉ giữ những trường hợp lệ, bỏ vật lạ.
 import { RATIOS, BOARD_STYLES, BACKGROUNDS } from '../board/styles.js';
 import { getSticker } from '../board/stickers.js';
-import { BOOTHS } from '../board/booths.js';
+import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
 import { FONTS, TEXT_COLORS, FRAMES } from '../board/items.js';
 
 const num = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
@@ -53,6 +53,7 @@ function cleanItem(raw, size) {
         type: 'booth',
         template: raw.template,
         slots: t.slots.map((_, i) => (ID_RE.test(slots[i]) ? slots[i] : null)),
+        ...(t.plain ? { color: BOOTH_COLORS.some((c) => c.hex === raw.color) ? raw.color : BOOTH_COLORS[0].hex } : {}),
       };
     }
     case 'goal':

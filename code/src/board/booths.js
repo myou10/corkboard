@@ -204,4 +204,53 @@ export const BOOTHS = {
   },
 };
 
-export const BOOTH_IDS = Object.keys(BOOTHS);
+// ---------- Khung màu trơn (người dùng chọn màu) ----------
+// Bảng 15 màu pastel người dùng chọn (mã màu ước lượng từ ảnh mẫu) + trắng, đen + "Cloud Dancer" – màu của năm 2026 (PANTONE 11-4201, HEX gần đúng #F0EEE9).
+export const BOOTH_COLORS = [
+  { id: 'cloud', hex: '#f0eee9' },
+  { id: 'white', hex: '#ffffff' },
+  { id: 'black', hex: '#2b2326' },
+  { id: 'pink', hex: '#f4b1cf' },
+  { id: 'babyblue', hex: '#bad6f2' },
+  { id: 'aqua', hex: '#b0dcd8' },
+  { id: 'salmon', hex: '#ec967f' },
+  { id: 'teal', hex: '#5f9b90' },
+  { id: 'plum', hex: '#8a67a0' },
+  { id: 'navy', hex: '#2d5287' },
+  { id: 'wine', hex: '#832c3d' },
+  { id: 'coral', hex: '#f2707d' },
+  { id: 'green', hex: '#98cc6c' },
+  { id: 'taupe', hex: '#8c7f7b' },
+  { id: 'lavender', hex: '#8c74b6' },
+  { id: 'butter', hex: '#f8eba5' },
+  { id: 'periwinkle', hex: '#9a9bbd' },
+  { id: 'rose', hex: '#c06a82' },
+];
+const PLAIN_DEFAULT = '#f0eee9';
+const plainBody = (g, t, item, radius = 4) => {
+  const fill = item?.color || PLAIN_DEFAULT;
+  // màu rất sáng → thêm viền mảnh để khung không "chìm" vào nền sáng
+  const light = ['#ffffff', '#f0eee9', '#f8eba5'].includes(fill);
+  g.add(new Konva.Rect({
+    width: t.w, height: t.h, fill, cornerRadius: radius,
+    stroke: light ? '#e4ddd6' : undefined, strokeWidth: light ? 2 : 0,
+    shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.22,
+  }));
+};
+
+Object.assign(BOOTHS, {
+  'plain-strip3': { plain: true, w: 300, h: 760, slots: column(3, { x: 24, y0: 24, w: 252, h: 196, gap: 16 }), draw: plainBody },
+  'plain-strip4': { plain: true, w: 300, h: 960, slots: column(4, { x: 24, y0: 24, w: 252, h: 190, gap: 14 }), draw: plainBody },
+  'plain-grid': {
+    plain: true, w: 560, h: 680,
+    slots: [
+      { x: 28, y: 28, w: 244, h: 270 }, { x: 288, y: 28, w: 244, h: 270 },
+      { x: 28, y: 314, w: 244, h: 270 }, { x: 288, y: 314, w: 244, h: 270 },
+    ],
+    draw: plainBody,
+  },
+  'plain-duo': { plain: true, w: 560, h: 380, slots: [{ x: 26, y: 26, w: 246, h: 300 }, { x: 288, y: 26, w: 246, h: 300 }], draw: plainBody },
+});
+
+export const BOOTH_IDS = Object.keys(BOOTHS).filter((id) => !BOOTHS[id].plain);
+export const PLAIN_BOOTH_IDS = Object.keys(BOOTHS).filter((id) => BOOTHS[id].plain);

@@ -65,13 +65,20 @@
 .chip { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; min-height: 34px; }
 .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .deco-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
+.deco-search { width: 100%; margin-bottom: 10px; }
+/* Hàng chủ đề: luôn 1 dòng, vuốt ngang (kể cả máy tính) – không chiếm nhiều chỗ */
+.chips.cat-row { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: thin; }
+.deco-head { margin: 14px 0 8px; font-size: 13px; font-weight: 700; opacity: 0.75; }
+.deco-head:first-child { margin-top: 4px; }
+.deco-empty { padding: 24px 8px; text-align: center; opacity: 0.6; font-size: 13px; }
 .deco { aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line); background: var(--cream); padding: 8px; display: grid; place-items: center; }
 .deco:hover { border-color: var(--pink); }
 .deco img { max-width: 100%; max-height: 100%; pointer-events: none; }
 .booth-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
-.booth-pick { height: 150px; border-radius: 12px; border: 1px solid var(--line); background: var(--cream); padding: 8px; display: grid; place-items: center; cursor: pointer; }
+.booth-pick { height: 150px; border-radius: 12px; border: 1px solid var(--line); background: var(--cream); padding: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
 .booth-pick:hover { border-color: var(--pink); }
-.booth-pick img { max-width: 100%; max-height: 100%; pointer-events: none; }
+.booth-pick img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.booth-colors { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .upload {
   display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
   border: 2px dashed #e7b7c7; border-radius: 16px; padding: 16px; background: #fff7f9; text-align: center;
@@ -122,9 +129,20 @@
   box-shadow: 0 10px 30px rgba(91, 74, 79, 0.18);
 }
 .menu[hidden] { display: none; }
-.menu button { display: block; width: 100%; text-align: left; border: 0; background: none;
-  padding: 11px 12px; border-radius: 10px; font-weight: 600; font-size: 14px; min-height: 44px; }
-.menu button:hover { background: var(--cream); }
+.menu { width: min(300px, calc(100vw - 24px)); padding: 8px; max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
+.menu-head { margin: 8px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.55; }
+.menu > button { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none;
+  padding: 10px 12px; border-radius: 12px; font-size: 14px; min-height: 44px; }
+.menu > button:hover, .menu > button:focus-visible { background: var(--cream); }
+.menu .mi { font-size: 18px; line-height: 1.2; width: 22px; text-align: center; flex: none; }
+.menu .mt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.menu .mt b { font-weight: 700; }
+.menu .mt small { font-size: 12px; font-weight: 500; opacity: 0.65; line-height: 1.35; }
+.menu-lang { display: flex; gap: 4px; margin: 2px 8px 6px; padding: 4px; background: var(--cream); border-radius: 99px; }
+.menu-lang button { flex: 1; border: 0; background: none; border-radius: 99px; padding: 8px 10px; font-weight: 700; font-size: 13px; min-height: 36px; }
+.menu-lang button.on { background: var(--ink); color: #fff; }
+.menu-sep { height: 1px; background: var(--line); margin: 6px 8px; }
+.menu > button.menu-small { min-height: 40px; padding: 8px 12px; font-size: 13px; opacity: 0.85; }
 
 .text-input {
   width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;

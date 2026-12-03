@@ -14,7 +14,7 @@ import { prepareImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
 import { STICKERS, STICKER_CATS } from '../board/stickers.js';
 import { FONTS, TEXT_COLORS, FRAMES, buildItemNode } from '../board/items.js';
-import { BOOTHS, BOOTH_IDS } from '../board/booths.js';
+import { BOOTHS, BOOTH_IDS, PLAIN_BOOTH_IDS, BOOTH_COLORS } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
 import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
@@ -29,6 +29,9 @@ const TOOLS = [
   ['goal', '🎯'],
 ];
 const WEEK = 7 * 24 * 3600 * 1000;
+const CAT_ICON = { all: '✨', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬' };
+// tên chủ đề tiếng Anh – để tìm được bằng cả 2 thứ tiếng
+const CAT_EN = { pin: 'pins', washi: 'washi tape', sticker: 'cute stickers', note: 'notes paper', study: 'study school work', nature: 'nature weather', food: 'food drink', mood: 'feelings emotion', anim: 'animated gif' }; 
 
 const isDesktop = () => window.matchMedia('(min-width: 768px)').matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -61,11 +64,17 @@ export function renderEditor(root, { go }) {
         <button type="button" class="icon-btn" data-action="export" title="${t('editor.export')}" aria-label="${t('editor.export')}">⬇</button>
         <button type="button" class="icon-btn" data-action="menu" title="${t('editor.menu')}" aria-label="${t('editor.menu')}" aria-haspopup="true" aria-expanded="false">⋯</button>
         <div class="menu" id="menu" role="menu" hidden>
-          <button type="button" role="menuitem" data-action="backup">💾 ${t('menu.backup')}</button>
-          <button type="button" role="menuitem" data-action="restore">📂 ${t('menu.restore')}</button>
-          <button type="button" role="menuitem" data-action="lang">🌐 ${t('menu.lang')}</button>
-          <button type="button" role="menuitem" data-action="new">🆕 ${t('menu.new')}</button>
-          <button type="button" role="menuitem" data-action="credits">📜 ${t('menu.credits')}</button>
+          <p class="menu-head">${t('menu.secData')}</p>
+          <button type="button" role="menuitem" data-action="backup"><span class="mi">💾</span><span class="mt"><b>${t('menu.backup')}</b><small id="lastBackupNote"></small></span></button>
+          <button type="button" role="menuitem" data-action="restore"><span class="mi">📂</span><span class="mt"><b>${t('menu.restore')}</b><small>${t('menu.restoreSub')}</small></span></button>
+          <button type="button" role="menuitem" data-action="new"><span class="mi">🆕</span><span class="mt"><b>${t('menu.new')}</b><small>${t('menu.newSub')}</small></span></button>
+          <p class="menu-head">${t('menu.secLang')}</p>
+          <div class="menu-lang" role="group" aria-label="${t('menu.secLang')}">
+            <button type="button" data-action="lang" data-lang="vi" class="${getLang() === 'vi' ? 'on' : ''}" aria-pressed="${getLang() === 'vi'}">Tiếng Việt</button>
+            <button type="button" data-action="lang" data-lang="en" class="${getLang() === 'en' ? 'on' : ''}" aria-pressed="${getLang() === 'en'}">English</button>
+          </div>
+          <div class="menu-sep"></div>
+          <button type="button" role="menuitem" data-action="credits" class="menu-small"><span class="mi">📜</span><span class="mt"><b>${t('menu.credits')}</b></span></button>
         </div>
       </header>
       <div class="editor-body">
@@ -101,6 +110,14 @@ export function renderEditor(root, { go }) {
           <section class="panel" data-panel="booth">
             <h3>${t('panel.booth.title')}</h3>
             <p class="panel-hint">${t('panel.booth.hint')}</p>
+            <p class="panel-label">${t('panel.booth.plain')}</p>
+            <div class="booth-colors" role="group" aria-label="${t('panel.booth.color')}">
+              ${BOOTH_COLORS.map((c, i) => `<button type="button" class="swatch${i === 0 ? ' on' : ''}" data-boothcolor="${c.hex}" style="--c:${c.hex}" title="${t(`bcolor.${c.id}`)}" aria-label="${t(`bcolor.${c.id}`)}"></button>`).join('')}
+            </div>
+            <div class="booth-grid">
+              ${PLAIN_BOOTH_IDS.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
+            </div>
+            <p class="panel-label">${t('panel.booth.themed')}</p>
             <div class="booth-grid" id="boothGrid">
               ${BOOTH_IDS.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
             </div>
@@ -108,12 +125,13 @@ export function renderEditor(root, { go }) {
           </section>
           <section class="panel" data-panel="deco">
             <h3>${t('panel.deco.title')}</h3>
-            <div class="chips" data-chips="cat">
+            <input type="search" id="decoSearch" class="field deco-search" placeholder="🔍 ${t('deco.searchPh')}" aria-label="${t('deco.search')}" autocomplete="off">
+            <div class="chips cat-row" data-chips="cat">
               ${['all', ...STICKER_CATS]
-                .map((c) => `<button type="button" class="chip${c === 'all' ? ' on' : ''}" data-value="${c}">${t(`cat.${c}`)}</button>`)
+                .map((c) => `<button type="button" class="chip${c === 'all' ? ' on' : ''}" data-value="${c}">${CAT_ICON[c]} ${t(`cat.${c}`)}</button>`)
                 .join('')}
             </div>
-            <div class="deco-grid" id="decoGrid"></div>
+            <div id="decoGrid"></div>
           </section>
           <section class="panel" data-panel="text">
             <h3 id="textTitle">${t('panel.text.title')}</h3>
@@ -300,9 +318,12 @@ export function renderEditor(root, { go }) {
 
   // ---------- Khung photobooth ----------
   /** Ảnh xem trước của từng mẫu khung (vẽ 1 lần khi mở màn hình). */
-  function drawBoothThumbs() {
+  let boothColor = BOOTH_COLORS[0].hex; // màu cho khung trơn mới
+  function drawBoothThumbs(onlyPlain = false) {
     root.querySelectorAll('[data-booth]').forEach((btn) => {
-      const node = buildItemNode({ id: 'thumb', type: 'booth', template: btn.dataset.booth, slots: [], x: 0, y: 0 }, { draggable: false });
+      const template = btn.dataset.booth;
+      if (onlyPlain && !BOOTHS[template].plain) return;
+      const node = buildItemNode({ id: 'thumb', type: 'booth', template, color: boothColor, slots: [], x: 0, y: 0 }, { draggable: false });
       const k = 150 / Math.max(node.getAttr('baseW'), node.getAttr('baseH'));
       btn.innerHTML = `<img src="${node.toDataURL({ pixelRatio: k * 1.5 })}" alt="" draggable="false">`;
       node.destroy();
@@ -313,6 +334,7 @@ export function renderEditor(root, { go }) {
     const n = BOOTHS[template].slots.length;
     addAndSelect({
       id: newId('i'), type: 'booth', template, slots: Array(n).fill(null),
+      ...(BOOTHS[template].plain ? { color: boothColor } : {}),
       scale: 1, ...spawnPoint(), rotation: Math.round((Math.random() - 0.5) * 6),
     });
     toast(t('booth.added'));
@@ -351,6 +373,15 @@ export function renderEditor(root, { go }) {
     liveEditFor = id;
   }
 
+  /** Nút font/màu sáng theo kiểu đang dùng; ô nhập chữ hiện đúng font đó. */
+  function showTextStyle(style) {
+    root.querySelectorAll('[data-chips=font] .chip').forEach((c) => c.classList.toggle('on', c.dataset.value === style.font));
+    root.querySelectorAll('.swatches [data-color]').forEach((sw) => sw.classList.toggle('on', sw.dataset.color === style.color));
+    const f = FONTS[style.font] || FONTS.hand;
+    textInput.style.fontFamily = `"${f.family}", sans-serif`;
+    textInput.style.fontWeight = String(f.weight);
+  }
+
   function syncTextPanel() {
     const item = selectedItem();
     const id = item?.type === 'text' ? item.id : null;
@@ -360,8 +391,7 @@ export function renderEditor(root, { go }) {
     textInput.value = id ? item.text : '';
     $('#textTitle').textContent = t(id ? 'panel.text.editTitle' : 'panel.text.title');
     $('#addTextBtn').textContent = `＋ ${t(id ? 'panel.text.addNew' : 'panel.text.add')}`;
-    root.querySelectorAll('[data-chips=font] .chip').forEach((c) => c.classList.toggle('on', c.dataset.value === style.font));
-    root.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s.dataset.color === style.color));
+    showTextStyle(style);
   }
 
 
@@ -382,8 +412,7 @@ export function renderEditor(root, { go }) {
       Object.assign(textStyle, patch);
     }
     const style = item?.type === 'text' ? item : textStyle;
-    root.querySelectorAll('[data-chips=font] .chip').forEach((c) => c.classList.toggle('on', c.dataset.value === style.font));
-    root.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('on', s.dataset.color === style.color));
+    showTextStyle(style);
   }
 
   function addText() {
@@ -521,15 +550,42 @@ export function renderEditor(root, { go }) {
     requestAnimationFrame(placeMinibar);
   }
 
+  /** Bỏ dấu tiếng Việt, chữ thường – để tìm "tra sua" ra "trà sữa". */
+  const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const stickerBtn = (s) =>
+    `<button type="button" class="deco" data-sticker="${esc(s.id)}" aria-label="${esc(s.id)}" title="${esc(s.tags)}"><img src="${s.url}" alt="" draggable="false" loading="lazy"></button>`;
+
   function drawDecoGrid() {
-    const list = decoCat === 'all' ? STICKERS : STICKERS.filter((s) => s.cat === decoCat);
-    $('#decoGrid').innerHTML = list
-      .map((s) => `<button type="button" class="deco" data-sticker="${esc(s.id)}" aria-label="${esc(s.id)}"><img src="${s.url}" alt="" draggable="false"></button>`)
+    const q = fold(($('#decoSearch')?.value || '').trim());
+    const grid = $('#decoGrid');
+    // Đang tìm: lọc theo từ khóa + tên chủ đề (cả tiếng Việt và tiếng Anh), trong chủ đề đang chọn
+    if (q) {
+      const words = q.split(/\s+/);
+      const hay = (s) => fold(`${s.tags} ${t(`cat.${s.cat}`)} ${CAT_EN[s.cat]}`);
+      const list = STICKERS.filter((s) => (decoCat === 'all' || s.cat === decoCat) && words.every((w) => hay(s).includes(w)));
+      grid.innerHTML = list.length
+        ? `<div class="deco-grid">${list.map(stickerBtn).join('')}</div>`
+        : `<p class="deco-empty">${t('deco.none')}</p>`;
+      return;
+    }
+    // Không tìm: "Tất cả" → chia nhóm có tiêu đề; chọn 1 chủ đề → chỉ nhóm đó
+    const cats = decoCat === 'all' ? STICKER_CATS : [decoCat];
+    grid.innerHTML = cats
+      .map((c) => `<p class="deco-head">${CAT_ICON[c]} ${t(`cat.${c}`)}</p><div class="deco-grid">${STICKERS.filter((s) => s.cat === c).map(stickerBtn).join('')}</div>`)
       .join('');
   }
+  $('#decoSearch').addEventListener('input', drawDecoGrid);
 
   // ---------- Menu ⋯ ----------
+  /** "Lần cuối: hôm nay / 3 ngày trước / Chưa sao lưu lần nào" – nhắc người dùng giữ bản sao. */
+  function backupNote() {
+    const last = Number(localStorage.getItem('cb-last-backup')) || 0;
+    if (!last) return t('menu.backupNever');
+    const days = Math.floor((Date.now() - last) / 86400000);
+    return days < 1 ? t('menu.backupToday') : t('menu.backupDays').replace('{n}', days);
+  }
   function toggleMenu(open = menu.hidden) {
+    if (open) $('#lastBackupNote').textContent = backupNote();
     menu.hidden = !open;
     $('[data-action=menu]').setAttribute('aria-expanded', String(open));
   }
@@ -561,6 +617,18 @@ export function renderEditor(root, { go }) {
     const tool = e.target.closest('.tool');
     if (tool) return setPanel(openPanel === tool.dataset.tool ? null : tool.dataset.tool);
 
+    const bColor = e.target.closest('[data-boothcolor]');
+    if (bColor) {
+      boothColor = bColor.dataset.boothcolor;
+      root.querySelectorAll('[data-boothcolor]').forEach((b) => b.classList.toggle('on', b === bColor));
+      drawBoothThumbs(true);
+      // Đang chọn 1 khung trơn → đổi màu luôn khung đó
+      const item = selectedItem();
+      if (item?.type === 'booth' && BOOTHS[item.template]?.plain && item.color !== boothColor) {
+        commit(() => updateItem(item.id, { color: boothColor }));
+      }
+      return;
+    }
     const boothPick = e.target.closest('[data-booth]');
     if (boothPick) return addBooth(boothPick.dataset.booth);
 
@@ -651,9 +719,12 @@ export function renderEditor(root, { go }) {
       case 'restore':
         toggleMenu(false);
         return pickAndRestore(() => go('editor'));
-      case 'lang':
-        setLang(getLang() === 'vi' ? 'en' : 'vi');
+      case 'lang': {
+        const lang = e.target.closest('[data-lang]')?.dataset.lang;
+        if (!lang || lang === getLang()) return;
+        setLang(lang);
         return go('editor');
+      }
       case 'new':
         return go('start');
       case 'credits':
