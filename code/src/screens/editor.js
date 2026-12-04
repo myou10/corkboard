@@ -421,6 +421,39 @@ export function renderEditor(root, { go }) {
     if (!isDesktop()) toast(t('deco.added'));
   }
 
+  // Rèm được coi như 1 lớp trong chồng vật: vật đã trên cùng (sau rèm) mà bấm ⬆ nữa → lên trên rèm;
+  // vật trên rèm đã dưới cùng (trong nhóm trên rèm) mà bấm ⬇ → về sau rèm (nằm ngay dưới rèm).
+  const sameSide = (item) => board.items.filter((i) => !!i.overDrape === !!item.overDrape);
+  function raiseSelected() {
+    const item = selectedItem();
+    if (!item) return;
+    const group = sameSide(item);
+    const isTop = group[group.length - 1] === item;
+    if (isTop && board.drape && !item.overDrape) {
+      commit(() => updateItem(item.id, { overDrape: true }));
+      canvas.select(item.id);
+      return toast(t('sel.overDrapeToast'));
+    }
+    if (isTop) return toast(t('sel.alreadyTop'));
+    commit(() => bringToFront(item.id));
+    if (board.drape && !item.overDrape) toast(t('sel.frontHint'));
+  }
+  function lowerSelected() {
+    const item = selectedItem();
+    if (!item) return;
+    const isBottom = sameSide(item)[0] === item;
+    if (isBottom && item.overDrape) {
+      commit(() => {
+        updateItem(item.id, { overDrape: undefined });
+        bringToFront(item.id); // ngay dưới rèm
+      });
+      canvas.select(item.id);
+      return toast(t('sel.underDrapeToast'));
+    }
+    if (isBottom) return toast(t('sel.alreadyBottom'));
+    commit(() => sendToBack(item.id));
+  }
+
   /** Nhân bản vật đang chọn: bản sao lệch xuống phải một chút, nằm trên cùng, không bị khóa. */
   function duplicateSelected() {
     const item = selectedItem();
@@ -956,11 +989,9 @@ export function renderEditor(root, { go }) {
       case 'redo':
         return doRedo();
       case 'front':
-        if (sel) commit(() => bringToFront(sel));
-        return;
+        return raiseSelected();
       case 'back-layer':
-        if (sel) commit(() => sendToBack(sel));
-        return;
+        return lowerSelected();
       case 'duplicate':
         return duplicateSelected();
       case 'over-drape': {
