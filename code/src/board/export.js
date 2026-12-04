@@ -2,6 +2,7 @@
 // Vẽ lại bảng trên một khung Konva ẩn ở kích thước chuẩn → ảnh xuất không dính
 // khung chọn, ảnh đang lật hay lớp "vùng an toàn".
 import { createBoardStage } from './stage.js';
+import { stageToCanvas } from './sunlight.js';
 import { buildItemNode, itemImageIds } from './items.js';
 import { getImage } from '../store/images.js';
 import { getStickerImage } from './stickers.js';
@@ -61,7 +62,7 @@ export async function renderBoardCanvas(board, target, { labels, preview = false
     view.stage.draw();
     const { size } = view;
     const ratio = target.w / size.width;
-    const raw = view.stage.toCanvas({ pixelRatio: ratio });
+    const raw = stageToCanvas(view.stage, ratio);
     if (preview || (raw.width === target.w && raw.height === target.h)) return raw;
     // Tỷ lệ hơi lệch (vd. 1170×2535 → 1170×2532): cắt đều trên dưới / hai bên
     const out = document.createElement('canvas');

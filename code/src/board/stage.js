@@ -4,7 +4,7 @@
 import Konva from 'konva';
 import { registerAnimLayer } from './anim.js';
 import { RATIOS, DEFAULT_BG_COLOR, boardRects } from './styles.js';
-import { drawSunlight } from './sunlight.js';
+import { addSunlightLayers } from './sunlight.js';
 import { corkTile, gridTile, stripeTile, checkTile } from './patterns.js';
 
 // Tạo ô hoa văn một lần rồi dùng lại
@@ -106,10 +106,9 @@ export function createBoardStage(container, board, { animate = true } = {}) {
   const stage = new Konva.Stage({ container, width: size.width, height: size.height });
   const bgLayer = new Konva.Layer({ listening: false });
   const itemLayer = new Konva.Layer();
-  // Lớp hiệu ứng (bóng nắng) nằm trên cùng, không nhận chạm/kéo
-  const fxLayer = new Konva.Layer({ listening: false });
-  stage.add(bgLayer, itemLayer, fxLayer);
-  drawSunlight(fxLayer, board, size);
+  stage.add(bgLayer, itemLayer);
+  // Lớp hiệu ứng bóng nắng nằm trên cùng, không nhận chạm/kéo
+  addSunlightLayers(stage, board, size);
 
   drawBackground(bgLayer, board, size);
   const surface = drawBoard(bgLayer, board);
