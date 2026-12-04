@@ -23,6 +23,7 @@ import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
 import { boardLabels } from './labels.js';
 import { openExportDialog } from '../ui/exportDialog.js';
+import { renderBoardCanvas } from '../board/export.js';
 import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard, boardPhotos } from '../board/templates.js';
 import { convertItems } from '../board/layout.js';
@@ -764,10 +765,12 @@ export function renderEditor(root, { go }) {
   // ---------- Đổi kiểu bảng / viền / nền ngay trên bảng đang làm ----------
   // Vật trang trí giữ nguyên toạ độ; chỉ vẽ lại nền / khung / rèm / nắng trên bảng đang mở (xem ngay)
   const lookPanel = root.querySelector('[data-panel="look"]');
+  fillDrapePreviews(lookPanel, board); // ảnh minh họa rèm cho ngăn vẽ sẵn lúc mở màn hình
   function drawLookPanel() {
     const scroll = sheet.scrollTop;
     lookPanel.innerHTML = `<h3>${t('panel.look.title')}</h3>${lookPanelHtml(board)}`;
     sheet.scrollTop = scroll;
+    fillDrapePreviews(lookPanel, board);
   }
   /** Áp diện mạo mới lên bảng đang mở (không dựng lại màn hình). */
   function showLook() {
@@ -1229,6 +1232,33 @@ export function renderEditor(root, { go }) {
   };
 }
 
+// Ảnh minh họa từng kiểu rèm / mái: vẽ bảng ngang (dễ thấy rèm 2 bên) với nền / viền đang dùng.
+// Lưu sẵn theo diện mạo → mở lại ngăn hay đổi rèm không phải vẽ lại.
+const drapePreviewCache = new Map();
+function drapePreview(board, drape) {
+  const look = { ...lookOf(board), ratio: 'desktop', drape: drape || undefined, sunlight: undefined, items: [] };
+  const key = JSON.stringify(look);
+  if (!drapePreviewCache.has(key)) {
+    if (drapePreviewCache.size > 40) drapePreviewCache.clear();
+    drapePreviewCache.set(key, renderBoardCanvas(look, { w: 240, h: 240 }, { preview: true }).then((c) => {
+      const url = c.toDataURL('image/png');
+      c.width = c.height = 0;
+      return url;
+    }));
+  }
+  return drapePreviewCache.get(key);
+}
+function fillDrapePreviews(root, board) {
+  root.querySelectorAll('[data-drape-pv]').forEach((el) => {
+    drapePreview(board, el.dataset.drapePv).then(
+      (url) => {
+        if (el.isConnected) el.innerHTML = `<img src="${url}" alt="" draggable="false">`;
+      },
+      () => {}, // vẽ lỗi → để ô trống
+    );
+  });
+}
+
 /** Ngăn "Nền": kiểu bảng, màu viền khung, nền xung quanh (+ màu), rèm & mái, bóng nắng. */
 function lookPanelHtml(board) {
   const opts = (key, list, prefix) => `
@@ -1256,8 +1286,10 @@ function lookPanelHtml(board) {
     ${board.background === 'plain' ? `<p class="panel-label">${t('start.bgColor')}</p>${swatches('bgColor', BG_COLORS, board.bgColor || DEFAULT_BG_COLOR, false)}` : ''}
     ${board.background === 'check-pastel' ? `<p class="panel-label">${t('start.checkColor')}</p>${swatches('checkColor', CHECK_COLORS, board.checkColor || DEFAULT_CHECK_COLOR, false)}` : ''}
     <p class="panel-label">${t('menu.secDrape')}</p>
-    <div class="chips look-chips">
-      ${['', ...DRAPE_STYLES].map((v) => `<button type="button" class="chip${(board.drape || '') === v ? ' on' : ''}" data-action="look" data-look="drape" data-v="${v}" aria-pressed="${(board.drape || '') === v}">${t(`drape.${v || 'off'}`)}</button>`).join('')}
+    <div class="opts drape-opts">
+      ${['', ...DRAPE_STYLES].map((v) => `<button type="button" class="opt${(board.drape || '') === v ? ' on' : ''}" data-action="look" data-look="drape" data-v="${v}" aria-pressed="${(board.drape || '') === v}">
+        <span class="pv pv-drape" data-drape-pv="${v}"></span>${t(`drape.${v || 'off'}`)}
+      </button>`).join('')}
     </div>
     <p class="panel-label">${t('menu.secSun')}</p>
     <div class="chips look-chips">
