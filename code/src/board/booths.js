@@ -509,6 +509,9 @@ Object.assign(BOOTHS, {
     draw: plainBody,
   },
   'plain-duo': { plain: true, w: 560, h: 380, slots: [{ x: 26, y: 26, w: 246, h: 300 }, { x: 288, y: 26, w: 246, h: 300 }], draw: plainBody },
+  // Polaroid đứng 1 ô (lề dưới dày) và khung ảnh ngang 1 ô – dùng nhiều trong mẫu bảng
+  'plain-polaroid': { plain: true, w: 300, h: 360, slots: [{ x: 22, y: 22, w: 256, h: 256 }], draw: (g, t, item) => plainBody(g, t, item, 2) },
+  'plain-landscape': { plain: true, w: 420, h: 340, slots: [{ x: 22, y: 22, w: 376, h: 250 }], draw: (g, t, item) => plainBody(g, t, item, 2) },
 });
 
 export const BOOTH_IDS = Object.keys(BOOTHS).filter((id) => !BOOTHS[id].plain);

@@ -23,6 +23,11 @@ import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
 import { boardLabels } from './labels.js';
 import { openExportDialog } from '../ui/exportDialog.js';
+import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
+import { getTemplate, templateBoard, boardPhotos } from '../board/templates.js';
+import { convertItems } from '../board/layout.js';
+import { reshapeBoard } from '../store/boardState.js';
+import { resetHistory } from '../store/history.js';
 
 const TOOLS = [
   ['photo', '🖼️'],
@@ -30,6 +35,7 @@ const TOOLS = [
   ['deco', '🎀'],
   ['text', '🔤'],
   ['goal', '🎯'],
+  ['tpl', '🧩'],
 ];
 const WEEK = 7 * 24 * 3600 * 1000;
 const CAT_ICON = { all: '✨', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬',
@@ -73,6 +79,10 @@ export function renderEditor(root, { go }) {
           <button type="button" role="menuitem" data-action="backup"><span class="mi">💾</span><span class="mt"><b>${t('menu.backup')}</b><small id="lastBackupNote"></small></span></button>
           <button type="button" role="menuitem" data-action="restore"><span class="mi">📂</span><span class="mt"><b>${t('menu.restore')}</b><small>${t('menu.restoreSub')}</small></span></button>
           <button type="button" role="menuitem" data-action="new"><span class="mi">🆕</span><span class="mt"><b>${t('menu.new')}</b><small>${t('menu.newSub')}</small></span></button>
+          <p class="menu-head">${t('menu.secSize')}</p>
+          <div class="menu-lang" role="group" aria-label="${t('menu.secSize')}">
+            ${['phone', 'desktop'].map((r) => `<button type="button" data-action="ratio" data-ratio="${r}" class="${board.ratio === r ? 'on' : ''}" aria-pressed="${board.ratio === r}">${r === 'phone' ? '📱' : '💻'} ${t(`ratio.${r}`)}</button>`).join('')}
+          </div>
           <p class="menu-head">${t('menu.secLang')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secLang')}">
             <button type="button" data-action="lang" data-lang="vi" class="${getLang() === 'vi' ? 'on' : ''}" aria-pressed="${getLang() === 'vi'}">Tiếng Việt</button>
@@ -177,6 +187,11 @@ export function renderEditor(root, { go }) {
               ${hexInputHtml('textColorHex', TEXT_COLORS[0], t('color.hex'))}
             </div>
             <button type="button" class="btn primary wide" data-action="add-text" id="addTextBtn">＋ ${t('panel.text.add')}</button>
+          </section>
+          <section class="panel" data-panel="tpl">
+            <h3>${t('panel.tpl.title')}</h3>
+            <p class="panel-hint">${t('panel.tpl.hint')}</p>
+            <div id="tplHost">${templateGridHtml(board.ratio)}</div>
           </section>
           <section class="panel" data-panel="goal">
             <h3 id="goalHeading">${t('panel.goal.title')}</h3>
@@ -727,7 +742,22 @@ export function renderEditor(root, { go }) {
     if (!e.target.closest('#menu, [data-action=menu]')) toggleMenu(false);
 
     const tool = e.target.closest('.tool');
-    if (tool) return setPanel(openPanel === tool.dataset.tool ? null : tool.dataset.tool);
+    if (tool) {
+      const next = openPanel === tool.dataset.tool ? null : tool.dataset.tool;
+      if (next === 'tpl') drawTemplateThumbs($('#tplHost'), board.ratio);
+      return setPanel(next);
+    }
+
+    const tpl = e.target.closest('[data-template]');
+    if (tpl) {
+      if (board.items.length && !confirm(t('tpl.replaceConfirm'))) return;
+      const nb = templateBoard(getTemplate(tpl.dataset.template), board.ratio, boardPhotos(board));
+      reshapeBoard(nb, nb.items);
+      resetHistory();
+      go('editor');
+      toast(t('tpl.addPhotoHint'));
+      return;
+    }
 
     const bColor = e.target.closest('[data-boothcolor]');
     if (bColor) {
@@ -852,6 +882,17 @@ export function renderEditor(root, { go }) {
       }
       case 'new':
         return go('start');
+      case 'ratio': {
+        // Đổi cỡ bảng: dời vật theo tỉ lệ mặt bảng; lịch sử hoàn tác cũ không còn đúng → xóa
+        const r = e.target.closest('[data-ratio]')?.dataset.ratio;
+        if (!r || r === board.ratio) return;
+        const items = convertItems(board, r);
+        reshapeBoard({ ...board, ratio: r }, items);
+        resetHistory();
+        go('editor');
+        toast(t('size.changed').replace('{size}', t(`ratio.${r}`)));
+        return;
+      }
       case 'credits':
         toggleMenu(false);
         return $('#creditsDialog').showModal();

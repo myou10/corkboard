@@ -5,6 +5,9 @@ import { getBoard, newBoard } from '../store/boardState.js';
 import { resetHistory } from '../store/history.js';
 import { pickAndRestore } from '../ui/restore.js';
 import { hexInputHtml, showHex, bindHexInput } from '../ui/hex.js';
+import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
+import { getTemplate, templateBoard } from '../board/templates.js';
+import { toast } from '../ui/toast.js';
 
 const RATIO_KEYS = ['phone', 'desktop'];
 
@@ -41,6 +44,9 @@ export function renderStart(root, { go }) {
           }
           <p class="step"><b>1</b>${t('start.step.ratio')}</p>
           ${optionGroup('ratio', RATIO_KEYS, 'ratio', 'pv-ratio')}
+          <p class="step"><b>✿</b>${t('start.tpl')}</p>
+          <div id="tplHost">${templateGridHtml(choice.ratio)}</div>
+          <p class="or"><span>${t('start.or')}</span></p>
           <p class="step"><b>2</b>${t('start.step.board')}</p>
           ${optionGroup('boardStyle', BOARD_STYLES, 'board', 'pv-board')}
           <div class="bg-colors frame-colors">
@@ -80,7 +86,15 @@ export function renderStart(root, { go }) {
     if (fr) bindHexInput(fr, (c) => setFrameColor(c, !FRAME_COLORS.includes(c)), () => choice.frameColor);
   };
 
+  // Danh sách mẫu theo tỷ lệ đang chọn
+  const drawTemplates = () => {
+    const host = root.querySelector('#tplHost');
+    host.innerHTML = templateGridHtml(choice.ratio);
+    drawTemplateThumbs(host, choice.ratio);
+  };
+
   draw();
+  drawTemplates();
 
   // Đổi màu nền trơn: cập nhật ô xem trước + vòng chọn, không vẽ lại cả màn
   const setBgColor = (c, custom) => {
@@ -120,6 +134,16 @@ export function renderStart(root, { go }) {
   root.onclick = (e) => {
     const sw = e.target.closest('[data-bgcolor]');
     if (sw) { setBgColor(sw.dataset.bgcolor, false); return; }
+    const tpl = e.target.closest('[data-template]');
+    if (tpl) {
+      if (getBoard() && !confirm(t('start.replaceConfirm'))) return;
+      const b = templateBoard(getTemplate(tpl.dataset.template), choice.ratio);
+      newBoard(b, b.items);
+      resetHistory();
+      go('editor');
+      toast(t('tpl.addPhotoHint'));
+      return;
+    }
     const fsw = e.target.closest('[data-framecolor]');
     if (fsw) { setFrameColor(fsw.dataset.framecolor, false); return; }
     const opt = e.target.closest('.opt');
@@ -129,6 +153,7 @@ export function renderStart(root, { go }) {
         o.classList.toggle('on', o === opt);
         o.setAttribute('aria-pressed', String(o === opt));
       });
+      if (opt.parentElement.dataset.group === 'ratio') drawTemplates();
       if (opt.parentElement.dataset.group === 'background') {
         root.querySelector('.bg-colors').hidden = opt.dataset.value !== 'plain';
       }
@@ -138,6 +163,7 @@ export function renderStart(root, { go }) {
     if (action === 'lang') {
       setLang(getLang() === 'vi' ? 'en' : 'vi');
       draw();
+      drawTemplates();
       bindHex();
     } else if (action === 'restore') {
       pickAndRestore(() => go('editor'));

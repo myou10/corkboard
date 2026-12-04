@@ -156,6 +156,8 @@
   "booth.plain-strip4": "Dải trơn 4 ô",
   "booth.plain-grid": "Lưới trơn 2×2",
   "booth.plain-duo": "Khung trơn 2 ô ngang",
+  "booth.plain-polaroid": "Polaroid 1 ô",
+  "booth.plain-landscape": "Khung ảnh ngang",
   "deco.search": "Tìm sticker",
   "deco.searchPh": "Tìm: tim, trà sữa, học, mây…",
   "deco.none": "Không tìm thấy sticker nào – thử từ khác nhé (vd. tim, bánh, sách, mây)",
@@ -212,5 +214,18 @@
   "slot.zoomIn": "Phóng to",
   "slot.zoomOut": "Thu nhỏ",
   "slot.replace": "Đổi ảnh",
-  "slot.done": "Xong"
+  "slot.done": "Xong",
+  "start.tpl": "Chọn mẫu trang trí sẵn – chỉ cần thêm ảnh",
+  "start.or": "hoặc tự trang trí từ bảng trống",
+  "tpl.pink": "Hồng pastel",
+  "tpl.sweet": "Scrapbook ngọt ngào",
+  "tpl.polaroid": "Polaroid kỷ niệm",
+  "tpl.love": "Kỷ niệm tình yêu",
+  "tpl.addPhotoHint": "Chạm vào khung ảnh rồi chạm ô ＋ để thêm ảnh của bạn 📷",
+  "tpl.replaceConfirm": "Đổi mẫu sẽ thay toàn bộ bảng (không hoàn tác được). Ảnh đã gắn sẽ được đưa vào các ô của mẫu mới. Tiếp tục?",
+  "tool.tpl": "Mẫu",
+  "panel.tpl.title": "Mẫu bảng",
+  "panel.tpl.hint": "Chọn một mẫu để thay toàn bộ bảng. Ảnh bạn đã gắn được giữ lại và điền lần lượt vào các ô trống của mẫu mới (ảnh dư không được dùng).",
+  "menu.secSize": "Cỡ bảng",
+  "size.changed": "Đã đổi sang cỡ {size} – kiểm tra và chỉnh lại vị trí đồ trang trí nếu cần"
 }

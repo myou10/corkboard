@@ -13,6 +13,18 @@ export const BOARD_AREA = {
 };
 
 export const BOARD_STYLES = ['wood-cork', 'white-grid'];
+
+/** Độ dày viền khung: viền màu (khung có gờ) 40, gỗ 34, trắng 26. */
+export const frameWidth = (board) => (board.frameColor ? 40 : board.boardStyle === 'wood-cork' ? 34 : 26);
+
+/** Vùng khung bảng và mặt bảng (tọa độ chuẩn) của một bảng ở tỷ lệ cho trước. */
+export function boardRects(board, ratio = board.ratio) {
+  const size = RATIOS[ratio];
+  const a = BOARD_AREA[ratio];
+  const outer = { x: size.width * a.x, y: size.height * a.y, width: size.width * a.w, height: size.height * a.h };
+  const f = frameWidth(board);
+  return { outer, frame: f, surface: { x: outer.x + f, y: outer.y + f, width: outer.width - f * 2, height: outer.height - f * 2 } };
+}
 export const BACKGROUNDS = ['stripe-pastel', 'check-pastel', 'plain'];
 
 // Màu gợi ý cho nền trơn (người dùng vẫn chọn được màu bất kỳ)

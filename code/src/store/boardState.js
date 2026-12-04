@@ -7,20 +7,33 @@ const listeners = new Set();
 export const newId = (prefix) =>
   `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export function newBoard({ ratio, boardStyle, background, bgColor, frameColor }) {
+const setupOf = ({ ratio, boardStyle, background, bgColor, frameColor }) => ({
+  ratio,
+  boardStyle,
+  background,
+  ...(background === 'plain' && bgColor ? { bgColor } : {}),
+  ...(frameColor ? { frameColor } : {}),
+});
+
+/** Bảng mới; items: vật có sẵn (bảng tạo từ mẫu). */
+export function newBoard(setup, items = []) {
   current = {
     version: 1,
     id: newId('board'),
-    ratio,
-    boardStyle,
-    background,
-    ...(background === 'plain' && bgColor ? { bgColor } : {}),
-    ...(frameColor ? { frameColor } : {}),
+    ...setupOf(setup),
     updatedAt: new Date().toISOString(),
-    items: [],
+    items,
   };
   changed();
   return current;
+}
+
+/** Thay kiểu bảng / nền / viền / tỷ lệ và toàn bộ vật, giữ nguyên id bảng (đổi cỡ, đổi mẫu). */
+export function reshapeBoard(setup, items) {
+  for (const k of ['bgColor', 'frameColor']) delete current[k];
+  Object.assign(current, setupOf(setup));
+  current.items = items;
+  changed();
 }
 
 /** Mở một bảng có sẵn (đọc từ máy hoặc từ file sao lưu – đã kiểm tra hợp lệ). */

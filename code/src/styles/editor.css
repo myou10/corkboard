@@ -34,7 +34,7 @@
   padding: 6px 4px; padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
 .tool { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  font-size: 11px; font-weight: 700; padding: 6px 8px; border-radius: 12px; min-width: 64px; min-height: 44px; }
+  font-size: 11px; font-weight: 700; padding: 6px 4px; border-radius: 12px; min-width: 52px; min-height: 44px; }
 .tool .ic { font-size: 20px; }
 .tool.on { background: var(--pink-soft); }
 
@@ -251,3 +251,17 @@
 .topbar .icon-btn, .mode button { position: relative; }
 .topbar .icon-btn::after { content: ''; position: absolute; inset: -4px -2px; }
 .mode button::after { content: ''; position: absolute; inset: -9px 0; }
+
+/* Mẫu bảng trang trí sẵn (màn Bắt đầu + ngăn Mẫu) */
+.tpl-grid { display: grid; gap: 10px; margin-bottom: 14px; }
+.tpl-grid.ratio-phone { grid-template-columns: repeat(4, 1fr); }
+.tpl-grid.ratio-desktop { grid-template-columns: repeat(2, 1fr); }
+.tpl-pick { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 6px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; cursor: pointer; font-weight: 700; font-size: 12px; }
+.tpl-pick:hover, .tpl-pick:focus-visible { border-color: var(--pink); }
+.tpl-thumb { display: grid; place-items: center; border-radius: 8px; overflow: hidden; background: var(--cream, #fff8f3); color: #e7c3cf; font-size: 22px; }
+.ratio-phone .tpl-thumb { aspect-ratio: 1080 / 2340; }
+.ratio-desktop .tpl-thumb { aspect-ratio: 16 / 9; }
+.tpl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tpl-name { text-align: center; line-height: 1.2; }
+.panel .tpl-grid.ratio-phone { grid-template-columns: repeat(2, 1fr); }
+.panel .tpl-grid.ratio-desktop { grid-template-columns: 1fr; }

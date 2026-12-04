@@ -52,3 +52,7 @@
 .btn.big { width: 100%; padding: 14px; font-size: 16px; margin-top: 4px; }
 .link-btn { display: block; margin: 14px auto 0; border: 0; background: none; font-weight: 700; font-size: 14px; color: var(--pink-dark); padding: 10px; min-height: 44px; }
 .link-btn:hover { text-decoration: underline; }
+
+/* "hoặc" giữa phần mẫu và phần tự trang trí */
+.or { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; font-size: 13px; font-weight: 700; opacity: 0.7; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }

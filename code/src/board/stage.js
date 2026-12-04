@@ -3,7 +3,7 @@
 // - Lớp vật (itemLayer): ảnh, sticker, chữ… (thêm ở Ngày 2).
 import Konva from 'konva';
 import { registerAnimLayer } from './anim.js';
-import { RATIOS, BOARD_AREA, DEFAULT_BG_COLOR } from './styles.js';
+import { RATIOS, DEFAULT_BG_COLOR, boardRects } from './styles.js';
 import { corkTile, gridTile, stripeTile, checkTile } from './patterns.js';
 
 // Tạo ô hoa văn một lần rồi dùng lại
@@ -63,16 +63,12 @@ function drawMoldedFrame(layer, x, y, w, h, f, color) {
   ring(f - 3, shade(color, -0.28), 5, 0.9);
 }
 
-function drawBoard(layer, board, size) {
+function drawBoard(layer, board) {
   const t = getTiles();
-  const a = BOARD_AREA[board.ratio];
-  const x = size.width * a.x;
-  const y = size.height * a.y;
-  const w = size.width * a.w;
-  const h = size.height * a.h;
+  const { outer, frame } = boardRects(board);
+  const { x, y, width: w, height: h } = outer;
   const isWood = board.boardStyle === 'wood-cork';
   const color = board.frameColor;
-  const frame = color ? 40 : isWood ? 34 : 26;
 
   if (color) {
     drawMoldedFrame(layer, x, y, w, h, frame, color);
@@ -112,7 +108,7 @@ export function createBoardStage(container, board, { animate = true } = {}) {
   stage.add(bgLayer, itemLayer);
 
   drawBackground(bgLayer, board, size);
-  const surface = drawBoard(bgLayer, board, size);
+  const surface = drawBoard(bgLayer, board);
 
   // Co bảng cho vừa khung hiển thị, giữ đúng tỷ lệ
   const fit = () => {

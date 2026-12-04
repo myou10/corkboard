@@ -156,6 +156,8 @@
   "booth.plain-strip4": "Plain strip, 4 slots",
   "booth.plain-grid": "Plain 2×2 grid",
   "booth.plain-duo": "Plain 2 side-by-side",
+  "booth.plain-polaroid": "Polaroid (1 photo)",
+  "booth.plain-landscape": "Landscape photo frame",
   "deco.search": "Search stickers",
   "deco.searchPh": "Search: heart, boba, study, cloud…",
   "deco.none": "No stickers found – try another word (e.g. heart, cake, book, cloud)",
@@ -212,5 +214,18 @@
   "slot.zoomIn": "Zoom in",
   "slot.zoomOut": "Zoom out",
   "slot.replace": "Change photo",
-  "slot.done": "Done"
+  "slot.done": "Done",
+  "start.tpl": "Pick a ready-made board – just add your photos",
+  "start.or": "or decorate a blank board yourself",
+  "tpl.pink": "Pastel pink",
+  "tpl.sweet": "Sweet scrapbook",
+  "tpl.polaroid": "Polaroid memories",
+  "tpl.love": "Love anniversary",
+  "tpl.addPhotoHint": "Tap a photo frame, then tap a ＋ slot to add your photo 📷",
+  "tpl.replaceConfirm": "This template will replace your whole board (can't be undone). Photos you added will move into the new template's slots. Continue?",
+  "tool.tpl": "Templates",
+  "panel.tpl.title": "Board templates",
+  "panel.tpl.hint": "Pick a template to replace the whole board. Your photos are kept and fill the new template's empty slots in order (extra photos are left out).",
+  "menu.secSize": "Board size",
+  "size.changed": "Switched to {size} size – check and tidy up your decorations if needed"
 }
