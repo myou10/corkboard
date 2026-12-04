@@ -12,6 +12,8 @@
 .continue .thumb { width: 44px; height: 70px; border-radius: 6px; display: grid; place-items: center; flex: none;
   background: repeating-linear-gradient(90deg, #fde9ee 0 6px, #e7f3ea 6px 12px); }
 .continue .thumb i { width: 34px; height: 40px; background: var(--cork); border: 3px solid var(--wood); display: block; }
+.continue .thumb.real { width: auto; height: auto; background: none; }
+.continue .thumb canvas { display: block; height: 84px; width: auto; max-width: 124px; border-radius: 6px; box-shadow: 0 1px 4px rgba(61, 47, 51, 0.25); }
 .continue-text { flex: 1; display: flex; flex-direction: column; font-size: 14px; }
 .continue-text span { font-size: 12px; color: var(--ink-muted); }
 .continue .btn { flex: none; }

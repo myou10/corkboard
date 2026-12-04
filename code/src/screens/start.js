@@ -9,6 +9,8 @@ import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard } from '../board/templates.js';
 import { toast } from '../ui/toast.js';
 import { confirmDialog } from '../ui/confirmDialog.js';
+import { renderBoardCanvas } from '../board/export.js';
+import { boardLabels } from './labels.js';
 
 const RATIO_KEYS = ['phone', 'desktop'];
 
@@ -37,7 +39,7 @@ export function renderStart(root, { go }) {
           ${
             existing
               ? `<div class="continue">
-                  <div class="thumb"><i></i></div>
+                  <div class="thumb" aria-hidden="true"><i></i></div>
                   <div class="continue-text"><b>${t('start.continue')}</b><span>${t('start.continueHint')}</span></div>
                   <button type="button" class="btn primary" data-action="continue">${t('start.open')}</button>
                 </div>`
@@ -99,6 +101,22 @@ export function renderStart(root, { go }) {
     if (fr) bindHexInput(fr, (c) => setFrameColor(c, !FRAME_COLORS.includes(c)), () => choice.frameColor);
   };
 
+  /** Thẻ "Tiếp tục": thay hình minh họa bằng ảnh thu nhỏ thật của bảng đang làm. */
+  async function drawContinueThumb() {
+    const board = getBoard();
+    const host = root.querySelector('.continue .thumb');
+    if (!board || !host) return;
+    try {
+      const c = await renderBoardCanvas(board, { w: 240, h: 240 }, { labels: boardLabels(), preview: true });
+      if (!host.isConnected) return;
+      c.removeAttribute('style'); // bỏ cỡ hiển thị Konva gắn sẵn → CSS tự co về 70px
+      host.replaceChildren(c);
+      host.classList.add('real');
+    } catch {
+      // vẽ lỗi (thiếu bộ nhớ…) → giữ hình minh họa
+    }
+  }
+
   // Danh sách mẫu theo tỷ lệ đang chọn
   const drawTemplates = () => {
     const host = root.querySelector('#tplHost');
@@ -108,6 +126,7 @@ export function renderStart(root, { go }) {
 
   draw();
   drawTemplates();
+  drawContinueThumb();
 
   // Đổi màu nền trơn: cập nhật ô xem trước + vòng chọn, không vẽ lại cả màn
   const setBgColor = (c, custom) => {
@@ -197,6 +216,7 @@ export function renderStart(root, { go }) {
       setLang(getLang() === 'vi' ? 'en' : 'vi');
       draw();
       drawTemplates();
+      drawContinueThumb();
       bindHex();
     } else if (action === 'restore') {
       pickAndRestore(() => go('editor'));

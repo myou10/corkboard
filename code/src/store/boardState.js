@@ -117,6 +117,14 @@ export function bringToFront(id) {
   changed();
 }
 
+/** Đưa vật xuống dưới cùng (đầu mảng = lớp dưới cùng). */
+export function sendToBack(id) {
+  const i = current.items.findIndex((x) => x.id === id);
+  if (i <= 0) return;
+  current.items.unshift(current.items.splice(i, 1)[0]);
+  changed();
+}
+
 /** Thay toàn bộ danh sách vật (dùng cho hoàn tác / làm lại). */
 export function replaceItems(items) {
   current.items = items;

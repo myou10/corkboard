@@ -120,11 +120,11 @@
   - [x] Di chuyển `drape` & `sunlight` từ menu `⋯` sang ngăn `Nền` (`look`) và cập nhật live layer Konva không cần `go('editor')`.
   - [x] Thay 3 chỗ `window.confirm()` bằng `confirmDialog` pastel; cho phép hoàn tác sau khi chọn mẫu (`tpl`).
   - [x] Bổ sung `--ink-muted` cải thiện độ tương phản chữ phụ.
-- [ ] **Đợt B (Trải nghiệm biên tập cốt lõi):**
-  - [ ] Thêm `Xuống dưới`, `Nhân bản`, `Khóa vị trí` vào `.minibar` & `boardState.js`.
-  - [ ] Giữ ngăn `deco` mở khi dán nhiều sticker trên mobile + cho chạm thẳng ô trống `+` trên Photobooth.
-  - [ ] Thêm đường gióng căn giữa/căn lề + kéo-thả / dán `Ctrl+V` ảnh trên desktop.
-  - [ ] Hiển thị preview thumbnail thật ở card "Tiếp tục bảng của bạn" trên màn Bắt đầu.
+- [x] **Đợt B (Trải nghiệm biên tập cốt lõi):**
+  - [x] Thêm `Xuống dưới`, `Nhân bản`, `Khóa vị trí` vào `.minibar` & `boardState.js`.
+  - [x] Giữ ngăn `deco` mở khi dán nhiều sticker trên mobile + cho chạm thẳng ô trống `+` trên Photobooth.
+  - [x] Thêm đường gióng căn giữa/căn lề + kéo-thả / dán `Ctrl+V` ảnh trên desktop.
+  - [x] Hiển thị preview thumbnail thật ở card "Tiếp tục bảng của bạn" trên màn Bắt đầu.
 - [ ] **Đợt C (Hoàn thiện & Xuất ảnh):**
   - [ ] Đồng bộ icon SVG nét bo tròn cho topbar / toolbar / minibar.
   - [ ] Hỗ trợ cử chỉ 2 ngón (pinch-zoom / xoay) trên cảm ứng.

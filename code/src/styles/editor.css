@@ -52,6 +52,21 @@
 .minibar[hidden], .minibar [hidden] { display: none; }
 .minibar button { border: 0; background: none; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 10px; border-radius: 9px; min-height: 36px; }
 .minibar button:hover { background: rgba(255, 255, 255, 0.15); }
+.minibar .mb-icon { font-size: 15px; padding: 8px 9px; min-width: 36px; }
+.minibar.compact .mb-t { display: none; }
+.minibar.compact button { font-size: 15px; min-width: 34px; }
+@media (max-width: 420px) {
+  .minibar button { padding: 8px 7px; }
+  .minibar .mb-icon { padding: 8px 6px; min-width: 32px; }
+}
+
+/* Kéo ảnh từ máy vào bảng */
+.wallwrap.dropping::after {
+  content: attr(data-drop); position: absolute; inset: 10px; z-index: 30; pointer-events: none;
+  display: grid; place-items: center; text-align: center; padding: 20px;
+  border: 3px dashed var(--pink); border-radius: 18px; background: rgba(255, 246, 249, 0.82);
+  color: var(--ink); font-weight: 700; font-size: 16px;
+}
 
 /* Thanh chỉnh ảnh trong 1 ô khung photobooth (nằm dưới đáy khung bảng) */
 .slotbar {

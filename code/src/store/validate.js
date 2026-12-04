@@ -20,6 +20,7 @@ function cleanItem(raw, size) {
     y: num(raw.y, 0, size.height, size.height / 2),
     rotation: num(raw.rotation, -360, 360, 0),
     scale: num(raw.scale, 0.25, 4, 1),
+    ...(raw.locked === true ? { locked: true } : {}), // khóa vị trí (không kéo / xoay / xóa được)
   };
   switch (raw.type) {
     case 'photo':

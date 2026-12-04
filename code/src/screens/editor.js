@@ -4,7 +4,7 @@
 // Ngày 4: ghi chú mặt sau ảnh, thẻ mục tiêu, nút Xem. Ngày 5: xuất hình nền PNG.
 import { t, getLang, setLang } from '../i18n/index.js';
 import {
-  getBoard, findItem, addItem, updateItem, removeItem, bringToFront, replaceItems, newId,
+  getBoard, findItem, addItem, updateItem, removeItem, bringToFront, sendToBack, replaceItems, newId,
 } from '../store/boardState.js';
 import { record, undo, redo, canUndo, canRedo } from '../store/history.js';
 import { putImage, getImage } from '../store/images.js';
@@ -105,13 +105,17 @@ export function renderEditor(root, { go }) {
           <div class="stage-host" id="stageHost"></div>
           <div class="empty-hint" id="emptyHint">${t('editor.empty')}</div>
           <div class="minibar" id="minibar" hidden>
-            <button type="button" data-action="front">⬆ ${t('sel.front')}</button>
-            <button type="button" data-action="note" data-only="photo">📝 ${t('sel.note')}</button>
-            <button type="button" data-action="frame" data-only="photo">🖼 ${t('sel.frame')}</button>
-            <button type="button" data-action="slot" data-only="booth">📷 ${t('sel.slot')}</button>
-            <button type="button" data-action="slot-edit" data-only="booth" data-needs-pic title="${t('sel.slotEditHint')}">🔍 ${t('sel.slotEdit')}</button>
-            <button type="button" data-action="edit" data-only="text goal">✏️ ${t('sel.edit')}</button>
-            <button type="button" data-action="delete">🗑 ${t('sel.delete')}</button>
+            <button type="button" class="mb-icon" data-action="front" title="${t('sel.front')}" aria-label="${t('sel.front')}">⬆</button>
+            <button type="button" class="mb-icon" data-action="back-layer" title="${t('sel.back')}" aria-label="${t('sel.back')}">⬇</button>
+            <button type="button" class="mb-icon" data-action="duplicate" title="${t('sel.duplicate')}" aria-label="${t('sel.duplicate')}">⧉</button>
+            <button type="button" class="mb-icon" data-action="lock" title="${t('sel.lock')}" aria-label="${t('sel.lock')}">🔒</button>
+            <button type="button" data-action="unlock" data-locked-only>🔓 ${t('sel.unlock')}</button>
+            <button type="button" data-action="note" data-only="photo" aria-label="${t('sel.note')}">📝<span class="mb-t"> ${t('sel.note')}</span></button>
+            <button type="button" data-action="frame" data-only="photo" aria-label="${t('sel.frame')}">🖼<span class="mb-t"> ${t('sel.frame')}</span></button>
+            <button type="button" data-action="slot" data-only="booth" aria-label="${t('sel.slot')}">📷<span class="mb-t"> ${t('sel.slot')}</span></button>
+            <button type="button" data-action="slot-edit" data-only="booth" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">🔍<span class="mb-t"> ${t('sel.slotEdit')}</span></button>
+            <button type="button" data-action="edit" data-only="text goal" aria-label="${t('sel.edit')}">✏️<span class="mb-t"> ${t('sel.edit')}</span></button>
+            <button type="button" class="mb-icon" data-action="delete" title="${t('sel.delete')}" aria-label="${t('sel.delete')}">🗑</button>
           </div>
           <div class="slotbar" id="slotbar" hidden>
             <span class="slotbar-tip">${t('slot.tip')}</span>
@@ -358,9 +362,19 @@ export function renderEditor(root, { go }) {
     const item = selectedItem();
     const type = item?.type;
     const hasPic = type === 'booth' && item.slots.some(Boolean);
-    minibar.querySelectorAll('[data-only]').forEach((b) => (b.hidden = !b.dataset.only.split(' ').includes(type) || ('needsPic' in b.dataset && !hasPic)));
+    const locked = !!item?.locked;
+    minibar.querySelectorAll('button').forEach((b) => {
+      // vật đã khóa: chỉ còn nút Mở khóa
+      if (locked) b.hidden = !('lockedOnly' in b.dataset);
+      else if ('lockedOnly' in b.dataset) b.hidden = true;
+      else if (b.dataset.only) b.hidden = !b.dataset.only.split(' ').includes(type) || ('needsPic' in b.dataset && !hasPic);
+      else b.hidden = false;
+    });
     minibar.hidden = false;
     const wrap = wallwrap.getBoundingClientRect();
+    // Không đủ chỗ (điện thoại, khung photobooth nhiều nút) → chỉ hiện biểu tượng
+    minibar.classList.remove('compact');
+    if (minibar.offsetWidth > wrap.width - 12) minibar.classList.add('compact');
     const mw = minibar.offsetWidth;
     const mh = minibar.offsetHeight;
     let left = rect.left - wrap.left + rect.width / 2 - mw / 2;
@@ -382,14 +396,31 @@ export function renderEditor(root, { go }) {
     };
   }
 
-  function addAndSelect(item) {
+  function addAndSelect(item, { keepPanel = false } = {}) {
     commit(() => addItem(item));
     canvas.select(item.id);
-    if (!isDesktop()) setPanel(null); // điện thoại: đóng ngăn kéo để thấy vật vừa thêm
+    if (!isDesktop() && !keepPanel) setPanel(null); // điện thoại: đóng ngăn kéo để thấy vật vừa thêm
   }
 
   function addSticker(assetId) {
-    addAndSelect({ id: newId('i'), type: 'sticker', assetId, scale: 1, ...spawnPoint() });
+    // Giữ ngăn Sticker mở để dán liên tiếp nhiều cái (điện thoại); đóng ngăn khi muốn chỉnh
+    addAndSelect({ id: newId('i'), type: 'sticker', assetId, scale: 1, ...spawnPoint() }, { keepPanel: true });
+    if (!isDesktop()) toast(t('deco.added'));
+  }
+
+  /** Nhân bản vật đang chọn: bản sao lệch xuống phải một chút, nằm trên cùng, không bị khóa. */
+  function duplicateSelected() {
+    const item = selectedItem();
+    if (!item) return;
+    const copy = JSON.parse(JSON.stringify(item));
+    delete copy.locked;
+    const d = 36;
+    copy.id = newId('i');
+    copy.x = Math.min(canvas.size.width, item.x + d);
+    copy.y = Math.min(canvas.size.height, item.y + d);
+    commit(() => addItem(copy));
+    canvas.select(copy.id);
+    toast(t('sel.duplicated'));
   }
 
   async function addPhotos(files) {
@@ -891,6 +922,20 @@ export function renderEditor(root, { go }) {
       case 'front':
         if (sel) commit(() => bringToFront(sel));
         return;
+      case 'back-layer':
+        if (sel) commit(() => sendToBack(sel));
+        return;
+      case 'duplicate':
+        return duplicateSelected();
+      case 'lock':
+        if (sel) {
+          commit(() => updateItem(sel, { locked: true }));
+          toast(t('sel.lockedToast'));
+        }
+        return;
+      case 'unlock':
+        if (sel) commit(() => updateItem(sel, { locked: undefined }));
+        return;
       case 'frame': {
         const item = sel && findItem(sel);
         if (item?.type === 'photo') {
@@ -1028,8 +1073,13 @@ export function renderEditor(root, { go }) {
     } else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
       e.preventDefault();
       doRedo();
+    } else if (mod && e.key.toLowerCase() === 'd') {
+      if (canvas.getSelectedId() && !selectedItem()?.locked) {
+        e.preventDefault();
+        duplicateSelected();
+      }
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
-      if (canvas.getSelectedId()) {
+      if (canvas.getSelectedId() && !selectedItem()?.locked) {
         e.preventDefault();
         deleteSelected();
       }
@@ -1039,6 +1089,46 @@ export function renderEditor(root, { go }) {
     }
   };
   document.addEventListener('keydown', onKey);
+
+  // Kéo-thả ảnh từ máy vào bảng, hoặc dán ảnh (Ctrl+V) → thêm ảnh như nút "Chọn ảnh"
+  const imageFiles = (list) => [...(list || [])].filter((f) => f.type.startsWith('image/'));
+  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+  wallwrap.dataset.drop = t('photo.drop');
+  let dragDepth = 0;
+  wallwrap.addEventListener('dragenter', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    wallwrap.classList.add('dropping');
+  });
+  wallwrap.addEventListener('dragover', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  wallwrap.addEventListener('dragleave', () => {
+    if (--dragDepth <= 0) {
+      dragDepth = 0;
+      wallwrap.classList.remove('dropping');
+    }
+  });
+  wallwrap.addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    wallwrap.classList.remove('dropping');
+    const files = imageFiles(e.dataTransfer.files);
+    if (files.length) addPhotos(files);
+    else toast(t('toast.imgError'), 'error');
+  });
+  const onPaste = (e) => {
+    if (e.target.closest?.('input, textarea, [contenteditable]')) return;
+    const files = imageFiles(e.clipboardData?.files);
+    if (!files.length) return;
+    e.preventDefault();
+    addPhotos(files);
+  };
+  document.addEventListener('paste', onPaste);
   const onResize = () => placeMinibar();
   window.addEventListener('resize', onResize);
 
@@ -1053,6 +1143,7 @@ export function renderEditor(root, { go }) {
   // Dọn dẹp khi rời màn hình
   return () => {
     document.removeEventListener('keydown', onKey);
+    document.removeEventListener('paste', onPaste);
     window.removeEventListener('resize', onResize);
     window.removeEventListener('cb:saved', onSaved);
     window.removeEventListener('cb:save-error', onSaveError);

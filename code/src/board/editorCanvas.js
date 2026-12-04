@@ -15,6 +15,7 @@ const WITH_EDGES = [...CORNERS, 'top-center', 'middle-left', 'middle-right', 'bo
 const MIN_BOX = 60; // cạnh khung ảnh nhỏ nhất (đơn vị bảng)
 const MAX_BOX = 3000;
 const isEdge = (a) => !!a && /center|middle/.test(a);
+const SNAP_PX = 6; // khoảng cách (pixel trên màn hình) để vật tự "hít" vào đường gióng
 
 /** Vẽ icon mũi tên xoay vòng (↻) màu trắng trên nền tròn hồng. */
 function drawRotateIcon(ctx, shape) {
@@ -115,14 +116,19 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     node.on('click tap', (e) => {
       if (slotEdit) return;
       const slot = e.target.findAncestor('.booth-slot', true);
-      if (!slot || !wasSelected) return;
+      if (!slot) return;
       const index = slot.getAttr('slotIndex');
-      if (slot.findOne('.slot-pic')?.image()) startSlotEdit(id, index);
-      else onSlot?.(id, index);
+      const filled = !!slot.findOne('.slot-pic')?.image();
+      // ô trống "+" → thêm ảnh ngay (không cần chọn khung trước); ô có ảnh → chỉ khi khung đã được chọn
+      if (!filled) onSlot?.(id, index);
+      else if (wasSelected) startSlotEdit(id, index);
     });
     node.on('dragstart', () => select(id));
     node.on('dblclick dbltap', () => onEdit?.(id)); // chạm 2 lần → sửa (vd. chữ)
-    node.on('dragmove', () => onMove?.());
+    node.on('dragmove', (e) => {
+      snapToGuides(node, e.evt);
+      onMove?.();
+    });
     let edgeAnchor = null;
     node.on('transform', () => {
       onMove?.();
@@ -136,6 +142,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
       if (el && inner) pic.crop(coverCrop(el, inner.w * node.scaleX(), inner.h * node.scaleY()));
     });
     node.on('dragend', () => {
+      clearGuides();
       node.position({ x: clamp(node.x(), size.width), y: clamp(node.y(), size.height) });
       onChange(id, { x: Math.round(node.x()), y: Math.round(node.y()) });
     });
@@ -170,6 +177,56 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
         scale: Math.round(Math.abs(node.scaleX()) * 1000) / 1000,
       });
     });
+  }
+
+  // ---------- Đường gióng: căn giữa / căn lề theo mặt bảng và theo các vật khác ----------
+  let guides = [];
+  function clearGuides() {
+    if (!guides.length) return;
+    guides.forEach((g) => g.destroy());
+    guides = [];
+    itemLayer.batchDraw();
+  }
+
+  /** Đang kéo vật: nếu mép / tâm vật gần đường gióng thì hít vào và vẽ đường nét đứt. Giữ Alt = tắt. */
+  function snapToGuides(node, evt) {
+    clearGuides();
+    if (evt?.altKey) return;
+    const tol = SNAP_PX / stage.scaleX();
+    const s = view.surface;
+    const xs = [s.x, s.x + s.width / 2, s.x + s.width];
+    const ys = [s.y, s.y + s.height / 2, s.y + s.height];
+    for (const other of itemLayer.find('.item')) {
+      if (other === node) continue;
+      const r = other.getClientRect({ relativeTo: itemLayer, skipShadow: true });
+      xs.push(r.x, r.x + r.width / 2, r.x + r.width);
+      ys.push(r.y, r.y + r.height / 2, r.y + r.height);
+    }
+    const box = node.getClientRect({ relativeTo: itemLayer, skipShadow: true });
+    const best = (targets, start, len) => {
+      let hit = null;
+      for (const edge of [start, start + len / 2, start + len]) {
+        for (const tg of targets) {
+          const d = tg - edge;
+          if (Math.abs(d) <= tol && (!hit || Math.abs(d) < Math.abs(hit.d))) hit = { d, at: tg };
+        }
+      }
+      return hit;
+    };
+    const hx = best(xs, box.x, box.width);
+    const hy = best(ys, box.y, box.height);
+    if (hx) node.x(node.x() + hx.d);
+    if (hy) node.y(node.y() + hy.d);
+    const line = (points) => {
+      const g = new Konva.Line({
+        points, stroke: PINK, strokeWidth: 1.5, dash: [6, 5], strokeScaleEnabled: false, listening: false, name: 'guide',
+      });
+      itemLayer.add(g);
+      guides.push(g);
+    };
+    if (hx) line([hx.at, 0, hx.at, size.height]);
+    if (hy) line([0, hy.at, size.width, hy.at]);
+    if (guides.length) itemLayer.batchDraw();
   }
 
   // ---------- Chỉnh ảnh trong 1 ô khung photobooth (kéo để dời, phóng to / thu nhỏ) ----------
@@ -230,8 +287,9 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     pic.draggable(false);
     pic.off('.slotedit');
     frame.destroy();
-    node.draggable(true);
-    if (selectedId === id) tr.nodes([node]);
+    const locked = !!node.getAttr('locked');
+    node.draggable(!locked);
+    if (selectedId === id && !locked) tr.nodes([node]);
     itemLayer.batchDraw();
     onSlotEdit?.(null);
   }
@@ -254,6 +312,10 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     itemLayer.find('.item').forEach((n) => n.destroy());
     for (const item of board.items) {
       const node = buildItemNode(item, { labels });
+      if (item.locked) {
+        node.draggable(false); // khóa vị trí: chọn được (để mở khóa / sửa) nhưng không kéo, xoay
+        node.setAttr('locked', true);
+      }
       wire(node);
       itemLayer.add(node);
     }
@@ -266,7 +328,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     selectedId = id;
     const node = id ? itemLayer.findOne(`#${id}`) : null;
     tr.enabledAnchors(node?.getAttr('itemType') === 'photo' ? WITH_EDGES : CORNERS);
-    tr.nodes(node && !slotEdit ? [node] : []);
+    tr.nodes(node && !slotEdit && !node.getAttr('locked') ? [node] : []);
     itemLayer.batchDraw();
     onSelect?.(id);
   }
@@ -293,7 +355,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
       if (!node) return null;
       // Gộp khung vật với nút xoay → thanh nhỏ đặt ra ngoài, không che nút xoay
       const r = node.getClientRect();
-      const rot = tr.findOne('.rotater')?.getClientRect();
+      const rot = tr.nodes().length ? tr.findOne('.rotater')?.getClientRect() : null;
       const x1 = Math.min(r.x, rot?.x ?? r.x);
       const y1 = Math.min(r.y, rot?.y ?? r.y);
       const x2 = Math.max(r.x + r.width, rot ? rot.x + rot.width : 0);
