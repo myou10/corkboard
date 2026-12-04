@@ -54,6 +54,110 @@ function bow(c, x, y, s, color, { fill = false, rot = 0 } = {}) {
   c.restore();
 }
 
+/**
+ * Nơ hồng kiểu hoạt hình (rèm nơ): 2 cánh tròn, nút giữa bo góc, 2 đuôi cắt chữ V, viền nâu.
+ * s ≈ nửa bề ngang nơ. Bóng đổ (nếu có) chỉ áp cho hình bao, không áp cho chi tiết.
+ */
+const BOW_PINK = '#f8b4c6';
+const BOW_SHADE = '#ec8fa9';
+const BOW_LIGHT = '#fdd6e0';
+const BOW_LINE = '#5b3a2f';
+function cuteBow(c, x, y, s) {
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  const tail = (d) => {
+    c.beginPath();
+    c.moveTo(d * 0.14, 0.04);
+    c.quadraticCurveTo(d * 0.4, 0.38, d * 0.7, 0.8);
+    c.lineTo(d * 0.5, 0.76);
+    c.lineTo(d * 0.42, 0.98);
+    c.quadraticCurveTo(d * 0.2, 0.55, -d * 0.02, 0.14);
+    c.closePath();
+  };
+  const loop = (d) => {
+    c.beginPath();
+    c.moveTo(d * 0.1, -0.12);
+    c.bezierCurveTo(d * 0.35, -0.5, d * 0.98, -0.72, d * 1.0, -0.16);
+    c.bezierCurveTo(d * 1.02, 0.26, d * 0.62, 0.36, d * 0.1, 0.13);
+    c.closePath();
+  };
+  const knot = () => {
+    c.beginPath();
+    if (c.roundRect) c.roundRect(-0.19, -0.2, 0.38, 0.4, 0.13);
+    else c.rect(-0.19, -0.2, 0.38, 0.4);
+  };
+  const parts = [() => tail(-1), () => tail(1), () => loop(-1), () => loop(1), knot];
+  // 1) hình bao có bóng đổ
+  c.fillStyle = BOW_PINK;
+  for (const p of parts) {
+    p();
+    c.fill();
+  }
+  c.shadowColor = 'transparent';
+  c.lineWidth = 0.075;
+  c.strokeStyle = BOW_LINE;
+  // 2) đuôi
+  for (const d of [-1, 1]) {
+    tail(d);
+    c.fill();
+    c.save();
+    c.clip();
+    c.fillStyle = BOW_SHADE;
+    c.globalAlpha = 0.35;
+    c.beginPath();
+    c.ellipse(d * 0.12, 0.2, 0.2, 0.16, 0, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+    tail(d);
+    c.stroke();
+  }
+  // 3) 2 cánh: nếp gấp đậm phía dưới, nếp nhăn, vệt sáng
+  for (const d of [-1, 1]) {
+    loop(d);
+    c.fill();
+    c.save();
+    c.clip();
+    c.fillStyle = BOW_SHADE;
+    c.beginPath();
+    c.ellipse(d * 0.58, 0.3, 0.52, 0.17, d * -0.12, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+    c.strokeStyle = BOW_SHADE;
+    c.lineWidth = 0.055;
+    c.beginPath();
+    c.moveTo(d * 0.24, -0.15);
+    c.quadraticCurveTo(d * 0.5, -0.24, d * 0.7, -0.2);
+    c.stroke();
+    c.strokeStyle = BOW_LIGHT;
+    c.lineWidth = 0.06;
+    c.beginPath();
+    c.moveTo(d * 0.86, -0.32);
+    c.quadraticCurveTo(d * 0.9, -0.12, d * 0.86, 0.0);
+    c.stroke();
+    c.strokeStyle = BOW_LINE;
+    c.lineWidth = 0.075;
+    loop(d);
+    c.stroke();
+  }
+  // 4) nút giữa
+  knot();
+  c.fill();
+  c.strokeStyle = BOW_LIGHT;
+  c.lineWidth = 0.05;
+  c.beginPath();
+  c.moveTo(-0.08, -0.1);
+  c.quadraticCurveTo(-0.02, -0.13, 0.05, -0.11);
+  c.stroke();
+  c.strokeStyle = BOW_LINE;
+  c.lineWidth = 0.075;
+  knot();
+  c.stroke();
+  c.restore();
+}
+
 const tiles = new Map();
 function printTile(look) {
   const key = `${look.print}-${look.bg}-${look.ink}`;
@@ -162,21 +266,33 @@ function drawCurtain(c, O, m, look, H) {
     // dây buộc + nơ (rèm nơ: nơ to hơn)
     const bs = look.bigBow ? 0.08 : 0.045;
     c.save();
-    c.strokeStyle = look.bigBow ? '#ffffff' : '#f7b6c8';
-    c.lineWidth = m * (look.bigBow ? 0.018 : 0.012);
-    c.beginPath();
-    c.moveTo(O.x - m * 0.035, tieY);
-    c.quadraticCurveTo(O.x + m * 0.01, tieY + m * 0.015, O.x + m * 0.065, tieY);
-    c.stroke();
+    const tie = () => {
+      c.beginPath();
+      c.moveTo(O.x - m * 0.035, tieY);
+      c.quadraticCurveTo(O.x + m * 0.01, tieY + m * 0.015, O.x + m * 0.065, tieY);
+      c.stroke();
+    };
+    if (look.bigBow) {
+      // dây buộc hồng viền nâu, cùng kiểu với nơ
+      c.lineCap = 'round';
+      c.strokeStyle = BOW_LINE;
+      c.lineWidth = m * 0.024;
+      tie();
+      c.strokeStyle = BOW_PINK;
+      c.lineWidth = m * 0.015;
+      tie();
+    } else {
+      c.strokeStyle = '#f7b6c8';
+      c.lineWidth = m * 0.012;
+      tie();
+    }
     c.restore();
     c.save();
     c.shadowColor = 'rgba(80,40,55,0.3)';
     c.shadowBlur = m * 0.01;
     if (look.bigBow) {
-      // nơ trắng (không có miếng nền hồng phía sau); viền rất nhạt để nổi trên vải hồng
-      bow(c, O.x + m * 0.015, tieY, m * bs * 1.04, '#ecd3da', { fill: true });
-      c.shadowColor = 'transparent';
-      bow(c, O.x + m * 0.015, tieY, m * bs, '#ffffff', { fill: true });
+      // nơ hồng kiểu hoạt hình, viền nâu
+      cuteBow(c, O.x + m * 0.015, tieY, m * bs);
     } else {
       bow(c, O.x + m * 0.015, tieY, m * bs, '#f4a6bd', { fill: true });
       bow(c, O.x + m * 0.015, tieY, m * bs * 0.67, '#ffffff', { fill: false });

@@ -116,9 +116,13 @@ export function createBoardStage(container, board, { animate = true } = {}) {
   const stage = new Konva.Stage({ container, width: size.width, height: size.height });
   const bgLayer = new Konva.Layer({ listening: false });
   const itemLayer = new Konva.Layer();
+  // Vật được đặt "trên rèm" (item.overDrape) nằm ở lớp riêng, phía trên rèm, dưới bóng nắng
+  const topLayer = new Konva.Layer();
+  topLayer.setAttr('overDrape', true);
   stage.add(bgLayer, itemLayer);
   // Rèm / mái che: trên đồ trang trí, dưới bóng nắng, không nhận chạm
   addDrapeLayer(stage, board, size);
+  stage.add(topLayer);
   // Lớp hiệu ứng bóng nắng nằm trên cùng, không nhận chạm/kéo
   addSunlightLayers(stage, board, size);
 
@@ -137,11 +141,16 @@ export function createBoardStage(container, board, { animate = true } = {}) {
   fit();
   const ro = new ResizeObserver(fit);
   ro.observe(container);
-  const stopAnim = animate ? registerAnimLayer(itemLayer) : null;
+  const stopAnims = animate ? [registerAnimLayer(itemLayer), registerAnimLayer(topLayer)] : [];
 
   return {
     stage,
     itemLayer,
+    topLayer,
+    /** Lớp chứa vật: lớp trên rèm nếu vật được đặt trên rèm (và bảng có rèm). */
+    layerFor: (item) => (item.overDrape ? topLayer : itemLayer),
+    /** Mọi vật trên bảng, theo thứ tự vẽ (dưới rèm rồi tới trên rèm). */
+    itemNodes: () => [...itemLayer.find('.item'), ...topLayer.find('.item')],
     surface, // vùng mặt bảng (tọa độ chuẩn) – dùng để đặt vật mới vào giữa bảng
     size,
     /** Vẽ lại nền, khung, rèm, bóng nắng theo diện mạo mới – không dựng lại stage. */
@@ -152,11 +161,12 @@ export function createBoardStage(container, board, { animate = true } = {}) {
       bgLayer.batchDraw();
       stage.getLayers().filter((l) => l.getAttr('fx') || l.getAttr('blend')).forEach((l) => l.destroy());
       addDrapeLayer(stage, b, size)?.batchDraw();
+      topLayer.moveToTop(); // vật trên rèm vẫn nằm trên lớp rèm vừa vẽ lại
       addSunlightLayers(stage, b, size).forEach((l) => l.batchDraw());
     },
     destroy() {
       ro.disconnect();
-      stopAnim?.();
+      stopAnims.forEach((stop) => stop());
       stage.destroy();
     },
   };

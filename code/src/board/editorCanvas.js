@@ -65,7 +65,11 @@ function styleAnchor(anchor) {
 
 export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit, onSlot, onSlotView, onSlotEdit, labels }) {
   const view = createBoardStage(host, board);
-  const { stage, itemLayer, size } = view;
+  const { stage, itemLayer, topLayer, size } = view;
+  const drawItems = () => {
+    itemLayer.batchDraw();
+    topLayer.batchDraw();
+  };
   let selectedId = null;
 
   const tr = new Konva.Transformer({
@@ -185,7 +189,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     if (!guides.length) return;
     guides.forEach((g) => g.destroy());
     guides = [];
-    itemLayer.batchDraw();
+    drawItems();
   }
 
   /** Đang kéo vật: nếu mép / tâm vật gần đường gióng thì hít vào và vẽ đường nét đứt. Giữ Alt = tắt. */
@@ -196,7 +200,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     const s = view.surface;
     const xs = [s.x, s.x + s.width / 2, s.x + s.width];
     const ys = [s.y, s.y + s.height / 2, s.y + s.height];
-    for (const other of itemLayer.find('.item')) {
+    for (const other of view.itemNodes()) {
       if (other === node) continue;
       const r = other.getClientRect({ relativeTo: itemLayer, skipShadow: true });
       xs.push(r.x, r.x + r.width / 2, r.x + r.width);
@@ -221,12 +225,12 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
       const g = new Konva.Line({
         points, stroke: PINK, strokeWidth: 1.5, dash: [6, 5], strokeScaleEnabled: false, listening: false, name: 'guide',
       });
-      itemLayer.add(g);
+      node.getLayer().add(g);
       guides.push(g);
     };
     if (hx) line([hx.at, 0, hx.at, size.height]);
     if (hy) line([0, hy.at, size.width, hy.at]);
-    if (guides.length) itemLayer.batchDraw();
+    if (guides.length) drawItems();
   }
 
   // ---------- Chỉnh ảnh trong 1 ô khung photobooth (kéo để dời, phóng to / thu nhỏ) ----------
@@ -234,7 +238,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
 
   function startSlotEdit(id, index) {
     endSlotEdit();
-    const node = itemLayer.findOne(`#${id}`);
+    const node = stage.findOne(`#${id}`);
     const item = board.items.find((i) => i.id === id);
     const slotNode = node?.find('.booth-slot').find((n) => n.getAttr('slotIndex') === index);
     const pic = slotNode?.findOne('.slot-pic');
@@ -259,7 +263,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     });
     node.add(frame);
     slotEdit = { id, index, node, pic, s, frame };
-    itemLayer.batchDraw();
+    drawItems();
     onSlotEdit?.({ id, index, zoom: readSlotView(pic, s)?.z || 1, max: SLOT_ZOOM_MAX });
   }
 
@@ -275,7 +279,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     const { pic, s } = slotEdit;
     const v = readSlotView(pic, s);
     placeSlotPic(pic, pic.image(), s, { ...v, z: Math.max(1, Math.min(SLOT_ZOOM_MAX, z)) });
-    itemLayer.batchDraw();
+    drawItems();
     if (save) saveSlotView();
     return readSlotView(pic, s).z;
   }
@@ -290,7 +294,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     const locked = !!node.getAttr('locked');
     node.draggable(!locked);
     if (selectedId === id && !locked) tr.nodes([node]);
-    itemLayer.batchDraw();
+    drawItems();
     onSlotEdit?.(null);
   }
 
@@ -309,7 +313,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
   /** Vẽ lại toàn bộ vật theo dữ liệu bảng (sau khi thêm, xóa, hoàn tác…). */
   function render() {
     endSlotEdit();
-    itemLayer.find('.item').forEach((n) => n.destroy());
+    view.itemNodes().forEach((n) => n.destroy());
     for (const item of board.items) {
       const node = buildItemNode(item, { labels });
       if (item.locked) {
@@ -317,7 +321,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
         node.setAttr('locked', true);
       }
       wire(node);
-      itemLayer.add(node);
+      view.layerFor(item).add(node);
     }
     tr.moveToTop();
     select(board.items.some((i) => i.id === selectedId) ? selectedId : null);
@@ -326,10 +330,14 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
   function select(id) {
     if (slotEdit && slotEdit.id !== id) endSlotEdit();
     selectedId = id;
-    const node = id ? itemLayer.findOne(`#${id}`) : null;
+    const node = id ? stage.findOne(`#${id}`) : null;
+    // khung chọn phải nằm cùng lớp với vật (dưới rèm / trên rèm)
+    const layer = node?.getLayer() || itemLayer;
+    if (tr.getLayer() !== layer) layer.add(tr);
+    tr.moveToTop();
     tr.enabledAnchors(node?.getAttr('itemType') === 'photo' ? WITH_EDGES : CORNERS);
     tr.nodes(node && !slotEdit && !node.getAttr('locked') ? [node] : []);
-    itemLayer.batchDraw();
+    drawItems();
     onSelect?.(id);
   }
 
@@ -351,7 +359,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     getSelectedId: () => selectedId,
     /** Khung bao vật đang chọn, tính theo pixel trên màn hình (dùng đặt thanh công cụ nhỏ). */
     getSelectedScreenRect() {
-      const node = selectedId && itemLayer.findOne(`#${selectedId}`);
+      const node = selectedId && stage.findOne(`#${selectedId}`);
       if (!node) return null;
       // Gộp khung vật với nút xoay → thanh nhỏ đặt ra ngoài, không che nút xoay
       const r = node.getClientRect();

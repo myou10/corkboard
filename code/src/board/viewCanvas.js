@@ -8,7 +8,7 @@ const FLIP_HALF = 0.18; // giây cho nửa vòng lật
 
 export function createViewCanvas(host, board, { labels, onToggleRow }) {
   const view = createBoardStage(host, board);
-  const { stage, itemLayer } = view;
+  const { stage } = view;
   const flipped = new Set(); // ảnh đang lật mặt sau (chỉ trong phiên Xem)
 
   function flip(node) {
@@ -57,18 +57,19 @@ export function createViewCanvas(host, board, { labels, onToggleRow }) {
   }
 
   function render() {
-    itemLayer.find('.item').forEach((n) => n.destroy());
+    view.itemNodes().forEach((n) => n.destroy());
     for (const item of board.items) {
       const node = buildItemNode(item, { labels, draggable: false });
       wire(node, item);
-      itemLayer.add(node);
+      view.layerFor(item).add(node);
     }
-    itemLayer.batchDraw();
+    view.itemLayer.batchDraw();
+    view.topLayer.batchDraw();
   }
 
   /** Hiệu ứng đóng tem DONE; trả về tâm thẻ theo pixel màn hình (để bắn pháo giấy). */
   function stampDone(id) {
-    const node = itemLayer.findOne(`#${id}`);
+    const node = stage.findOne(`#${id}`);
     const stamp = node?.findOne('.stamp');
     if (!stamp) return null;
     stamp.visible(true);

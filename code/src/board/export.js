@@ -58,7 +58,7 @@ export async function renderBoardCanvas(board, target, { labels, preview = false
   const host = document.createElement('div'); // không gắn vào trang → không bị co lại
   const view = createBoardStage(host, board, { animate: false });
   try {
-    for (const item of board.items) view.itemLayer.add(buildItemNode(item, { labels, draggable: false }));
+    for (const item of board.items) view.layerFor(item).add(buildItemNode(item, { labels, draggable: false }));
     view.stage.draw();
     const { size } = view;
     const ratio = target.w / size.width;

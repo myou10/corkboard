@@ -13,7 +13,7 @@ import { downloadBackup } from '../store/backup.js';
 import { prepareImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
 import { STICKERS, STICKER_CATS } from '../board/stickers.js';
-import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, buildItemNode } from '../board/items.js';
+import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, buildItemNode, BENDABLE, BEND_DEFAULT, BEND_MIN, BEND_MAX } from '../board/items.js';
 import { FONT_GROUPS } from '../board/fonts.js';
 import { BOOTHS, BOOTH_GROUPS, PLAIN_BOOTH_IDS, BOOTH_COLORS, preloadBoothDecos } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
@@ -108,6 +108,7 @@ export function renderEditor(root, { go }) {
             <button type="button" class="mb-icon" data-action="front" title="${t('sel.front')}" aria-label="${t('sel.front')}">⬆</button>
             <button type="button" class="mb-icon" data-action="back-layer" title="${t('sel.back')}" aria-label="${t('sel.back')}">⬇</button>
             <button type="button" class="mb-icon" data-action="duplicate" title="${t('sel.duplicate')}" aria-label="${t('sel.duplicate')}">⧉</button>
+            <button type="button" class="mb-icon" data-action="over-drape" title="${t('sel.overDrape')}" aria-label="${t('sel.overDrape')}" aria-pressed="false">🎀</button>
             <button type="button" class="mb-icon" data-action="lock" title="${t('sel.lock')}" aria-label="${t('sel.lock')}">🔒</button>
             <button type="button" data-action="unlock" data-locked-only>🔓 ${t('sel.unlock')}</button>
             <button type="button" data-action="note" data-only="photo" aria-label="${t('sel.note')}">📝<span class="mb-t"> ${t('sel.note')}</span></button>
@@ -196,6 +197,12 @@ export function renderEditor(root, { go }) {
             <div class="chips" data-chips="curve">
               ${TEXT_CURVES.map((c) => `<button type="button" class="chip" data-value="${c}">${t(`curve.${c}`)}</button>`).join('')}
             </div>
+            <label class="bend-row" id="bendRow" hidden>
+              <span>${t('panel.text.bend')}</span>
+              <span class="bend-hint">${t('panel.text.bendLow')}</span>
+              <input type="range" id="bendRange" min="${BEND_MIN}" max="${BEND_MAX}" step="5" value="${BEND_DEFAULT}" aria-label="${t('panel.text.bend')}">
+              <span class="bend-hint">${t('panel.text.bendHigh')}</span>
+            </label>
             <p class="panel-label">${t('panel.text.color')}</p>
             <div class="swatches">
               ${TEXT_COLORS.map((c) => `<button type="button" class="swatch" data-color="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}
@@ -370,6 +377,12 @@ export function renderEditor(root, { go }) {
       else if (b.dataset.only) b.hidden = !b.dataset.only.split(' ').includes(type) || ('needsPic' in b.dataset && !hasPic);
       else b.hidden = false;
     });
+    // Đặt trên / dưới rèm: chỉ khi bảng có rèm
+    const od = minibar.querySelector('[data-action=over-drape]');
+    if (!locked) od.hidden = !board.drape;
+    od.classList.toggle('on', !!item?.overDrape);
+    od.setAttribute('aria-pressed', String(!!item?.overDrape));
+    od.title = od.ariaLabel = t(item?.overDrape ? 'sel.underDrape' : 'sel.overDrape');
     minibar.hidden = false;
     const wrap = wallwrap.getBoundingClientRect();
     // Không đủ chỗ (điện thoại, khung photobooth nhiều nút) → chỉ hiện biểu tượng
@@ -511,6 +524,9 @@ export function renderEditor(root, { go }) {
     root.querySelectorAll('[data-chips=font] .chip').forEach((c) => c.classList.toggle('on', c.dataset.value === style.font));
     root.querySelectorAll('.swatches [data-color]').forEach((sw) => sw.classList.toggle('on', sw.dataset.color === style.color));
     root.querySelectorAll('[data-chips=curve] .chip').forEach((c) => c.classList.toggle('on', c.dataset.value === (style.curve || 'none')));
+    // thanh mức độ uốn: chỉ với Cong lên / Cong xuống / Lượn sóng
+    $('#bendRow').hidden = !BENDABLE.includes(style.curve);
+    $('#bendRange').value = String(style.bend ?? BEND_DEFAULT);
     // màu tự chọn (không có trong bảng màu) → ô "tự chọn" sáng lên và mang màu đó
     const custom = $('.swatch.custom');
     const isCustom = !TEXT_COLORS.includes(style.color);
@@ -576,11 +592,26 @@ export function renderEditor(root, { go }) {
     showTextStyle(style);
   }
 
+  // Kéo thanh mức độ uốn: vẽ lại ngay, cả lần kéo chỉ ghi 1 bước hoàn tác
+  $('#bendRange').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    const bend = v === BEND_DEFAULT ? undefined : v;
+    const item = selectedItem();
+    if (item?.type !== 'text') {
+      textStyle.bend = bend;
+      return;
+    }
+    recordLiveEdit(item.id);
+    updateItem(item.id, { bend });
+    canvas.render();
+    refresh();
+  });
+
   function addText() {
     const sel = selectedItem();
     // Đang sửa một chữ → nút này tạo chữ MỚI với nội dung mặc định
     const text = (sel?.type === 'text' ? '' : textInput.value.trim()) || t('text.default');
-    const style = sel?.type === 'text' ? { font: sel.font, color: sel.color, curve: sel.curve || 'none' } : textStyle;
+    const style = sel?.type === 'text' ? { font: sel.font, color: sel.color, curve: sel.curve || 'none', bend: sel.bend } : textStyle;
     addAndSelect({ id: newId('i'), type: 'text', text, ...style, scale: 1, ...spawnPoint() });
   }
 
@@ -902,6 +933,11 @@ export function renderEditor(root, { go }) {
         const g = chip.dataset.value;
         root.querySelectorAll('[data-fgroup]').forEach((d) => (d.hidden = g !== 'all' && d.dataset.fgroup !== g));
         root.querySelector('.font-box').scrollTop = 0;
+        // hàng vuốt ngang: đưa mục vừa chọn vào giữa hàng
+        const row = chip.parentElement;
+        const rr = row.getBoundingClientRect();
+        const cr = chip.getBoundingClientRect();
+        row.scrollLeft += cr.left - rr.left - (rr.width - cr.width) / 2;
       }
       if (group === 'cat') {
         decoCat = chip.dataset.value;
@@ -927,6 +963,15 @@ export function renderEditor(root, { go }) {
         return;
       case 'duplicate':
         return duplicateSelected();
+      case 'over-drape': {
+        const item = sel && findItem(sel);
+        if (!item) return;
+        const on = !item.overDrape;
+        commit(() => updateItem(sel, { overDrape: on || undefined }));
+        canvas.select(sel);
+        toast(t(on ? 'sel.overDrapeToast' : 'sel.underDrapeToast'));
+        return;
+      }
       case 'lock':
         if (sel) {
           commit(() => updateItem(sel, { locked: true }));

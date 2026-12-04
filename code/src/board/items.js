@@ -223,22 +223,33 @@ function isLightColor(hex) {
  * Đường cong cho chữ uốn (SVG path) theo bề ngang chữ L và cỡ chữ fs.
  * Trả về { data, w, h }: đường đi và khung bao.
  */
-export function curvePath(curve, L, fs) {
+export const BEND_DEFAULT = 50; // mức uốn mặc định (10 = uốn nhẹ … 100 = uốn mạnh)
+export const BEND_MIN = 10;
+export const BEND_MAX = 100;
+/** Kiểu uốn có chỉnh được mức độ (vòng tròn thì không). */
+export const BENDABLE = ['arc', 'smile', 'wave'];
+
+export function curvePath(curve, L, fs, bend = BEND_DEFAULT) {
   const pad = fs * 0.75;
+  const k = Math.max(BEND_MIN, Math.min(BEND_MAX, Number(bend) || BEND_DEFAULT));
   if (curve === 'arc' || curve === 'smile') {
-    const th = (140 * Math.PI) / 180;
+    // góc cung: 50 → 140° (như cũ); 10 → 44°; 100 → 260°
+    const th = ((20 + k * 2.4) * Math.PI) / 180;
     const R = (L * 1.06) / th;
     const C = 2 * R * Math.sin(th / 2);
     const sag = R * (1 - Math.cos(th / 2));
+    const big = th > Math.PI ? 1 : 0; // cung lớn hơn nửa vòng
+    const W = big ? 2 * R : C; // bề ngang thật của cung
+    const x0 = pad + (W - C) / 2;
     const y = curve === 'arc' ? pad + sag : pad;
     return {
-      data: `M ${pad} ${y} A ${R} ${R} 0 0 ${curve === 'arc' ? 1 : 0} ${pad + C} ${y}`,
-      w: C + pad * 2,
+      data: `M ${x0} ${y} A ${R} ${R} 0 ${big} ${curve === 'arc' ? 1 : 0} ${x0 + C} ${y}`,
+      w: W + pad * 2,
       h: sag + pad * 2,
     };
   }
   if (curve === 'wave') {
-    const A = fs * 0.32;
+    const A = fs * 0.32 * (k / BEND_DEFAULT);
     const wl = fs * 2.6;
     const X = L * 1.02;
     const pts = [];
@@ -273,7 +284,7 @@ function drawText(group, item) {
   // Chữ uốn: gộp các dòng thành 1 dòng, đặt chữ chạy theo đường cong
   const line = (item.text || ' ').replace(/\s*\n\s*/g, ' ').trim() || ' ';
   const L = new Konva.Text({ ...look, text: line }).measureSize(line).width;
-  const path = curvePath(curve, L, f.size);
+  const path = curvePath(curve, L, f.size, item.bend);
   // nền trong suốt để bấm chọn được cả khoảng trống giữa các chữ
   group.add(new Konva.Rect({ width: path.w, height: path.h, fill: 'transparent' }));
   group.add(new Konva.TextPath({ data: path.data, text: line, align: 'center', ...look }));
