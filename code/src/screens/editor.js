@@ -29,6 +29,8 @@ import { convertItems } from '../board/layout.js';
 import { reshapeBoard, setSunlight, setDrape } from '../store/boardState.js';
 import { DRAPE_STYLES } from '../board/drape.js';
 import { resetHistory } from '../store/history.js';
+import { BOARD_STYLES, BACKGROUNDS, BG_COLORS, FRAME_COLORS, DEFAULT_BG_COLOR } from '../board/styles.js';
+import { parseHex } from '../ui/hex.js';
 
 const TOOLS = [
   ['photo', '🖼️'],
@@ -36,8 +38,10 @@ const TOOLS = [
   ['deco', '🎀'],
   ['text', '🔤'],
   ['goal', '🎯'],
+  ['look', '🎨'],
   ['tpl', '🧩'],
 ];
+let reopenPanel = null; // giữ ngăn đang mở khi vẽ lại màn (vd. sau khi đổi nền)
 const WEEK = 7 * 24 * 3600 * 1000;
 const CAT_ICON = { all: '✨', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬',
   'e-smile': '😊', 'e-people': '🙋', 'e-animal': '🐱', 'e-food': '🍓', 'e-travel': '✈️', 'e-activity': '🎉', 'e-object': '💡', 'e-symbol': '💯' };
@@ -52,7 +56,8 @@ export function renderEditor(root, { go }) {
   const board = getBoard();
   if (!board) return go('start');
 
-  let openPanel = isDesktop() ? 'deco' : null;
+  let openPanel = reopenPanel ?? (isDesktop() ? 'deco' : null);
+  reopenPanel = null;
   let photoFrame = 'polaroid'; // khung cho ảnh mới
   let decoCat = 'all';
   const textStyle = { font: 'hand', color: TEXT_COLORS[0], curve: 'none' }; // kiểu cho chữ mới
@@ -197,6 +202,10 @@ export function renderEditor(root, { go }) {
               ${hexInputHtml('textColorHex', TEXT_COLORS[0], t('color.hex'))}
             </div>
             <button type="button" class="btn primary wide" data-action="add-text" id="addTextBtn">＋ ${t('panel.text.add')}</button>
+          </section>
+          <section class="panel" data-panel="look">
+            <h3>${t('panel.look.title')}</h3>
+            ${lookPanelHtml(board)}
           </section>
           <section class="panel" data-panel="tpl">
             <h3>${t('panel.tpl.title')}</h3>
@@ -651,6 +660,25 @@ export function renderEditor(root, { go }) {
     noteFor = null;
   });
 
+  // ---------- Đổi kiểu bảng / viền / nền ngay trên bảng đang làm ----------
+  // Vật trang trí giữ nguyên toạ độ; vẽ lại cả màn, mở lại đúng ngăn "Nền"
+  function applyLook(patch) {
+    const next = { ...board, ...patch };
+    if (next.background === 'plain' && !next.bgColor) next.bgColor = DEFAULT_BG_COLOR;
+    if (['boardStyle', 'background', 'bgColor', 'frameColor'].every((k) => (next[k] || '') === (board[k] || ''))) return;
+    reshapeBoard(next, board.items);
+    reopenPanel = 'look';
+    go('editor');
+  }
+  // màu chọn tự do / gõ mã: áp dụng khi đóng bảng màu hoặc gõ xong (không vẽ lại liên tục khi đang kéo)
+  root.querySelector('[data-panel="look"]').addEventListener('change', (e) => {
+    const k = e.target.dataset.lookColor;
+    if (!k) return;
+    const c = parseHex(e.target.value);
+    if (c) applyLook({ [k]: c });
+    else if (e.target.classList.contains('hex-input')) e.target.value = (board[k] || '').toUpperCase();
+  });
+
   // ---------- Ngăn kéo công cụ ----------
   function setPanel(name) {
     openPanel = name;
@@ -901,6 +929,10 @@ export function renderEditor(root, { go }) {
       }
       case 'new':
         return go('start');
+      case 'look': {
+        const b = e.target.closest('[data-look]');
+        return applyLook({ [b.dataset.look]: b.dataset.v });
+      }
       case 'drape': {
         const v = e.target.closest('[data-drape]')?.dataset.drape ?? '';
         if (v === (board.drape || '')) return;
@@ -995,4 +1027,32 @@ export function renderEditor(root, { go }) {
     clearTimeout(savedTimer);
     canvas.destroy();
   };
+}
+
+/** Ngăn "Nền": kiểu bảng, màu viền khung, nền xung quanh, màu nền trơn. */
+function lookPanelHtml(board) {
+  const opts = (key, list, prefix) => `
+    <div class="opts" style="--n:${list.length}">
+      ${list.map((v) => `<button type="button" class="opt${board[key] === v ? ' on' : ''}" data-action="look" data-look="${key}" data-v="${v}" aria-pressed="${board[key] === v}">
+        <span class="pv pv-${prefix}-${v}"${key === 'background' && v === 'plain' ? ` style="background:${board.bgColor || DEFAULT_BG_COLOR}"` : ''}${key === 'boardStyle' && board.frameColor ? ` style="border-color:${board.frameColor}"` : ''}></span>${t(`${prefix}.${v}`)}
+      </button>`).join('')}
+    </div>`;
+  const swatches = (key, list, current, withDefault) => `
+    <div class="swatches">
+      ${withDefault ? `<button type="button" class="swatch frame-default${current ? '' : ' on'}" data-action="look" data-look="${key}" data-v="" title="${t('start.frameDefault')}" aria-label="${t('start.frameDefault')}"></button>` : ''}
+      ${list.map((c) => `<button type="button" class="swatch${c === current ? ' on' : ''}" style="--c:${c}" data-action="look" data-look="${key}" data-v="${c}" aria-label="${c}"></button>`).join('')}
+      <label class="swatch custom${current && !list.includes(current) ? ' on' : ''}" title="${t('panel.text.customColor')}"${current && !list.includes(current) ? ` style="--c:${current}"` : ''}>
+        <input type="color" data-look-color="${key}" value="${current || list[0]}" aria-label="${t('panel.text.customColor')}">
+      </label>
+      <input type="text" class="hex-input" data-look-color="${key}" value="${(current || '').toUpperCase()}" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#RRGGBB" aria-label="${t('color.hex')}" title="${t('color.hex')}">
+    </div>`;
+  return `
+    <p class="panel-label">${t('start.step.board')}</p>
+    ${opts('boardStyle', BOARD_STYLES, 'board')}
+    <p class="panel-label">${t('start.frameColor')}</p>
+    ${swatches('frameColor', FRAME_COLORS, board.frameColor || '', true)}
+    <p class="panel-label">${t('start.step.bg')}</p>
+    ${opts('background', BACKGROUNDS, 'bg')}
+    ${board.background === 'plain' ? `<p class="panel-label">${t('start.bgColor')}</p>${swatches('bgColor', BG_COLORS, board.bgColor || DEFAULT_BG_COLOR, false)}` : ''}
+    <p class="panel-hint">${t('panel.look.hint')}</p>`;
 }
