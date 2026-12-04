@@ -7,7 +7,7 @@ const listeners = new Set();
 export const newId = (prefix) =>
   `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export function newBoard({ ratio, boardStyle, background, bgColor }) {
+export function newBoard({ ratio, boardStyle, background, bgColor, frameColor }) {
   current = {
     version: 1,
     id: newId('board'),
@@ -15,6 +15,7 @@ export function newBoard({ ratio, boardStyle, background, bgColor }) {
     boardStyle,
     background,
     ...(background === 'plain' && bgColor ? { bgColor } : {}),
+    ...(frameColor ? { frameColor } : {}),
     updatedAt: new Date().toISOString(),
     items: [],
   };

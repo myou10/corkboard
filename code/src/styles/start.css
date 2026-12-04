@@ -44,6 +44,10 @@
 .bg-colors[hidden] { display: none; }
 .bg-colors-label { margin: 0 0 8px; font-size: 13px; font-weight: 700; opacity: 0.75; }
 .bg-colors .swatches { margin-bottom: 10px; }
+/* Màu viền khung: ô đầu = viền mặc định (gỗ) */
+.frame-colors { margin-top: -8px; }
+.swatch.frame-default { background: linear-gradient(135deg, #e6c79c, #c89c6c); position: relative; }
+.swatch.frame-default::after { content: '↺'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; text-shadow: 0 0 3px #0006; }
 
 .btn.big { width: 100%; padding: 14px; font-size: 16px; margin-top: 4px; }
 .link-btn { display: block; margin: 14px auto 0; border: 0; background: none; font-weight: 700; font-size: 14px; color: var(--pink-dark); padding: 10px; min-height: 44px; }

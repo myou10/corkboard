@@ -9,6 +9,8 @@
   "start.step.board": "Kiểu bảng",
   "start.step.bg": "Nền xung quanh",
   "start.bgColor": "Màu nền (bấm ＋ để chọn màu bất kỳ)",
+  "start.frameColor": "Màu viền khung (bấm ＋ để chọn màu bất kỳ)",
+  "start.frameDefault": "Viền mặc định",
   "color.hex": "Gõ mã màu, ví dụ #F7B6C8",
   "start.go": "Bắt đầu trang trí ✨",
   "start.replaceConfirm": "Tạo bảng mới sẽ thay bảng hiện tại. Tiếp tục?",

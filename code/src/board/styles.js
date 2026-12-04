@@ -19,4 +19,7 @@ export const BACKGROUNDS = ['stripe-pastel', 'check-pastel', 'plain'];
 export const BG_COLORS = ['#fbeff2', '#fde2e4', '#fff1e6', '#fff8dc', '#e8f5e9', '#e0f2f1', '#e3f2fd', '#ede7f6', '#f5f5f5', '#ffffff', '#3b3a4a', '#1f2a44'];
 export const DEFAULT_BG_COLOR = BG_COLORS[0];
 
-export const DEFAULT_SETUP = { ratio: 'phone', boardStyle: 'wood-cork', background: 'stripe-pastel', bgColor: DEFAULT_BG_COLOR };
+// Màu viền khung bảng (khung tranh có gờ). '' = viền mặc định của kiểu bảng (gỗ / trắng).
+export const FRAME_COLORS = ['#f4b8c8', '#ffffff', '#f3e6d3', '#e8c766', '#b8dcc6', '#a9cdec', '#d9c2f0', '#8a5a3c', '#3b3a4a', '#1c1c1c'];
+
+export const DEFAULT_SETUP = { ratio: 'phone', boardStyle: 'wood-cork', background: 'stripe-pastel', bgColor: DEFAULT_BG_COLOR, frameColor: '' };

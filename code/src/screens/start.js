@@ -1,6 +1,6 @@
 // Màn Bắt đầu: chọn tỷ lệ → kiểu bảng → nền (UI_DESIGN.md mục 3.1).
 import { t, getLang, setLang } from '../i18n/index.js';
-import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP, BG_COLORS } from '../board/styles.js';
+import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP, BG_COLORS, FRAME_COLORS } from '../board/styles.js';
 import { getBoard, newBoard } from '../store/boardState.js';
 import { resetHistory } from '../store/history.js';
 import { pickAndRestore } from '../ui/restore.js';
@@ -16,7 +16,7 @@ export function renderStart(root, { go }) {
       ${keys
         .map(
           (k) => `<button type="button" class="opt${choice[group] === k ? ' on' : ''}" data-value="${k}" aria-pressed="${choice[group] === k}">
-            <span class="pv ${previewClass}-${k}"${group === 'background' && k === 'plain' ? ` style="background:${choice.bgColor}"` : ''}></span>${t(`${labelPrefix}.${k}`)}
+            <span class="pv ${previewClass}-${k}"${group === 'background' && k === 'plain' ? ` style="background:${choice.bgColor}"` : ''}${group === 'boardStyle' && choice.frameColor ? ` style="border-color:${choice.frameColor}"` : ''}></span>${t(`${labelPrefix}.${k}`)}
           </button>`,
         )
         .join('')}
@@ -43,6 +43,17 @@ export function renderStart(root, { go }) {
           ${optionGroup('ratio', RATIO_KEYS, 'ratio', 'pv-ratio')}
           <p class="step"><b>2</b>${t('start.step.board')}</p>
           ${optionGroup('boardStyle', BOARD_STYLES, 'board', 'pv-board')}
+          <div class="bg-colors frame-colors">
+            <p class="bg-colors-label">${t('start.frameColor')}</p>
+            <div class="swatches">
+              <button type="button" class="swatch frame-default${choice.frameColor ? '' : ' on'}" data-framecolor="" title="${t('start.frameDefault')}" aria-label="${t('start.frameDefault')}"></button>
+              ${FRAME_COLORS.map((c) => `<button type="button" class="swatch${c === choice.frameColor ? ' on' : ''}" style="--c:${c}" data-framecolor="${c}" aria-label="${c}"></button>`).join('')}
+              <label class="swatch custom${!choice.frameColor || FRAME_COLORS.includes(choice.frameColor) ? '' : ' on'}" title="${t('panel.text.customColor')}"${!choice.frameColor || FRAME_COLORS.includes(choice.frameColor) ? '' : ` style="--c:${choice.frameColor}"`}>
+                <input type="color" id="frameColorPick" value="${choice.frameColor || '#f4b8c8'}" aria-label="${t('panel.text.customColor')}">
+              </label>
+              ${hexInputHtml('frameColorHex', choice.frameColor || '', t('color.hex'))}
+            </div>
+          </div>
           <p class="step"><b>3</b>${t('start.step.bg')}</p>
           ${optionGroup('background', BACKGROUNDS, 'bg', 'pv-bg')}
           <div class="bg-colors"${choice.background === 'plain' ? '' : ' hidden'}>
@@ -65,6 +76,8 @@ export function renderStart(root, { go }) {
   const bindHex = () => {
     const el = root.querySelector('#bgColorHex');
     if (el) bindHexInput(el, (c) => setBgColor(c, !BG_COLORS.includes(c)), () => choice.bgColor);
+    const fr = root.querySelector('#frameColorHex');
+    if (fr) bindHexInput(fr, (c) => setFrameColor(c, !FRAME_COLORS.includes(c)), () => choice.frameColor);
   };
 
   draw();
@@ -82,15 +95,33 @@ export function renderStart(root, { go }) {
     if (pick && document.activeElement !== pick) pick.value = c;
     showHex(root.querySelector('#bgColorHex'), c);
   };
+  // Đổi màu viền khung: '' = viền mặc định (gỗ / trắng)
+  const setFrameColor = (c, custom) => {
+    choice.frameColor = c;
+    root.querySelectorAll('.pv[class*="pv-board-"]').forEach((pv) => {
+      if (c) pv.style.setProperty('border-color', c); else pv.style.removeProperty('border-color');
+    });
+    root.querySelectorAll('.frame-colors .swatch').forEach((s) => {
+      s.classList.toggle('on', custom ? s.classList.contains('custom') : s.dataset.framecolor === c);
+    });
+    const cust = root.querySelector('.frame-colors .swatch.custom');
+    if (cust) { if (custom) cust.style.setProperty('--c', c); else cust.style.removeProperty('--c'); }
+    const pick = root.querySelector('#frameColorPick');
+    if (pick && c && document.activeElement !== pick) pick.value = c;
+    showHex(root.querySelector('#frameColorHex'), c);
+  };
   bindHex();
 
   root.oninput = (e) => {
     if (e.target.id === 'bgColorPick') setBgColor(e.target.value.toLowerCase(), true);
+    if (e.target.id === 'frameColorPick') setFrameColor(e.target.value.toLowerCase(), true);
   };
 
   root.onclick = (e) => {
     const sw = e.target.closest('[data-bgcolor]');
     if (sw) { setBgColor(sw.dataset.bgcolor, false); return; }
+    const fsw = e.target.closest('[data-framecolor]');
+    if (fsw) { setFrameColor(fsw.dataset.framecolor, false); return; }
     const opt = e.target.closest('.opt');
     if (opt) {
       choice[opt.parentElement.dataset.group] = opt.dataset.value;

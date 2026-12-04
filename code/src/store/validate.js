@@ -95,6 +95,7 @@ export function cleanBoard(raw) {
     boardStyle: BOARD_STYLES.includes(raw.boardStyle) ? raw.boardStyle : BOARD_STYLES[0],
     background: BACKGROUNDS.includes(raw.background) ? raw.background : BACKGROUNDS[0],
     ...(raw.background === 'plain' && isHexColor(raw.bgColor) ? { bgColor: raw.bgColor.toLowerCase() } : {}),
+    ...(isHexColor(raw.frameColor) ? { frameColor: raw.frameColor.toLowerCase() } : {}),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
     items,
   };
