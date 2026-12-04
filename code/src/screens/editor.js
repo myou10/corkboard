@@ -85,7 +85,7 @@ export function renderEditor(root, { go }) {
           </div>
           <p class="menu-head">${t('menu.secSun')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secSun')}">
-            ${[['', 'off'], ['window', 'window'], ['blinds', 'blinds']].map(([v, k]) => `<button type="button" data-action="sun" data-sun="${v}" class="${(board.sunlight || '') === v ? 'on' : ''}" aria-pressed="${(board.sunlight || '') === v}">${t(`sun.${k}`)}</button>`).join('')}
+            ${[['', 'off'], ['window', 'window'], ['blinds', 'blinds'], ['leaves', 'leaves']].map(([v, k]) => `<button type="button" data-action="sun" data-sun="${v}" class="${(board.sunlight || '') === v ? 'on' : ''}" aria-pressed="${(board.sunlight || '') === v}">${t(`sun.${k}`)}</button>`).join('')}
           </div>
           <p class="menu-head">${t('menu.secLang')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secLang')}">

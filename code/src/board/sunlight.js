@@ -10,7 +10,7 @@
 // shadowBlur tính theo điểm ảnh thật nên nhân theo tỉ lệ đang vẽ để màn hình và ảnh xuất giống nhau.
 import Konva from 'konva';
 
-export const SUNLIGHT_STYLES = ['window', 'blinds'];
+export const SUNLIGHT_STYLES = ['window', 'blinds', 'leaves'];
 
 const WARM = '#f2dcc4'; // ám ấm cả cảnh (giờ vàng)
 const SHADOW = '#8a5a44'; // màu vùng bóng (nâu đỏ ấm, không xám)
@@ -80,6 +80,152 @@ function blendLayer(blend) {
   return layer;
 }
 
+// ---------- Bóng lá cây: nắng lốm đốm xuyên tán lá + bóng cành lá ở góc ----------
+// Ánh sáng ban ngày trắng kem, bóng xám ấm nhạt (khác nắng chiều vàng cam của cửa sổ / rèm).
+
+function seeded(seed) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+/** Các đốm nắng [x, y, rx, ry, góc] – dày hơn dọc đường chéo từ trên trái xuống. */
+function leafSpots(W, H) {
+  const m = Math.min(W, H);
+  const rnd = seeded(7);
+  const spots = [];
+  for (let i = 0; i < 46; i++) {
+    const t = rnd();
+    const off = (rnd() + rnd() + rnd() - 1.5) * m * 0.42; // lệch khỏi đường chéo (gần phân bố chuẩn)
+    const x = W * (0.05 + 0.85 * t) + off * 0.7;
+    const y = H * (0.05 + 0.75 * t) - off * 0.7;
+    const r = m * (0.025 + rnd() * rnd() * 0.11);
+    spots.push([x, y, r, r * (0.6 + rnd() * 0.5), rnd() * Math.PI]);
+  }
+  return spots;
+}
+
+/** Cành lá: [gốc x, gốc y, hướng (rad), độ dài, hạt giống]. */
+function leafBranches(W, H) {
+  const m = Math.min(W, H);
+  return [
+    [W * 1.02, H * 0.98, Math.PI * 1.18, m * 0.8, 11],
+    [W * 1.02, H * 0.72, Math.PI * 1.06, m * 0.55, 23],
+    [W * 0.86, H * 1.03, Math.PI * 1.42, m * 0.5, 31],
+    [W * 1.02, H * 0.5, Math.PI * 0.98, m * 0.3, 53],
+    [-W * 0.02, -H * 0.02, Math.PI * 0.22, m * 0.38, 41],
+  ];
+}
+
+function drawBranches(c, W, H) {
+  const m = Math.min(W, H);
+  for (const [x0, y0, ang, len, seed] of leafBranches(W, H)) {
+    const rnd = seeded(seed);
+    const steps = 9;
+    let x = x0;
+    let y = y0;
+    let a = ang;
+    c.lineWidth = m * 0.006;
+    c.lineCap = 'round';
+    for (let i = 0; i < steps; i++) {
+      a += (rnd() - 0.5) * 0.35;
+      const nx = x + Math.cos(a) * (len / steps);
+      const ny = y + Math.sin(a) * (len / steps);
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(nx, ny);
+      c.stroke();
+      // 2 lá mọc 2 bên đốt cành
+      for (const side of [-1, 1]) {
+        if (rnd() < 0.15) continue;
+        const la = a + side * (0.5 + rnd() * 0.5);
+        const L = m * (0.05 + rnd() * 0.05) * (1 - i / (steps * 1.8));
+        const w = L * (0.28 + rnd() * 0.12);
+        c.save();
+        c.translate(nx, ny);
+        c.rotate(la);
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.quadraticCurveTo(L * 0.5, -w, L, 0);
+        c.quadraticCurveTo(L * 0.5, w, 0, 0);
+        c.fill();
+        c.restore();
+      }
+      x = nx;
+      y = ny;
+    }
+  }
+}
+
+function addLeafLayers(stage, W, H, scaleOf) {
+  const m = Math.min(W, H);
+  const spots = leafSpots(W, H);
+  const traceSpots = (c) => {
+    c.beginPath();
+    for (const [x, y, rx, ry, rot] of spots) {
+      c.moveTo(x + rx * Math.cos(rot), y + rx * Math.sin(rot));
+      c.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+    }
+  };
+
+  const shade = blendLayer('multiply');
+  shade.add(new Konva.Shape({
+    listening: false,
+    sceneFunc(ctx) {
+      const c = ctx._context;
+      const k = scaleOf(c);
+      c.fillStyle = '#f8f3ed';
+      c.fillRect(-W, -H, 3 * W, 3 * H);
+      // vùng bóng vẽ trên canvas phụ rồi khoét các đốm nắng (mép mềm)
+      const off = document.createElement('canvas');
+      off.width = Math.ceil(W * k);
+      off.height = Math.ceil(H * k);
+      const o = off.getContext('2d');
+      o.setTransform(k, 0, 0, k, 0, 0);
+      o.fillStyle = '#b8aea5';
+      o.fillRect(0, 0, W, H);
+      o.globalCompositeOperation = 'destination-out';
+      softFill(o, k, 'rgba(0, 0, 0, 0.92)', m * 0.045, () => traceSpots(o));
+      // bóng cành lá (mép hơi mờ như bóng thật)
+      o.globalCompositeOperation = 'source-over';
+      o.save();
+      o.shadowColor = '#8c8178';
+      o.shadowBlur = m * 0.006 * k;
+      o.shadowOffsetX = 100000 * k;
+      o.translate(-100000, 0);
+      o.fillStyle = '#000';
+      o.strokeStyle = '#000';
+      drawBranches(o, W, H);
+      o.restore();
+      c.save();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.drawImage(off, 0, 0);
+      c.restore();
+      off.width = off.height = 0;
+      // góc tối nhẹ
+      const r = Math.hypot(W, H) / 2;
+      const g = c.createRadialGradient(W / 2, H / 2, r * 0.5, W / 2, H / 2, r * 1.05);
+      g.addColorStop(0, 'rgba(90, 80, 70, 0)');
+      g.addColorStop(1, 'rgba(90, 80, 70, 0.3)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+    },
+  }));
+
+  const sun = blendLayer('soft-light');
+  sun.add(new Konva.Shape({
+    listening: false,
+    sceneFunc(ctx) {
+      const c = ctx._context;
+      softFill(c, scaleOf(c), 'rgba(255, 246, 226, 0.85)', m * 0.05, () => traceSpots(c));
+    },
+  }));
+  stage.add(shade, sun);
+  return [shade, sun];
+}
+
 /** Thêm các lớp bóng nắng vào stage (nếu bảng có bật). Trả về danh sách lớp đã thêm. */
 export function addSunlightLayers(stage, board, size) {
   const style = board.sunlight;
@@ -87,6 +233,12 @@ export function addSunlightLayers(stage, board, size) {
   const W = size.width;
   const H = size.height;
   const m = Math.min(W, H);
+  if (style === 'leaves') {
+    return addLeafLayers(stage, W, H, (c) => {
+      const t = c.getTransform();
+      return Math.hypot(t.a, t.b);
+    });
+  }
   const list = panes(style, W, H);
   const [cx, cy] = sunCenter(W, H);
   const scaleOf = (c) => {

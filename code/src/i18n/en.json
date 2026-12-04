@@ -231,5 +231,9 @@
   "menu.secSun": "Sunlight shadow",
   "sun.off": "Off",
   "sun.window": "🪟 Window",
-  "sun.blinds": "🎐 Blinds"
+  "sun.blinds": "🎐 Blinds",
+  "sun.leaves": "🌿 Leaves",
+  "panel.booth.g.cd": "CDs",
+  "booth.cd-disc": "Photo CD",
+  "booth.cd-case": "CD case (cover photo)"
 }

@@ -187,6 +187,12 @@ function buildBooth(group, item, editable) {
     }
     group.add(slot);
   });
+  // lớp phủ trên ảnh (vd. lỗ giữa + ánh cầu vồng của đĩa CD) – không chặn chạm vào ô ảnh
+  if (t.over) {
+    const over = new Konva.Group({ listening: false });
+    t.over(over, t, item);
+    group.add(over);
+  }
   return { w: t.w, h: t.h };
 }
 

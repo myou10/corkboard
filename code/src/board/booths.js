@@ -19,6 +19,12 @@ export function slotPath(ctx, s) {
   ctx.beginPath();
   if (s.shape === 'heart') heartPath(ctx, 0, 0, s.w, s.h);
   else if (s.shape === 'circle') ctx.ellipse(s.w / 2, s.h / 2, s.w / 2, s.h / 2, 0, 0, Math.PI * 2);
+  else if (s.shape === 'cd') {
+    // mặt đĩa CD: hình tròn có lỗ giữa (vòng trong vẽ ngược chiều → khoét lỗ)
+    ctx.arc(s.w / 2, s.h / 2, s.w / 2, 0, Math.PI * 2, false);
+    ctx.moveTo(s.w / 2 + s.hole, s.h / 2);
+    ctx.arc(s.w / 2, s.h / 2, s.hole, 0, Math.PI * 2, true);
+  }
   else if (s.r) {
     const r = Math.min(s.r, s.w / 2, s.h / 2);
     ctx.moveTo(r, 0);
@@ -514,6 +520,109 @@ Object.assign(BOOTHS, {
   'plain-landscape': { plain: true, w: 420, h: 340, slots: [{ x: 22, y: 22, w: 376, h: 250 }], draw: (g, t, item) => plainBody(g, t, item, 2) },
 });
 
+// ---------- Đĩa CD (ảnh in trên mặt đĩa) ----------
+/** Ánh cầu vồng bóng loáng của mặt đĩa (vòng khuyên tâm cx,cy từ r0 tới r1). */
+function cdSheen(g, cx, cy, r0, r1, alpha) {
+  g.add(new Konva.Shape({
+    listening: false,
+    sceneFunc(ctx) {
+      const c = ctx._context;
+      c.save();
+      c.beginPath();
+      c.arc(cx, cy, r1, 0, Math.PI * 2, false);
+      c.moveTo(cx + r0, cy);
+      c.arc(cx, cy, r0, 0, Math.PI * 2, true);
+      c.clip();
+      const stops = ['#ffffff', '#ffd1ec', '#c9e7ff', '#ffffff', '#fff3b8', '#d4ffe8', '#ffffff', '#e5d1ff', '#ffffff'];
+      let grad;
+      if (c.createConicGradient) {
+        grad = c.createConicGradient(-0.6, cx, cy);
+        // 2 vệt sáng đối xứng như đĩa thật: trong suốt xen sáng
+        const n = stops.length - 1;
+        stops.forEach((col, i) => grad.addColorStop(i / n, col));
+        c.globalAlpha = alpha;
+      } else {
+        grad = c.createLinearGradient(cx - r1, cy - r1, cx + r1, cy + r1);
+        stops.forEach((col, i) => grad.addColorStop(i / (stops.length - 1), col));
+        c.globalAlpha = alpha * 0.7;
+      }
+      c.fillStyle = grad;
+      c.fillRect(cx - r1, cy - r1, r1 * 2, r1 * 2);
+      // vệt sáng chéo
+      c.globalAlpha = alpha * 0.9;
+      const shine = c.createLinearGradient(cx - r1, cy - r1, cx + r1, cy + r1);
+      shine.addColorStop(0.3, 'rgba(255,255,255,0)');
+      shine.addColorStop(0.42, 'rgba(255,255,255,0.9)');
+      shine.addColorStop(0.5, 'rgba(255,255,255,0)');
+      shine.addColorStop(0.62, 'rgba(255,255,255,0.5)');
+      shine.addColorStop(0.7, 'rgba(255,255,255,0)');
+      c.fillStyle = shine;
+      c.fillRect(cx - r1, cy - r1, r1 * 2, r1 * 2);
+      c.restore();
+    },
+  }));
+}
+
+/** Thân đĩa CD (bạc, có lỗ giữa, đổ bóng). */
+function cdDisc(g, cx, cy, R) {
+  g.add(new Konva.Ring({
+    x: cx, y: cy, innerRadius: R * 0.11, outerRadius: R, fill: '#dfe3ea',
+    shadowColor: '#3d2f33', shadowBlur: 16, shadowOffsetY: 6, shadowOpacity: 0.28,
+  }));
+}
+/** Phần phủ trên mặt đĩa: ánh cầu vồng, vùng nhựa trong ở giữa (bán kính 0.3R), các vòng, viền mép. */
+function cdOver(g, cx, cy, R) {
+  const hub = R * 0.3;
+  const hole = R * 0.11;
+  cdSheen(g, cx, cy, hub, R, 0.22);
+  // vùng nhựa trong ở giữa + vòng xếp chồng
+  g.add(new Konva.Ring({ x: cx, y: cy, innerRadius: hole, outerRadius: hub, fill: 'rgba(236, 241, 247, 0.82)', listening: false }));
+  cdSheen(g, cx, cy, hole, hub, 0.5);
+  g.add(new Konva.Circle({ x: cx, y: cy, radius: hub * 0.62, stroke: 'rgba(160, 170, 185, 0.7)', strokeWidth: 2, listening: false }));
+  g.add(new Konva.Circle({ x: cx, y: cy, radius: hub, stroke: 'rgba(170, 178, 192, 0.8)', strokeWidth: 2, listening: false }));
+  g.add(new Konva.Circle({ x: cx, y: cy, radius: hole + 1, stroke: 'rgba(150, 158, 172, 0.9)', strokeWidth: 2, listening: false }));
+  // viền mép đĩa
+  g.add(new Konva.Circle({ x: cx, y: cy, radius: R - 1.5, stroke: 'rgba(255, 255, 255, 0.85)', strokeWidth: 3, listening: false }));
+  g.add(new Konva.Circle({ x: cx, y: cy, radius: R, stroke: 'rgba(120, 128, 140, 0.45)', strokeWidth: 1.5, listening: false }));
+}
+
+Object.assign(BOOTHS, {
+  // Đĩa CD: ảnh in kín mặt đĩa, lỗ giữa trong suốt, ánh cầu vồng
+  'cd-disc': {
+    w: 420, h: 420,
+    slots: [{ x: 10, y: 10, w: 400, h: 400, shape: 'cd', hole: 60 }],
+    draw(g) { cdDisc(g, 210, 210, 200); },
+    over(g) { cdOver(g, 210, 210, 200); },
+  },
+  // Hộp CD nhựa trong: ảnh bìa vuông, đĩa ló ra bên phải
+  'cd-case': {
+    w: 600, h: 470,
+    slots: [{ x: 34, y: 22, w: 400, h: 400 }],
+    draw(g) {
+      // đĩa ló ra sau hộp (in ánh cầu vồng, không có ảnh)
+      cdDisc(g, 400, 222, 190);
+      g.add(new Konva.Ring({ x: 400, y: 222, innerRadius: 190 * 0.11, outerRadius: 190, fill: '#f3d6e2', listening: false }));
+      cdOver(g, 400, 222, 190);
+      // thân hộp
+      g.add(new Konva.Rect({
+        x: 10, y: 0, width: 440, height: 444, cornerRadius: 6, fill: '#2b2326',
+        shadowColor: '#3d2f33', shadowBlur: 18, shadowOffsetY: 8, shadowOpacity: 0.3,
+      }));
+      g.add(new Konva.Rect({ x: 10, y: 0, width: 22, height: 444, fill: '#3b3136', cornerRadius: [6, 0, 0, 6] }));
+      [60, 120, 324, 384].forEach((y) => g.add(new Konva.Rect({ x: 16, y, width: 10, height: 28, cornerRadius: 3, fill: '#55494e' })));
+    },
+    over(g) {
+      // mặt nhựa trong bóng loáng phủ lên ảnh bìa
+      g.add(new Konva.Rect({
+        x: 34, y: 22, width: 400, height: 400, listening: false,
+        fillLinearGradientStartPoint: { x: 0, y: 0 }, fillLinearGradientEndPoint: { x: 400, y: 400 },
+        fillLinearGradientColorStops: [0, 'rgba(255,255,255,0.28)', 0.35, 'rgba(255,255,255,0.04)', 0.36, 'rgba(255,255,255,0)', 0.7, 'rgba(255,255,255,0)', 0.71, 'rgba(255,255,255,0.12)', 1, 'rgba(255,255,255,0.02)'],
+      }));
+      g.add(new Konva.Rect({ x: 34, y: 22, width: 400, height: 400, stroke: 'rgba(255,255,255,0.35)', strokeWidth: 2, listening: false }));
+    },
+  },
+});
+
 export const BOOTH_IDS = Object.keys(BOOTHS).filter((id) => !BOOTHS[id].plain);
 // Nhóm hiển thị trong ngăn Photobooth
 export const BOOTH_GROUPS = [
@@ -521,5 +630,6 @@ export const BOOTH_GROUPS = [
   ['letters', ['letter-yellow', 'letter-pink', 'letter-blue', 'letter-lace']],
   ['angel', ['angel-heart', 'angel-strip']],
   ['apps', ['card-music', 'card-post', 'cut-cat', 'cut-donut']],
+  ['cd', ['cd-disc', 'cd-case']],
 ];
 export const PLAIN_BOOTH_IDS = Object.keys(BOOTHS).filter((id) => BOOTHS[id].plain);
