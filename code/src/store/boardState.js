@@ -44,6 +44,13 @@ export function setBoard(board) {
 
 export const getBoard = () => current;
 
+/** Bật/tắt hiệu ứng bóng nắng ('window' | 'blinds' | null). */
+export function setSunlight(style) {
+  if (style) current.sunlight = style;
+  else delete current.sunlight;
+  changed();
+}
+
 /** Đăng ký nghe khi bảng thay đổi. Trả về hàm hủy đăng ký. */
 export function onBoardChange(fn) {
   listeners.add(fn);

@@ -227,5 +227,9 @@
   "panel.tpl.title": "Mẫu bảng",
   "panel.tpl.hint": "Chọn một mẫu để thay toàn bộ bảng. Ảnh bạn đã gắn được giữ lại và điền lần lượt vào các ô trống của mẫu mới (ảnh dư không được dùng).",
   "menu.secSize": "Cỡ bảng",
-  "size.changed": "Đã đổi sang cỡ {size} – kiểm tra và chỉnh lại vị trí đồ trang trí nếu cần"
+  "size.changed": "Đã đổi sang cỡ {size} – kiểm tra và chỉnh lại vị trí đồ trang trí nếu cần",
+  "menu.secSun": "Bóng nắng",
+  "sun.off": "Tắt",
+  "sun.window": "🪟 Cửa sổ",
+  "sun.blinds": "🎐 Rèm sáo"
 }

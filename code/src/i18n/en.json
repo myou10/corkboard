@@ -227,5 +227,9 @@
   "panel.tpl.title": "Board templates",
   "panel.tpl.hint": "Pick a template to replace the whole board. Your photos are kept and fill the new template's empty slots in order (extra photos are left out).",
   "menu.secSize": "Board size",
-  "size.changed": "Switched to {size} size – check and tidy up your decorations if needed"
+  "size.changed": "Switched to {size} size – check and tidy up your decorations if needed",
+  "menu.secSun": "Sunlight shadow",
+  "sun.off": "Off",
+  "sun.window": "🪟 Window",
+  "sun.blinds": "🎐 Blinds"
 }

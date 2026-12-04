@@ -26,7 +26,7 @@ import { openExportDialog } from '../ui/exportDialog.js';
 import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard, boardPhotos } from '../board/templates.js';
 import { convertItems } from '../board/layout.js';
-import { reshapeBoard } from '../store/boardState.js';
+import { reshapeBoard, setSunlight } from '../store/boardState.js';
 import { resetHistory } from '../store/history.js';
 
 const TOOLS = [
@@ -82,6 +82,10 @@ export function renderEditor(root, { go }) {
           <p class="menu-head">${t('menu.secSize')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secSize')}">
             ${['phone', 'desktop'].map((r) => `<button type="button" data-action="ratio" data-ratio="${r}" class="${board.ratio === r ? 'on' : ''}" aria-pressed="${board.ratio === r}">${r === 'phone' ? '📱' : '💻'} ${t(`ratio.${r}`)}</button>`).join('')}
+          </div>
+          <p class="menu-head">${t('menu.secSun')}</p>
+          <div class="menu-lang" role="group" aria-label="${t('menu.secSun')}">
+            ${[['', 'off'], ['window', 'window'], ['blinds', 'blinds']].map(([v, k]) => `<button type="button" data-action="sun" data-sun="${v}" class="${(board.sunlight || '') === v ? 'on' : ''}" aria-pressed="${(board.sunlight || '') === v}">${t(`sun.${k}`)}</button>`).join('')}
           </div>
           <p class="menu-head">${t('menu.secLang')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secLang')}">
@@ -882,6 +886,12 @@ export function renderEditor(root, { go }) {
       }
       case 'new':
         return go('start');
+      case 'sun': {
+        const v = e.target.closest('[data-sun]')?.dataset.sun ?? '';
+        if (v === (board.sunlight || '')) return;
+        setSunlight(v || null);
+        return go('editor');
+      }
       case 'ratio': {
         // Đổi cỡ bảng: dời vật theo tỉ lệ mặt bảng; lịch sử hoàn tác cũ không còn đúng → xóa
         const r = e.target.closest('[data-ratio]')?.dataset.ratio;
