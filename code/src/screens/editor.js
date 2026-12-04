@@ -178,15 +178,20 @@ export function renderEditor(root, { go }) {
             <h3 id="textTitle">${t('panel.text.title')}</h3>
             <textarea id="textInput" class="text-input" rows="2" maxlength="300" placeholder="${t('text.placeholder')}"></textarea>
             <p class="panel-label">${t('panel.text.font')}</p>
+            <div class="chips font-cats" data-chips="fontcat">
+              ${['all', ...FONT_GROUPS]
+                .map((g) => `<button type="button" class="chip${g === 'all' ? ' on' : ''}" data-value="${g}">${g === 'all' ? `✨ ${t('cat.all')}` : t(`fontg.${g}`)}</button>`)
+                .join('')}
+            </div>
             <div class="font-box">
               ${FONT_GROUPS.map(
-                (g) => `<p class="font-group">${t(`fontg.${g}`)}</p>
+                (g) => `<div data-fgroup="${g}"><p class="font-group">${t(`fontg.${g}`)}</p>
                 <div class="chips" data-chips="font">
                   ${Object.entries(FONTS)
                     .filter(([, f]) => f.group === g)
                     .map(([k, f]) => `<button type="button" class="chip font-chip" data-value="${k}" style="font-family:'${f.family}';font-weight:${f.weight}">${f.family}</button>`)
                     .join('')}
-                </div>`,
+                </div></div>`,
               ).join('')}
             </div>
             <p class="panel-label">${t('panel.text.curve')}</p>
@@ -833,6 +838,12 @@ export function renderEditor(root, { go }) {
         if (item?.type === 'photo' && item.frame !== photoFrame) {
           commit(() => updateItem(item.id, { frame: photoFrame, box: undefined }));
         }
+      }
+      if (group === 'fontcat') {
+        // lọc kiểu chữ theo nhóm
+        const g = chip.dataset.value;
+        root.querySelectorAll('[data-fgroup]').forEach((d) => (d.hidden = g !== 'all' && d.dataset.fgroup !== g));
+        root.querySelector('.font-box').scrollTop = 0;
       }
       if (group === 'cat') {
         decoCat = chip.dataset.value;
