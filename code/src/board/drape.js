@@ -1,14 +1,14 @@
 // Rèm treo và mái che cho khung bảng (vẽ bằng code, không dùng ảnh).
 // Nằm trên đồ trang trí (rèm che mép bảng như thật) nhưng dưới lớp bóng nắng; không nhận chạm
 // → vẫn kéo / chọn được đồ nằm dưới rèm.
-// Kiểu: rèm hồng trơn buộc nơ to (diềm ren trắng), rèm caro hồng, mái caro đỏ, mái caro hồng.
+// Kiểu: rèm hồng in nơ, buộc nơ trắng to (diềm trơn viền ren trắng), rèm caro hồng, mái caro đỏ, mái caro hồng.
 import Konva from 'konva';
 import { boardRects } from './styles.js';
 
 export const DRAPE_STYLES = ['curtain-bow', 'curtain-gingham', 'awning-red', 'awning-pink'];
 
 const LOOK = {
-  'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', ink: '#ef9fb6', print: 'none', bigBow: true },
+  'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', ink: '#ef9fb6', print: 'bow', valance: 'none', bigBow: true },
   'curtain-gingham': { kind: 'curtain', bg: '#ffffff', ink: '#f2a3ba', print: 'gingham' },
   'awning-red': { kind: 'awning', bg: '#ffffff', ink: '#c8303d', print: 'gingham' },
   'awning-pink': { kind: 'awning', bg: '#ffffff', ink: '#f08fab', print: 'gingham' },
@@ -59,7 +59,14 @@ function printTile(look) {
   const key = `${look.print}-${look.bg}-${look.ink}`;
   if (tiles.has(key)) return tiles.get(key);
   let t;
-  if (look.print === 'none') {
+  if (look.print === 'bow') {
+    const [c, x] = tile(120);
+    x.fillStyle = look.bg;
+    x.fillRect(0, 0, 120, 120);
+    bow(x, 30, 32, 13, look.ink, { rot: -0.25 });
+    bow(x, 90, 92, 13, look.ink, { rot: 0.3 });
+    t = c;
+  } else if (look.print === 'none') {
     // vải trơn
     const [c, x] = tile(8);
     x.fillStyle = look.bg;
@@ -155,7 +162,7 @@ function drawCurtain(c, O, m, look, H) {
     // dây buộc + nơ (rèm nơ: nơ to hơn)
     const bs = look.bigBow ? 0.08 : 0.045;
     c.save();
-    c.strokeStyle = '#f7b6c8';
+    c.strokeStyle = look.bigBow ? '#ffffff' : '#f7b6c8';
     c.lineWidth = m * (look.bigBow ? 0.018 : 0.012);
     c.beginPath();
     c.moveTo(O.x - m * 0.035, tieY);
@@ -165,12 +172,21 @@ function drawCurtain(c, O, m, look, H) {
     c.save();
     c.shadowColor = 'rgba(80,40,55,0.3)';
     c.shadowBlur = m * 0.01;
-    bow(c, O.x + m * 0.015, tieY, m * bs, '#f4a6bd', { fill: true });
-    bow(c, O.x + m * 0.015, tieY, m * bs * 0.67, '#ffffff', { fill: false });
+    if (look.bigBow) {
+      // nơ trắng (không có miếng nền hồng phía sau); viền rất nhạt để nổi trên vải hồng
+      bow(c, O.x + m * 0.015, tieY, m * bs * 1.04, '#ecd3da', { fill: true });
+      c.shadowColor = 'transparent';
+      bow(c, O.x + m * 0.015, tieY, m * bs, '#ffffff', { fill: true });
+    } else {
+      bow(c, O.x + m * 0.015, tieY, m * bs, '#f4a6bd', { fill: true });
+      bow(c, O.x + m * 0.015, tieY, m * bs * 0.67, '#ffffff', { fill: false });
+    }
     c.restore();
     c.restore();
   }
-  drawValance(c, O, m, look, pat);
+  // diềm: rèm nơ để trơn (không in nơ)
+  const vpat = look.valance ? c.createPattern(printTile({ ...look, print: look.valance }), 'repeat') : pat;
+  drawValance(c, O, m, look, vpat);
 }
 
 /** Diềm rèm phía trên: vải xếp nếp + ren trắng + nơ nhỏ. */
@@ -312,6 +328,7 @@ export function addDrapeLayer(stage, board, size) {
   const m = Math.min(O.width, O.height);
   const rect = { x: O.x, y: O.y, w: O.width, h: O.height };
   const layer = new Konva.Layer({ listening: false });
+  layer.setAttr('fx', true); // lớp phủ (vẽ lại được khi đổi rèm)
   layer.add(new Konva.Shape({
     listening: false,
     sceneFunc(ctx) {

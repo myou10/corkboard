@@ -304,6 +304,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     },
     surface: view.surface,
     size,
+    restyle: (b) => view.restyle(b),
     destroy: view.destroy,
   };
 }

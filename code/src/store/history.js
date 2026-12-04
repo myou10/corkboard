@@ -1,5 +1,7 @@
-// Hoàn tác / làm lại: giữ tối đa 30 bản chụp danh sách vật, chỉ trong bộ nhớ.
-// Cách dùng: gọi record(items) NGAY TRƯỚC khi thay đổi bảng.
+// Hoàn tác / làm lại: giữ tối đa 30 bản chụp, chỉ trong bộ nhớ.
+// Mỗi bản chụp gồm danh sách vật + "diện mạo" bảng (kiểu bảng, viền, nền, rèm, bóng nắng)
+// → hoàn tác được cả lần đổi nền / rèm / nắng và lần chọn mẫu.
+// Cách dùng: gọi record({ items, look }) NGAY TRƯỚC khi thay đổi bảng.
 
 const MAX = 30;
 let past = [];
@@ -10,21 +12,22 @@ export function resetHistory() {
   future = [];
 }
 
-export function record(items) {
-  past.push(JSON.stringify(items));
+export function record(snap) {
+  past.push(JSON.stringify(snap));
   if (past.length > MAX) past.shift();
   future = [];
 }
 
-export function undo(currentItems) {
+/** Trả về bản chụp { items, look } trước đó (hoặc null). current: bản chụp hiện tại. */
+export function undo(current) {
   if (!past.length) return null;
-  future.push(JSON.stringify(currentItems));
+  future.push(JSON.stringify(current));
   return JSON.parse(past.pop());
 }
 
-export function redo(currentItems) {
+export function redo(current) {
   if (!future.length) return null;
-  past.push(JSON.stringify(currentItems));
+  past.push(JSON.stringify(current));
   return JSON.parse(future.pop());
 }
 

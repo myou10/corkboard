@@ -45,6 +45,26 @@ export function setBoard(board) {
 
 export const getBoard = () => current;
 
+// "Diện mạo" bảng: những gì đổi được ở ngăn Nền (không gồm tỷ lệ và vật trang trí)
+const LOOK_KEYS = ['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor', 'drape', 'sunlight'];
+
+/** Bản sao diện mạo bảng (chỉ các khoá đang có). */
+export function lookOf(board = current) {
+  const look = {};
+  for (const k of LOOK_KEYS) if (board[k]) look[k] = board[k];
+  return look;
+}
+
+/** Đặt lại toàn bộ diện mạo bảng (màu chỉ giữ khi đúng kiểu nền). */
+export function setLook(look) {
+  for (const k of LOOK_KEYS) delete current[k];
+  const { ratio } = current;
+  Object.assign(current, setupOf({ ...look, ratio }));
+  if (look.drape) current.drape = look.drape;
+  if (look.sunlight) current.sunlight = look.sunlight;
+  changed();
+}
+
 /** Bật/tắt hiệu ứng bóng nắng ('window' | 'blinds' | null). */
 export function setSunlight(style) {
   if (style) current.sunlight = style;

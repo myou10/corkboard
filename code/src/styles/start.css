@@ -3,7 +3,7 @@
 .start-inner { width: 100%; max-width: 520px; margin: 0 auto; }
 .lang { position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 6px 12px; font-size: 13px; }
 .logo { font-family: var(--hand); font-weight: 400; font-size: 40px; color: var(--pink); text-align: center; margin: 6px 0 0; }
-.tag { text-align: center; font-size: 14px; margin: 2px 0 18px; opacity: 0.75; }
+.tag { text-align: center; font-size: 14px; margin: 2px 0 18px; color: var(--ink-muted); }
 
 .continue {
   display: flex; gap: 12px; align-items: center;
@@ -13,7 +13,7 @@
   background: repeating-linear-gradient(90deg, #fde9ee 0 6px, #e7f3ea 6px 12px); }
 .continue .thumb i { width: 34px; height: 40px; background: var(--cork); border: 3px solid var(--wood); display: block; }
 .continue-text { flex: 1; display: flex; flex-direction: column; font-size: 14px; }
-.continue-text span { font-size: 12px; opacity: 0.65; }
+.continue-text span { font-size: 12px; color: var(--ink-muted); }
 .continue .btn { flex: none; }
 
 .step { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
@@ -42,7 +42,7 @@
 /* Bảng màu cho nền trơn (chỉ hiện khi chọn Trơn) */
 .bg-colors { margin: -8px 0 18px; padding: 10px 12px 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
 .bg-colors[hidden] { display: none; }
-.bg-colors-label { margin: 0 0 8px; font-size: 13px; font-weight: 700; opacity: 0.75; }
+.bg-colors-label { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--ink-muted); }
 .bg-colors .swatches { margin-bottom: 10px; }
 /* Màu viền khung: ô đầu = viền mặc định (gỗ) */
 .frame-colors { margin-top: -8px; }
@@ -54,5 +54,5 @@
 .link-btn:hover { text-decoration: underline; }
 
 /* "hoặc" giữa phần mẫu và phần tự trang trí */
-.or { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; font-size: 13px; font-weight: 700; opacity: 0.7; }
+.or { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; font-size: 13px; font-weight: 700; color: var(--ink-muted); }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }

@@ -26,7 +26,9 @@ import { openExportDialog } from '../ui/exportDialog.js';
 import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard, boardPhotos } from '../board/templates.js';
 import { convertItems } from '../board/layout.js';
-import { reshapeBoard, setSunlight, setDrape } from '../store/boardState.js';
+import { reshapeBoard, lookOf, setLook } from '../store/boardState.js';
+import { SUNLIGHT_STYLES } from '../board/sunlight.js';
+import { confirmDialog } from '../ui/confirmDialog.js';
 import { DRAPE_STYLES } from '../board/drape.js';
 import { resetHistory } from '../store/history.js';
 import { BOARD_STYLES, BACKGROUNDS, BG_COLORS, FRAME_COLORS, DEFAULT_BG_COLOR, CHECK_COLORS, DEFAULT_CHECK_COLOR, checkPreviewCss } from '../board/styles.js';
@@ -41,7 +43,7 @@ const TOOLS = [
   ['look', '🎨'],
   ['tpl', '🧩'],
 ];
-let reopenPanel = null; // giữ ngăn đang mở khi vẽ lại màn (vd. sau khi đổi nền)
+let reopenPanel = null; // giữ ngăn đang mở khi vẽ lại màn (vd. sau khi đổi cỡ bảng)
 const WEEK = 7 * 24 * 3600 * 1000;
 const CAT_ICON = { all: '✨', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬',
   'e-smile': '😊', 'e-people': '🙋', 'e-animal': '🐱', 'e-food': '🍓', 'e-travel': '✈️', 'e-activity': '🎉', 'e-object': '💡', 'e-symbol': '💯' };
@@ -88,14 +90,6 @@ export function renderEditor(root, { go }) {
           <p class="menu-head">${t('menu.secSize')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secSize')}">
             ${['phone', 'desktop'].map((r) => `<button type="button" data-action="ratio" data-ratio="${r}" class="${board.ratio === r ? 'on' : ''}" aria-pressed="${board.ratio === r}">${r === 'phone' ? '📱' : '💻'} ${t(`ratio.${r}`)}</button>`).join('')}
-          </div>
-          <p class="menu-head">${t('menu.secDrape')}</p>
-          <div class="menu-chips" role="group" aria-label="${t('menu.secDrape')}">
-            ${['', ...DRAPE_STYLES].map((v) => `<button type="button" data-action="drape" data-drape="${v}" class="${(board.drape || '') === v ? 'on' : ''}" aria-pressed="${(board.drape || '') === v}">${t(`drape.${v || 'off'}`)}</button>`).join('')}
-          </div>
-          <p class="menu-head">${t('menu.secSun')}</p>
-          <div class="menu-chips" role="group" aria-label="${t('menu.secSun')}">
-            ${[['', 'off'], ['window', 'window'], ['blinds', 'blinds'], ['leaves', 'leaves'], ['rays', 'rays']].map(([v, k]) => `<button type="button" data-action="sun" data-sun="${v}" class="${(board.sunlight || '') === v ? 'on' : ''}" aria-pressed="${(board.sunlight || '') === v}">${t(`sun.${k}`)}</button>`).join('')}
           </div>
           <p class="menu-head">${t('menu.secLang')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secLang')}">
@@ -229,7 +223,7 @@ export function renderEditor(root, { go }) {
         </aside>
         <nav class="toolbar">
           ${TOOLS.map(
-            ([k, ic]) => `<button type="button" class="tool" data-tool="${k}" aria-pressed="false"><span class="ic">${ic}</span>${t(`tool.${k}`)}</button>`,
+            ([k, ic]) => `<button type="button" class="tool" data-tool="${k}" aria-pressed="false" title="${t(`tool.${k}`)}"><span class="ic">${ic}</span><span class="lbl">${t(`tool.${k}`)}</span><span class="lbl-short">${t(`toolShort.${k}`)}</span></button>`,
           ).join('')}
         </nav>
       </div>
@@ -275,6 +269,10 @@ export function renderEditor(root, { go }) {
     if (z) slotZoom.value = String(z);
   };
   const sheet = $('#sheet');
+  // Ngăn kéo (điện thoại) luôn nằm sát mép trên thanh công cụ, kể cả khi thanh cao thêm vì vùng an toàn (iPhone)
+  const toolbarEl = $('.toolbar');
+  const toolbarRO = new ResizeObserver(() => root.style.setProperty('--toolbar-h', `${toolbarEl.offsetHeight}px`));
+  toolbarRO.observe(toolbarEl, { box: 'border-box' }); // tính cả phần đệm đáy (vùng an toàn)
   const menu = $('#menu');
   const textInput = $('#textInput');
   const colorPick = $('#textColorPick');
@@ -325,8 +323,11 @@ export function renderEditor(root, { go }) {
   }
 
   /** Mọi thay đổi đi qua đây để ghi lịch sử hoàn tác. */
+  /** Bản chụp cho lịch sử hoàn tác: vật + diện mạo bảng. */
+  const snapshot = () => ({ items: board.items, look: lookOf(board) });
+
   function commit(fn, { rerender = true } = {}) {
-    record(board.items);
+    record(snapshot());
     liveEditFor = null;
     fn();
     if (rerender) canvas.render();
@@ -470,7 +471,7 @@ export function renderEditor(root, { go }) {
   /** Gõ liên tục vào cùng một vật → chỉ ghi lịch sử 1 lần. */
   function recordLiveEdit(id) {
     if (liveEditFor === id) return;
-    record(board.items);
+    record(snapshot());
     liveEditFor = id;
   }
 
@@ -591,7 +592,7 @@ export function renderEditor(root, { go }) {
     if (item?.type === 'goal') {
       if (live) recordLiveEdit(item.id);
       else {
-        record(board.items);
+        record(snapshot());
         liveEditFor = null;
       }
       const next = { title: item.title, checklist: item.checklist.map((r) => ({ ...r })) };
@@ -666,18 +667,34 @@ export function renderEditor(root, { go }) {
   });
 
   // ---------- Đổi kiểu bảng / viền / nền ngay trên bảng đang làm ----------
-  // Vật trang trí giữ nguyên toạ độ; vẽ lại cả màn, mở lại đúng ngăn "Nền"
+  // Vật trang trí giữ nguyên toạ độ; chỉ vẽ lại nền / khung / rèm / nắng trên bảng đang mở (xem ngay)
+  const lookPanel = root.querySelector('[data-panel="look"]');
+  function drawLookPanel() {
+    const scroll = sheet.scrollTop;
+    lookPanel.innerHTML = `<h3>${t('panel.look.title')}</h3>${lookPanelHtml(board)}`;
+    sheet.scrollTop = scroll;
+  }
+  /** Áp diện mạo mới lên bảng đang mở (không dựng lại màn hình). */
+  function showLook() {
+    canvas.restyle(board);
+    drawLookPanel();
+    refresh();
+  }
   function applyLook(patch) {
-    const next = { ...board, ...patch };
+    const cur = lookOf(board);
+    const next = { ...cur, ...patch };
     if (next.background === 'plain' && !next.bgColor) next.bgColor = DEFAULT_BG_COLOR;
     if (next.background === 'check-pastel' && !next.checkColor) next.checkColor = DEFAULT_CHECK_COLOR;
-    if (['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor'].every((k) => (next[k] || '') === (board[k] || ''))) return;
-    reshapeBoard(next, board.items);
-    reopenPanel = 'look';
-    go('editor');
+    for (const k of Object.keys(next)) if (!next[k]) delete next[k];
+    const keys = new Set([...Object.keys(cur), ...Object.keys(next)]);
+    if ([...keys].every((k) => (next[k] || '') === (cur[k] || ''))) return;
+    record(snapshot());
+    liveEditFor = null;
+    setLook(next);
+    showLook();
   }
   // màu chọn tự do / gõ mã: áp dụng khi đóng bảng màu hoặc gõ xong (không vẽ lại liên tục khi đang kéo)
-  root.querySelector('[data-panel="look"]').addEventListener('change', (e) => {
+  lookPanel.addEventListener('change', (e) => {
     const k = e.target.dataset.lookColor;
     if (!k) return;
     const c = parseHex(e.target.value);
@@ -796,12 +813,21 @@ export function renderEditor(root, { go }) {
 
     const tpl = e.target.closest('[data-template]');
     if (tpl) {
-      if (board.items.length && !confirm(t('tpl.replaceConfirm'))) return;
-      const nb = templateBoard(getTemplate(tpl.dataset.template), board.ratio, boardPhotos(board));
-      reshapeBoard(nb, nb.items);
-      resetHistory();
-      go('editor');
-      toast(t('tpl.addPhotoHint'));
+      const id = tpl.dataset.template;
+      (async () => {
+        if (board.items.length && !(await confirmDialog({ title: t('confirm.tplTitle'), message: t('tpl.replaceConfirm'), confirmText: t('confirm.tplApply') }))) return;
+        // đổi mẫu ngay trên bảng đang mở; ghi lịch sử → bấm ↶ là quay lại bảng cũ
+        const nb = templateBoard(getTemplate(id), board.ratio, boardPhotos(board));
+        record(snapshot());
+        liveEditFor = null;
+        canvas.select(null);
+        reshapeBoard({ ...nb, drape: board.drape, sunlight: board.sunlight }, nb.items);
+        canvas.restyle(board);
+        canvas.render();
+        drawLookPanel();
+        refresh();
+        toast(t('tpl.addPhotoHint'));
+      })();
       return;
     }
 
@@ -826,7 +852,7 @@ export function renderEditor(root, { go }) {
     const swatch = e.target.closest('[data-color]');
     if (swatch) return setTextStyle({ color: swatch.dataset.color });
 
-    const chip = e.target.closest('.chip');
+    const chip = e.target.closest('.chip:not([data-action])');
     if (chip) {
       const group = chip.parentElement.dataset.chips;
       if (group === 'font') return setTextStyle({ font: chip.dataset.value });
@@ -945,18 +971,6 @@ export function renderEditor(root, { go }) {
         const b = e.target.closest('[data-look]');
         return applyLook({ [b.dataset.look]: b.dataset.v });
       }
-      case 'drape': {
-        const v = e.target.closest('[data-drape]')?.dataset.drape ?? '';
-        if (v === (board.drape || '')) return;
-        setDrape(v || null);
-        return go('editor');
-      }
-      case 'sun': {
-        const v = e.target.closest('[data-sun]')?.dataset.sun ?? '';
-        if (v === (board.sunlight || '')) return;
-        setSunlight(v || null);
-        return go('editor');
-      }
       case 'ratio': {
         // Đổi cỡ bảng: dời vật theo tỉ lệ mặt bảng; lịch sử hoàn tác cũ không còn đúng → xóa
         const r = e.target.closest('[data-ratio]')?.dataset.ratio;
@@ -987,17 +1001,23 @@ export function renderEditor(root, { go }) {
     commit(() => removeItem(sel));
     canvas.select(null);
   }
-  function applyHistory(items) {
-    if (!items) return;
-    replaceItems(items);
+  function applyHistory(snap) {
+    if (!snap) return;
+    const lookChanged = JSON.stringify(snap.look) !== JSON.stringify(lookOf(board));
+    replaceItems(snap.items);
+    if (lookChanged) {
+      setLook(snap.look);
+      canvas.restyle(board);
+      drawLookPanel();
+    }
     goalSyncedId = undefined;
     liveEditFor = null;
     textSyncedId = undefined; // nội dung chữ có thể đã đổi
     canvas.render();
     refresh();
   }
-  const doUndo = () => applyHistory(undo(board.items));
-  const doRedo = () => applyHistory(redo(board.items));
+  const doUndo = () => applyHistory(undo(snapshot()));
+  const doRedo = () => applyHistory(redo(snapshot()));
 
   const onKey = (e) => {
     if (e.target.closest?.('input, textarea, [contenteditable]')) return;
@@ -1037,11 +1057,12 @@ export function renderEditor(root, { go }) {
     window.removeEventListener('cb:saved', onSaved);
     window.removeEventListener('cb:save-error', onSaveError);
     clearTimeout(savedTimer);
+    toolbarRO.disconnect();
     canvas.destroy();
   };
 }
 
-/** Ngăn "Nền": kiểu bảng, màu viền khung, nền xung quanh, màu nền trơn. */
+/** Ngăn "Nền": kiểu bảng, màu viền khung, nền xung quanh (+ màu), rèm & mái, bóng nắng. */
 function lookPanelHtml(board) {
   const opts = (key, list, prefix) => `
     <div class="opts" style="--n:${list.length}">
@@ -1067,5 +1088,13 @@ function lookPanelHtml(board) {
     ${opts('background', BACKGROUNDS, 'bg')}
     ${board.background === 'plain' ? `<p class="panel-label">${t('start.bgColor')}</p>${swatches('bgColor', BG_COLORS, board.bgColor || DEFAULT_BG_COLOR, false)}` : ''}
     ${board.background === 'check-pastel' ? `<p class="panel-label">${t('start.checkColor')}</p>${swatches('checkColor', CHECK_COLORS, board.checkColor || DEFAULT_CHECK_COLOR, false)}` : ''}
+    <p class="panel-label">${t('menu.secDrape')}</p>
+    <div class="chips look-chips">
+      ${['', ...DRAPE_STYLES].map((v) => `<button type="button" class="chip${(board.drape || '') === v ? ' on' : ''}" data-action="look" data-look="drape" data-v="${v}" aria-pressed="${(board.drape || '') === v}">${t(`drape.${v || 'off'}`)}</button>`).join('')}
+    </div>
+    <p class="panel-label">${t('menu.secSun')}</p>
+    <div class="chips look-chips">
+      ${['', ...SUNLIGHT_STYLES].map((v) => `<button type="button" class="chip${(board.sunlight || '') === v ? ' on' : ''}" data-action="look" data-look="sunlight" data-v="${v}" aria-pressed="${(board.sunlight || '') === v}">${t(`sun.${v || 'off'}`)}</button>`).join('')}
+    </div>
     <p class="panel-hint">${t('panel.look.hint')}</p>`;
 }

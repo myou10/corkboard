@@ -4,6 +4,7 @@ import { getBoard, setBoard } from '../store/boardState.js';
 import { readBackup } from '../store/backup.js';
 import { resetHistory } from '../store/history.js';
 import { toast } from './toast.js';
+import { confirmDialog } from './confirmDialog.js';
 
 export function pickAndRestore(onDone) {
   const input = document.createElement('input');
@@ -12,7 +13,7 @@ export function pickAndRestore(onDone) {
   input.onchange = async () => {
     const file = input.files[0];
     if (!file) return;
-    if (getBoard()?.items.length && !confirm(t('restore.confirm'))) return;
+    if (getBoard()?.items.length && !(await confirmDialog({ title: t('confirm.restoreTitle'), message: t('restore.confirm'), confirmText: t('confirm.restore') }))) return;
     try {
       const board = await readBackup(file);
       setBoard(board);

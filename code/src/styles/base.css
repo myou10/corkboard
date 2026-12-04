@@ -8,6 +8,7 @@
   --butter: #fbe7a6;
   --lav: #dcd3f2;
   --ink: #5b4a4f;
+  --ink-muted: #7a666c; /* chữ phụ: nhạt hơn --ink nhưng vẫn đủ tương phản (≈5:1 trên nền trắng) */
   --line: #eadbd3;
   --cork: #c9a27a;
   --wood: #d9b48a;

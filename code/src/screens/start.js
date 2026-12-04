@@ -8,6 +8,7 @@ import { hexInputHtml, showHex, bindHexInput } from '../ui/hex.js';
 import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard } from '../board/templates.js';
 import { toast } from '../ui/toast.js';
+import { confirmDialog } from '../ui/confirmDialog.js';
 
 const RATIO_KEYS = ['phone', 'desktop'];
 
@@ -157,14 +158,17 @@ export function renderStart(root, { go }) {
     if (e.target.id === 'frameColorPick') setFrameColor(e.target.value.toLowerCase(), true);
   };
 
-  root.onclick = (e) => {
+  // Hỏi trước khi thay bảng đang có (hộp xác nhận pastel)
+  const okToReplace = async () => !getBoard() || confirmDialog({ title: t('confirm.replaceTitle'), message: t('start.replaceConfirm'), confirmText: t('confirm.replace') });
+
+  root.onclick = async (e) => {
     const sw = e.target.closest('[data-bgcolor]');
     if (sw) { setBgColor(sw.dataset.bgcolor, false); return; }
     const csw = e.target.closest('[data-checkcolor]');
     if (csw) { setCheckColor(csw.dataset.checkcolor, false); return; }
     const tpl = e.target.closest('[data-template]');
     if (tpl) {
-      if (getBoard() && !confirm(t('start.replaceConfirm'))) return;
+      if (!(await okToReplace())) return;
       const b = templateBoard(getTemplate(tpl.dataset.template), choice.ratio);
       newBoard(b, b.items);
       resetHistory();
@@ -199,7 +203,7 @@ export function renderStart(root, { go }) {
     } else if (action === 'continue') {
       go('editor');
     } else if (action === 'start') {
-      if (getBoard() && !confirm(t('start.replaceConfirm'))) return;
+      if (!(await okToReplace())) return;
       newBoard(choice);
       resetHistory();
       go('editor');

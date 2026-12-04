@@ -144,6 +144,16 @@ export function createBoardStage(container, board, { animate = true } = {}) {
     itemLayer,
     surface, // vùng mặt bảng (tọa độ chuẩn) – dùng để đặt vật mới vào giữa bảng
     size,
+    /** Vẽ lại nền, khung, rèm, bóng nắng theo diện mạo mới – không dựng lại stage. */
+    restyle(b) {
+      bgLayer.destroyChildren();
+      drawBackground(bgLayer, b, size);
+      Object.assign(surface, drawBoard(bgLayer, b));
+      bgLayer.batchDraw();
+      stage.getLayers().filter((l) => l.getAttr('fx') || l.getAttr('blend')).forEach((l) => l.destroy());
+      addDrapeLayer(stage, b, size)?.batchDraw();
+      addSunlightLayers(stage, b, size).forEach((l) => l.batchDraw());
+    },
     destroy() {
       ro.disconnect();
       stopAnim?.();

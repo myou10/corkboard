@@ -3,7 +3,7 @@
 // - Chạm một việc trong thẻ mục tiêu → đánh dấu xong / bỏ đánh dấu. Xong hết → tem DONE + pháo giấy.
 import confetti from 'canvas-confetti';
 import { t } from '../i18n/index.js';
-import { getBoard, findItem, updateItem } from '../store/boardState.js';
+import { getBoard, findItem, updateItem, lookOf } from '../store/boardState.js';
 import { record } from '../store/history.js';
 import { createViewCanvas } from '../board/viewCanvas.js';
 import { isGoalComplete } from '../board/items.js';
@@ -47,7 +47,7 @@ export function renderView(root, { go }) {
       const item = findItem(id);
       if (!item?.checklist?.[index]) return;
       const wasDone = isGoalComplete(item);
-      record(board.items); // có thể hoàn tác khi quay lại Trang trí
+      record({ items: board.items, look: lookOf(board) }); // có thể hoàn tác khi quay lại Trang trí
       const checklist = item.checklist.map((r, i) => (i === index ? { ...r, done: !r.done } : r));
       updateItem(id, { checklist }); // tự lưu
       canvas.render();
