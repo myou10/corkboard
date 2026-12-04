@@ -1,10 +1,11 @@
 // Màn Bắt đầu: chọn tỷ lệ → kiểu bảng → nền (UI_DESIGN.md mục 3.1).
+import { icon } from '../ui/icons.js';
 import { t, getLang, setLang } from '../i18n/index.js';
 import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP, BG_COLORS, FRAME_COLORS, CHECK_COLORS, checkPreviewCss } from '../board/styles.js';
 import { getBoard, newBoard } from '../store/boardState.js';
 import { resetHistory } from '../store/history.js';
 import { pickAndRestore } from '../ui/restore.js';
-import { hexInputHtml, showHex, bindHexInput } from '../ui/hex.js';
+import { hexInputHtml, showHex, bindHexInput, colorMoreHtml } from '../ui/hex.js';
 import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard } from '../board/templates.js';
 import { toast } from '../ui/toast.js';
@@ -45,48 +46,45 @@ export function renderStart(root, { go }) {
                 </div>`
               : ''
           }
-          <p class="step"><b>1</b>${t('start.step.ratio')}</p>
+          <p class="step">${t('start.step.ratio')}</p>
           ${optionGroup('ratio', RATIO_KEYS, 'ratio', 'pv-ratio')}
-          <p class="step"><b>✿</b>${t('start.tpl')}</p>
+          <p class="step">${t('start.tpl')}</p>
           <div id="tplHost">${templateGridHtml(choice.ratio)}</div>
           <p class="or"><span>${t('start.or')}</span></p>
-          <p class="step"><b>2</b>${t('start.step.board')}</p>
+          <p class="step">${t('start.step.board')}</p>
           ${optionGroup('boardStyle', BOARD_STYLES, 'board', 'pv-board')}
           <div class="bg-colors frame-colors">
             <p class="bg-colors-label">${t('start.frameColor')}</p>
             <div class="swatches">
               <button type="button" class="swatch frame-default${choice.frameColor ? '' : ' on'}" data-framecolor="" title="${t('start.frameDefault')}" aria-label="${t('start.frameDefault')}"></button>
               ${FRAME_COLORS.map((c) => `<button type="button" class="swatch${c === choice.frameColor ? ' on' : ''}" style="--c:${c}" data-framecolor="${c}" aria-label="${c}"></button>`).join('')}
-              <label class="swatch custom${!choice.frameColor || FRAME_COLORS.includes(choice.frameColor) ? '' : ' on'}" title="${t('panel.text.customColor')}"${!choice.frameColor || FRAME_COLORS.includes(choice.frameColor) ? '' : ` style="--c:${choice.frameColor}"`}>
-                <input type="color" id="frameColorPick" value="${choice.frameColor || '#f4b8c8'}" aria-label="${t('panel.text.customColor')}">
-              </label>
-              ${hexInputHtml('frameColorHex', choice.frameColor || '', t('color.hex'))}
+              ${colorMoreHtml({ on: !!choice.frameColor && !FRAME_COLORS.includes(choice.frameColor), color: choice.frameColor, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
+                picker: `<input type="color" id="frameColorPick" value="${choice.frameColor || '#f4b8c8'}" aria-label="${t('panel.text.customColor')}">`,
+                hex: hexInputHtml('frameColorHex', choice.frameColor || '', t('color.hex')) })}
             </div>
           </div>
-          <p class="step"><b>3</b>${t('start.step.bg')}</p>
+          <p class="step">${t('start.step.bg')}</p>
           ${optionGroup('background', BACKGROUNDS, 'bg', 'pv-bg')}
           <div class="bg-colors plain-colors"${choice.background === 'plain' ? '' : ' hidden'}>
             <p class="bg-colors-label">${t('start.bgColor')}</p>
             <div class="swatches">
               ${BG_COLORS.map((c) => `<button type="button" class="swatch${c === choice.bgColor ? ' on' : ''}" style="--c:${c}" data-bgcolor="${c}" aria-label="${c}"></button>`).join('')}
-              <label class="swatch custom${BG_COLORS.includes(choice.bgColor) ? '' : ' on'}" title="${t('panel.text.customColor')}"${BG_COLORS.includes(choice.bgColor) ? '' : ` style="--c:${choice.bgColor}"`}>
-                <input type="color" id="bgColorPick" value="${choice.bgColor}" aria-label="${t('panel.text.customColor')}">
-              </label>
-              ${hexInputHtml('bgColorHex', choice.bgColor, t('color.hex'))}
+              ${colorMoreHtml({ on: !BG_COLORS.includes(choice.bgColor), color: choice.bgColor, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
+                picker: `<input type="color" id="bgColorPick" value="${choice.bgColor}" aria-label="${t('panel.text.customColor')}">`,
+                hex: hexInputHtml('bgColorHex', choice.bgColor, t('color.hex')) })}
             </div>
           </div>
           <div class="bg-colors check-colors"${choice.background === 'check-pastel' ? '' : ' hidden'}>
             <p class="bg-colors-label">${t('start.checkColor')}</p>
             <div class="swatches">
               ${CHECK_COLORS.map((c) => `<button type="button" class="swatch${c === choice.checkColor ? ' on' : ''}" style="--c:${c}" data-checkcolor="${c}" aria-label="${c}"></button>`).join('')}
-              <label class="swatch custom${CHECK_COLORS.includes(choice.checkColor) ? '' : ' on'}" title="${t('panel.text.customColor')}"${CHECK_COLORS.includes(choice.checkColor) ? '' : ` style="--c:${choice.checkColor}"`}>
-                <input type="color" id="checkColorPick" value="${choice.checkColor}" aria-label="${t('panel.text.customColor')}">
-              </label>
-              ${hexInputHtml('checkColorHex', choice.checkColor, t('color.hex'))}
+              ${colorMoreHtml({ on: !CHECK_COLORS.includes(choice.checkColor), color: choice.checkColor, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
+                picker: `<input type="color" id="checkColorPick" value="${choice.checkColor}" aria-label="${t('panel.text.customColor')}">`,
+                hex: hexInputHtml('checkColorHex', choice.checkColor, t('color.hex')) })}
             </div>
           </div>
           <button type="button" class="btn primary big" data-action="start">${t('start.go')}</button>
-          <button type="button" class="link-btn" data-action="restore">📂 ${t('start.restore')}</button>
+          <button type="button" class="link-btn" data-action="restore">${icon('restore', { size: 18 })}${t('start.restore')}</button>
         </div>
       </section>`;
   };

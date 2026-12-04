@@ -27,3 +27,43 @@ export function bindHexInput(input, onColor, current) {
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
   input.addEventListener('blur', () => { input.classList.remove('bad'); input.value = current().toUpperCase(); });
 }
+
+/**
+ * Nút ＋ "tự chọn màu" mở 1 bảng nhỏ: bảng chọn màu của máy + ô gõ mã #RRGGBB.
+ * picker / hex: HTML của 2 ô nhập (giữ id / data-… cũ để code xử lý màu không phải đổi).
+ */
+export const colorMoreHtml = ({ on = false, color = '', label, pickLabel, picker, hex }) => `
+  <span class="color-more">
+    <button type="button" class="swatch custom${on ? ' on' : ''}" data-colorpop aria-haspopup="true" aria-expanded="false" title="${label}" aria-label="${label}"${on && color ? ` style="--c:${color}"` : ''}></button>
+    <span class="color-pop" hidden>
+      <label class="color-pop-pick">${picker}<span>${pickLabel}</span></label>
+      ${hex}
+    </span>
+  </span>`;
+
+// Mở / đóng bảng nhỏ (gắn 1 lần cho cả app): bấm ＋ để mở, bấm ra ngoài hoặc Esc để đóng
+function closeAll(except) {
+  document.querySelectorAll('.color-pop:not([hidden])').forEach((p) => {
+    if (p === except) return;
+    p.hidden = true;
+    p.previousElementSibling?.setAttribute('aria-expanded', 'false');
+  });
+}
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest?.('[data-colorpop]');
+  if (btn) {
+    const pop = btn.nextElementSibling;
+    const open = pop.hidden;
+    closeAll(pop);
+    pop.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      // tràn mép phải màn hình → canh theo mép phải nút
+      pop.classList.remove('flip');
+      if (pop.getBoundingClientRect().right > window.innerWidth - 8) pop.classList.add('flip');
+    }
+    return;
+  }
+  if (!e.target.closest?.('.color-pop')) closeAll();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });

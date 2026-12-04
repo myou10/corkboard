@@ -1,6 +1,7 @@
 // Màn Xem (UI_DESIGN.md mục 3.3): ngắm bảng và tương tác.
 // - Chạm ảnh → lật xem ghi chú mặt sau.
 // - Chạm một việc trong thẻ mục tiêu → đánh dấu xong / bỏ đánh dấu. Xong hết → tem DONE + pháo giấy.
+import { icon } from '../ui/icons.js';
 import confetti from 'canvas-confetti';
 import { t } from '../i18n/index.js';
 import { getBoard, findItem, updateItem, lookOf } from '../store/boardState.js';
@@ -20,13 +21,13 @@ export function renderView(root, { go }) {
   root.innerHTML = `
     <section class="screen editor view">
       <header class="topbar">
-        <button type="button" class="icon-btn" data-action="back" title="${t('view.back')}" aria-label="${t('view.back')}">←</button>
+        <button type="button" class="icon-btn" data-action="back" title="${t('view.back')}" aria-label="${t('view.back')}">${icon('back')}</button>
         <span class="title"><span class="tt">${t('editor.title')}</span></span>
         <div class="mode" role="group">
           <button type="button" data-action="edit">${t('editor.mode.edit')}</button>
           <button type="button" class="on">${t('editor.mode.view')}</button>
         </div>
-        <button type="button" class="icon-btn" data-action="export" title="${t('editor.export')}" aria-label="${t('editor.export')}">⬇</button>
+        <button type="button" class="icon-btn" data-action="export" title="${t('editor.export')}" aria-label="${t('editor.export')}">${icon('export')}</button>
       </header>
       <div class="editor-body">
         <div class="wallwrap">

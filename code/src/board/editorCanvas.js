@@ -8,7 +8,7 @@ import { BOOTHS, slotPath } from './booths.js';
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
 const PINK = '#d4789b';
-const ROTATE_SIZE = 30; // nút xoay to hơn nút góc, có icon ↻ để dễ nhận ra
+const ROTATE_SIZE = 26; // nút xoay to hơn nút góc, có icon ↻ để dễ nhận ra
 const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 // Ảnh có thêm nút giữa cạnh: kéo để đổi kích thước khung (ảnh tự cắt cho vừa, không méo)
 const WITH_EDGES = [...CORNERS, 'top-center', 'middle-left', 'middle-right', 'bottom-center'];
@@ -48,7 +48,15 @@ function drawRotateIcon(ctx, shape) {
 }
 
 function styleAnchor(anchor) {
-  if (!anchor.hasName('rotater')) return;
+  if (!anchor.hasName('rotater')) {
+    // nút góc / cạnh nhỏ gọn, bóng nhẹ; vùng chạm rộng hơn hình vẽ để ngón tay vẫn dễ bấm
+    anchor.hitStrokeWidth(18);
+    anchor.shadowColor('#3d2f33');
+    anchor.shadowBlur(3);
+    anchor.shadowOpacity(0.18);
+    anchor.shadowOffsetY(1);
+    return;
+  }
   anchor.width(ROTATE_SIZE);
   anchor.height(ROTATE_SIZE);
   anchor.offsetX(ROTATE_SIZE / 2);
@@ -58,8 +66,8 @@ function styleAnchor(anchor) {
   anchor.strokeWidth(2);
   anchor.shadowColor('#3d2f33');
   anchor.shadowBlur(6);
-  anchor.shadowOpacity(0.25);
-  anchor.shadowOffsetY(2);
+  anchor.shadowOpacity(0.18);
+  anchor.shadowOffsetY(1);
   anchor.sceneFunc(drawRotateIcon);
 }
 
@@ -78,14 +86,13 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     rotationSnaps: [0, 90, 180, 270],
     flipEnabled: false, // kéo góc qua mặt bên kia không lật ngược vật (chữ bị ngược)
     rotationSnapTolerance: 4,
-    anchorSize: 18,
-    anchorCornerRadius: 9,
+    anchorSize: 12,
+    anchorCornerRadius: 6,
     anchorStroke: '#d4789b',
-    anchorStrokeWidth: 2,
+    anchorStrokeWidth: 1.5,
     anchorFill: '#fff',
     borderStroke: '#d4789b',
-    borderStrokeWidth: 2,
-    borderDash: [8, 6],
+    borderStrokeWidth: 1.25, // viền liền nét mảnh
     rotateAnchorOffset: 40,
     rotateAnchorCursor: 'grab',
     padding: 6,

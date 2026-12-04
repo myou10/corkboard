@@ -1,6 +1,7 @@
 /* Biến màu, font và thành phần dùng chung – xem docs/UI_DESIGN.md */
 :root {
-  --cream: #fff8f0;
+  --cream: #faf6f1; /* nền vỏ: trắng ấm như giấy */
+  --paper: #fffdfa; /* nền thanh, ngăn kéo, thẻ */
   --pink: #d4789b;
   --pink-dark: #b65f80;
   --pink-soft: #f6d3dc;
@@ -9,7 +10,8 @@
   --lav: #dcd3f2;
   --ink: #5b4a4f;
   --ink-muted: #7a666c; /* chữ phụ: nhạt hơn --ink nhưng vẫn đủ tương phản (≈5:1 trên nền trắng) */
-  --line: #eadbd3;
+  --line: #efe5de; /* viền mảnh, dịu */
+  --hover: #fdf0f3; /* nền hồng siêu nhạt khi trỏ chuột */
   --cork: #c9a27a;
   --wood: #d9b48a;
   --ui: 'Quicksand', system-ui, sans-serif;
@@ -32,15 +34,21 @@ button:disabled { cursor: not-allowed; }
 #app { height: 100dvh; display: flex; flex-direction: column; }
 .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 
-.btn { border: 0; border-radius: 14px; padding: 10px 16px; font-weight: 700; font-size: 14px; min-height: 44px; }
-.btn.primary { background: var(--pink); color: #fff; box-shadow: 0 3px 0 var(--pink-dark); }
-.btn.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--pink-dark); }
-.btn.ghost { background: #fff; border: 1px solid var(--line); }
+.btn { border: 0; border-radius: 14px; padding: 10px 16px; font-weight: 600; font-size: 14px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.15s, box-shadow 0.15s, transform 0.1s; }
+.btn.primary { background: var(--pink); color: #fff; box-shadow: 0 1px 2px rgba(91, 74, 79, 0.1), 0 4px 14px rgba(212, 120, 155, 0.28); }
+.btn.primary:hover { background: #cc6f93; }
+.btn.primary:active { transform: scale(0.98); box-shadow: 0 1px 2px rgba(91, 74, 79, 0.12); }
+.btn.ghost { background: var(--paper); border: 1px solid var(--line); }
+.btn.ghost:hover { background: var(--hover); }
 
 .icon-btn {
   width: 40px; height: 40px; flex: none;
-  border-radius: 12px; border: 1px solid var(--line); background: #fff;
-  font-size: 17px; display: grid; place-items: center;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--paper);
+  font-size: 17px; display: grid; place-items: center; transition: background 0.15s;
 }
+.icon-btn:hover:not(:disabled) { background: var(--hover); }
+/* icon SVG (Lucide) – xem ui/icons.js */
+svg.i { display: block; flex: none; }
 .icon-btn:disabled { opacity: 0.35; }
 .boot-loading { flex: 1; display: grid; place-items: center; font-size: 40px; color: var(--pink); }

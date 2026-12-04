@@ -18,7 +18,7 @@ import { FONT_GROUPS } from '../board/fonts.js';
 import { BOOTHS, BOOTH_GROUPS, PLAIN_BOOTH_IDS, BOOTH_COLORS, preloadBoothDecos } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
 import { VI_WORDS } from '../board/viWords.js';
-import { hexInputHtml, showHex, bindHexInput } from '../ui/hex.js';
+import { hexInputHtml, showHex, bindHexInput, colorMoreHtml } from '../ui/hex.js';
 import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
 import { boardLabels } from './labels.js';
@@ -30,27 +30,28 @@ import { convertItems } from '../board/layout.js';
 import { reshapeBoard, lookOf, setLook } from '../store/boardState.js';
 import { SUNLIGHT_STYLES } from '../board/sunlight.js';
 import { confirmDialog } from '../ui/confirmDialog.js';
+import { icon } from '../ui/icons.js';
 import { DRAPE_STYLES } from '../board/drape.js';
 import { resetHistory } from '../store/history.js';
 import { BOARD_STYLES, BACKGROUNDS, BG_COLORS, FRAME_COLORS, DEFAULT_BG_COLOR, CHECK_COLORS, DEFAULT_CHECK_COLOR, checkPreviewCss } from '../board/styles.js';
 import { parseHex } from '../ui/hex.js';
 
-const TOOLS = [
-  ['photo', '🖼️'],
-  ['booth', '📸'],
-  ['deco', '🎀'],
-  ['text', '🔤'],
-  ['goal', '🎯'],
-  ['look', '🎨'],
-  ['tpl', '🧩'],
-];
+const TOOLS = ['photo', 'booth', 'deco', 'text', 'goal', 'look', 'tpl'];
 let reopenPanel = null; // giữ ngăn đang mở khi vẽ lại màn (vd. sau khi đổi cỡ bảng)
 const WEEK = 7 * 24 * 3600 * 1000;
-const CAT_ICON = { all: '✨', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬',
+const CAT_ICON = { all: '', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬',
   'e-smile': '😊', 'e-people': '🙋', 'e-animal': '🐱', 'e-food': '🍓', 'e-travel': '✈️', 'e-activity': '🎉', 'e-object': '💡', 'e-symbol': '💯' };
 // tên chủ đề tiếng Anh – để tìm được bằng cả 2 thứ tiếng
 const CAT_EN = { pin: 'pins', washi: 'washi tape', sticker: 'cute stickers', note: 'notes paper', study: 'study school work', nature: 'nature weather', food: 'food drink', mood: 'feelings emotion', anim: 'animated gif',
   'e-smile': 'smileys emotion face', 'e-people': 'people body hand', 'e-animal': 'animals nature', 'e-food': 'food drink', 'e-travel': 'travel places', 'e-activity': 'activities events', 'e-object': 'objects', 'e-symbol': 'symbols' }; 
+
+// Hình nhỏ minh họa kiểu khung ảnh (thay cho câu giải thích dài)
+const framePv = (inner) => `<svg class="frame-pv" width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="1" y="1" width="18" height="20" rx="2" fill="#fff" stroke="currentColor" stroke-width="1.3"/>${inner}</svg>`;
+const FRAME_PV = {
+  polaroid: framePv('<rect x="3.5" y="3.5" width="13" height="11" rx="0.5" fill="#f3c6d3"/>'),
+  fit: framePv('<rect x="3.5" y="3.5" width="13" height="8.5" rx="0.5" fill="#f3c6d3"/>'),
+  plain: `<svg class="frame-pv" width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="1.5" y="3" width="17" height="15" rx="2" fill="#f3c6d3" stroke="currentColor" stroke-width="1.3"/></svg>`,
+};
 
 const isDesktop = () => window.matchMedia('(min-width: 768px)').matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -73,24 +74,24 @@ export function renderEditor(root, { go }) {
   root.innerHTML = `
     <section class="screen editor">
       <header class="topbar">
-        <button type="button" class="icon-btn" data-action="back" title="${t('editor.back')}" aria-label="${t('editor.back')}">←</button>
-        <button type="button" class="icon-btn" data-action="undo" title="${t('editor.undo')} (Ctrl+Z)" aria-label="${t('editor.undo')}">↶</button>
-        <button type="button" class="icon-btn" data-action="redo" title="${t('editor.redo')} (Ctrl+Y)" aria-label="${t('editor.redo')}">↷</button>
+        <button type="button" class="icon-btn" data-action="back" title="${t('editor.back')}" aria-label="${t('editor.back')}">${icon('back')}</button>
+        <button type="button" class="icon-btn" data-action="undo" title="${t('editor.undo')} (Ctrl+Z)" aria-label="${t('editor.undo')}">${icon('undo')}</button>
+        <button type="button" class="icon-btn" data-action="redo" title="${t('editor.redo')} (Ctrl+Y)" aria-label="${t('editor.redo')}">${icon('redo')}</button>
         <span class="title"><span class="tt">${t('editor.title')}</span><span class="saved" id="saved" aria-live="polite"></span></span>
         <div class="mode" role="group">
           <button type="button" class="on">${t('editor.mode.edit')}</button>
           <button type="button" data-action="view">${t('editor.mode.view')}</button>
         </div>
-        <button type="button" class="icon-btn" data-action="export" title="${t('editor.export')}" aria-label="${t('editor.export')}">⬇</button>
-        <button type="button" class="icon-btn" data-action="menu" title="${t('editor.menu')}" aria-label="${t('editor.menu')}" aria-haspopup="true" aria-expanded="false">⋯</button>
+        <button type="button" class="icon-btn" data-action="export" title="${t('editor.export')}" aria-label="${t('editor.export')}">${icon('export')}</button>
+        <button type="button" class="icon-btn" data-action="menu" title="${t('editor.menu')}" aria-label="${t('editor.menu')}" aria-haspopup="true" aria-expanded="false">${icon('menu')}</button>
         <div class="menu" id="menu" role="menu" hidden>
           <p class="menu-head">${t('menu.secData')}</p>
-          <button type="button" role="menuitem" data-action="backup"><span class="mi">💾</span><span class="mt"><b>${t('menu.backup')}</b><small id="lastBackupNote"></small></span></button>
-          <button type="button" role="menuitem" data-action="restore"><span class="mi">📂</span><span class="mt"><b>${t('menu.restore')}</b><small>${t('menu.restoreSub')}</small></span></button>
-          <button type="button" role="menuitem" data-action="new"><span class="mi">🆕</span><span class="mt"><b>${t('menu.new')}</b><small>${t('menu.newSub')}</small></span></button>
+          <button type="button" role="menuitem" data-action="backup"><span class="mi">${icon('backup')}</span><span class="mt"><b>${t('menu.backup')}</b><small id="lastBackupNote"></small></span></button>
+          <button type="button" role="menuitem" data-action="restore"><span class="mi">${icon('restore')}</span><span class="mt"><b>${t('menu.restore')}</b><small>${t('menu.restoreSub')}</small></span></button>
+          <button type="button" role="menuitem" data-action="new"><span class="mi">${icon('new')}</span><span class="mt"><b>${t('menu.new')}</b><small>${t('menu.newSub')}</small></span></button>
           <p class="menu-head">${t('menu.secSize')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secSize')}">
-            ${['phone', 'desktop'].map((r) => `<button type="button" data-action="ratio" data-ratio="${r}" class="${board.ratio === r ? 'on' : ''}" aria-pressed="${board.ratio === r}">${r === 'phone' ? '📱' : '💻'} ${t(`ratio.${r}`)}</button>`).join('')}
+            ${['phone', 'desktop'].map((r) => `<button type="button" data-action="ratio" data-ratio="${r}" class="${board.ratio === r ? 'on' : ''}" aria-pressed="${board.ratio === r}">${icon(r, { size: 16 })}${t(`ratio.${r}`)}</button>`).join('')}
           </div>
           <p class="menu-head">${t('menu.secLang')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secLang')}">
@@ -98,7 +99,7 @@ export function renderEditor(root, { go }) {
             <button type="button" data-action="lang" data-lang="en" class="${getLang() === 'en' ? 'on' : ''}" aria-pressed="${getLang() === 'en'}">English</button>
           </div>
           <div class="menu-sep"></div>
-          <button type="button" role="menuitem" data-action="credits" class="menu-small"><span class="mi">📜</span><span class="mt"><b>${t('menu.credits')}</b></span></button>
+          <button type="button" role="menuitem" data-action="credits" class="menu-small"><span class="mi">${icon('credits')}</span><span class="mt"><b>${t('menu.credits')}</b></span></button>
         </div>
       </header>
       <div class="editor-body">
@@ -106,27 +107,27 @@ export function renderEditor(root, { go }) {
           <div class="stage-host" id="stageHost"></div>
           <div class="empty-hint" id="emptyHint">${t('editor.empty')}</div>
           <div class="minibar" id="minibar" hidden>
-            <button type="button" class="mb-icon" data-action="front" title="${t('sel.front')}" aria-label="${t('sel.front')}">⬆</button>
-            <button type="button" class="mb-icon" data-action="back-layer" title="${t('sel.back')}" aria-label="${t('sel.back')}">⬇</button>
-            <button type="button" class="mb-icon" data-action="duplicate" title="${t('sel.duplicate')}" aria-label="${t('sel.duplicate')}">⧉</button>
-            <button type="button" class="mb-icon" data-action="over-drape" title="${t('sel.overDrape')}" aria-label="${t('sel.overDrape')}" aria-pressed="false">🎀</button>
-            <button type="button" class="mb-icon" data-action="lock" title="${t('sel.lock')}" aria-label="${t('sel.lock')}">🔒</button>
-            <button type="button" data-action="unlock" data-locked-only>🔓 ${t('sel.unlock')}</button>
-            <button type="button" data-action="note" data-only="photo" aria-label="${t('sel.note')}">📝<span class="mb-t"> ${t('sel.note')}</span></button>
-            <button type="button" data-action="frame" data-only="photo" aria-label="${t('sel.frame')}">🖼<span class="mb-t"> ${t('sel.frame')}</span></button>
-            <button type="button" data-action="slot" data-only="booth" aria-label="${t('sel.slot')}">📷<span class="mb-t"> ${t('sel.slot')}</span></button>
-            <button type="button" data-action="slot-edit" data-only="booth" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">🔍<span class="mb-t"> ${t('sel.slotEdit')}</span></button>
-            <button type="button" data-action="edit" data-only="text goal" aria-label="${t('sel.edit')}">✏️<span class="mb-t"> ${t('sel.edit')}</span></button>
-            <button type="button" class="mb-icon" data-action="delete" title="${t('sel.delete')}" aria-label="${t('sel.delete')}">🗑</button>
+            <button type="button" class="mb-icon" data-action="front" title="${t('sel.front')}" aria-label="${t('sel.front')}">${icon('front', { size: 18 })}</button>
+            <button type="button" class="mb-icon" data-action="back-layer" title="${t('sel.back')}" aria-label="${t('sel.back')}">${icon('back-layer', { size: 18 })}</button>
+            <button type="button" class="mb-icon" data-action="duplicate" title="${t('sel.duplicate')}" aria-label="${t('sel.duplicate')}">${icon('duplicate', { size: 18 })}</button>
+            <button type="button" class="mb-icon" data-action="over-drape" title="${t('sel.overDrape')}" aria-label="${t('sel.overDrape')}" aria-pressed="false">${icon('over-drape', { size: 18 })}</button>
+            <button type="button" class="mb-icon" data-action="lock" title="${t('sel.lock')}" aria-label="${t('sel.lock')}">${icon('lock', { size: 18 })}</button>
+            <button type="button" data-action="unlock" data-locked-only>${icon('unlock', { size: 18 })}<span class="mb-t">${t('sel.unlock')}</span></button>
+            <button type="button" data-action="note" data-only="photo" aria-label="${t('sel.note')}">${icon('note', { size: 18 })}<span class="mb-t">${t('sel.note')}</span></button>
+            <button type="button" data-action="frame" data-only="photo" aria-label="${t('sel.frame')}">${icon('frame', { size: 18 })}<span class="mb-t">${t('sel.frame')}</span></button>
+            <button type="button" data-action="slot" data-only="booth" aria-label="${t('sel.slot')}">${icon('slot', { size: 18 })}<span class="mb-t">${t('sel.slot')}</span></button>
+            <button type="button" data-action="slot-edit" data-only="booth" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">${icon('slot-edit', { size: 18 })}<span class="mb-t">${t('sel.slotEdit')}</span></button>
+            <button type="button" data-action="edit" data-only="text goal" aria-label="${t('sel.edit')}">${icon('edit', { size: 18 })}<span class="mb-t">${t('sel.edit')}</span></button>
+            <button type="button" class="mb-icon" data-action="delete" title="${t('sel.delete')}" aria-label="${t('sel.delete')}">${icon('delete', { size: 18 })}</button>
           </div>
           <div class="slotbar" id="slotbar" hidden>
             <span class="slotbar-tip">${t('slot.tip')}</span>
             <div class="slotbar-row">
-              <button type="button" data-action="slot-zoom-out" aria-label="${t('slot.zoomOut')}">−</button>
+              <button type="button" data-action="slot-zoom-out" aria-label="${t('slot.zoomOut')}">${icon('minus', { size: 18 })}</button>
               <input type="range" id="slotZoom" min="1" max="4" step="0.01" value="1" aria-label="${t('slot.zoom')}">
-              <button type="button" data-action="slot-zoom-in" aria-label="${t('slot.zoomIn')}">＋</button>
-              <button type="button" data-action="slot-replace">🔄 ${t('slot.replace')}</button>
-              <button type="button" data-action="slot-done" class="done">✓ ${t('slot.done')}</button>
+              <button type="button" data-action="slot-zoom-in" aria-label="${t('slot.zoomIn')}">${icon('plus', { size: 18 })}</button>
+              <button type="button" data-action="slot-replace">${icon('replace', { size: 16 })}${t('slot.replace')}</button>
+              <button type="button" data-action="slot-done" class="done">${icon('check', { size: 16 })}${t('slot.done')}</button>
             </div>
           </div>
         </div>
@@ -136,14 +137,12 @@ export function renderEditor(root, { go }) {
             <h3>${t('panel.photo.title')}</h3>
             <label class="upload" id="uploadLabel">
               <input type="file" accept="image/*" multiple hidden id="fileInput">
-              <span class="upload-main">📷 ${t('panel.photo.pick')}</span>
+              <span class="upload-main">${icon('slot')}${t('panel.photo.pick')}</span>
               <span class="upload-sub">${t('panel.photo.privacy')}</span>
             </label>
             <p class="panel-label">${t('panel.photo.frame')}</p>
-            <div class="chips" data-chips="frame">
-              <button type="button" class="chip on" data-value="polaroid">${t('frame.polaroid')}</button>
-              <button type="button" class="chip" data-value="fit">${t('frame.fit')}</button>
-              <button type="button" class="chip" data-value="plain">${t('frame.plain')}</button>
+            <div class="chips frame-chips" data-chips="frame">
+              ${['polaroid', 'fit', 'plain'].map((f) => `<button type="button" class="chip${f === 'polaroid' ? ' on' : ''}" data-value="${f}">${FRAME_PV[f]}${t(`frame.${f}`)}</button>`).join('')}
             </div>
             <p class="panel-hint">${t('panel.photo.frameHint')}</p>
           </section>
@@ -166,10 +165,10 @@ export function renderEditor(root, { go }) {
           </section>
           <section class="panel" data-panel="deco">
             <h3>${t('panel.deco.title')}</h3>
-            <input type="search" id="decoSearch" class="field deco-search" placeholder="🔍 ${t('deco.searchPh')}" aria-label="${t('deco.search')}" autocomplete="off">
+            <input type="search" id="decoSearch" class="field deco-search" placeholder="${t('deco.searchPh')}" aria-label="${t('deco.search')}" autocomplete="off">
             <div class="chips cat-row" data-chips="cat">
               ${['all', ...STICKER_CATS]
-                .map((c) => `<button type="button" class="chip${c === 'all' ? ' on' : ''}" data-value="${c}">${CAT_ICON[c]} ${t(`cat.${c}`)}</button>`)
+                .map((c) => `<button type="button" class="chip${c === 'all' ? ' on' : ''}" data-value="${c}">${`${CAT_ICON[c]} ${t(`cat.${c}`)}`.trim()}</button>`)
                 .join('')}
             </div>
             <div id="decoGrid"></div>
@@ -180,7 +179,7 @@ export function renderEditor(root, { go }) {
             <p class="panel-label">${t('panel.text.font')}</p>
             <div class="chips font-cats" data-chips="fontcat">
               ${['all', ...FONT_GROUPS]
-                .map((g) => `<button type="button" class="chip${g === 'all' ? ' on' : ''}" data-value="${g}">${g === 'all' ? `✨ ${t('cat.all')}` : t(`fontg.${g}`)}</button>`)
+                .map((g) => `<button type="button" class="chip${g === 'all' ? ' on' : ''}" data-value="${g}">${g === 'all' ? t('cat.all') : t(`fontg.${g}`)}</button>`)
                 .join('')}
             </div>
             <div class="font-box">
@@ -207,12 +206,11 @@ export function renderEditor(root, { go }) {
             <p class="panel-label">${t('panel.text.color')}</p>
             <div class="swatches">
               ${TEXT_COLORS.map((c) => `<button type="button" class="swatch" data-color="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}
-              <label class="swatch custom" title="${t('panel.text.customColor')}">
-                <input type="color" id="textColorPick" value="#d4789b" aria-label="${t('panel.text.customColor')}">
-              </label>
-              ${hexInputHtml('textColorHex', TEXT_COLORS[0], t('color.hex'))}
+              ${colorMoreHtml({ label: t('panel.text.customColor'), pickLabel: t('color.pick'),
+                picker: `<input type="color" id="textColorPick" value="#d4789b" aria-label="${t('panel.text.customColor')}">`,
+                hex: hexInputHtml('textColorHex', TEXT_COLORS[0], t('color.hex')) })}
             </div>
-            <button type="button" class="btn primary wide" data-action="add-text" id="addTextBtn">＋ ${t('panel.text.add')}</button>
+            <button type="button" class="btn primary wide" data-action="add-text" id="addTextBtn">${icon('plus', { size: 18 })}${t('panel.text.add')}</button>
           </section>
           <section class="panel" data-panel="look">
             <h3>${t('panel.look.title')}</h3>
@@ -228,20 +226,20 @@ export function renderEditor(root, { go }) {
             <input id="goalName" class="field" maxlength="120" placeholder="${t('panel.goal.namePh')}">
             <p class="panel-label">${t('panel.goal.rows')}</p>
             <div class="goal-rows" id="goalRows"></div>
-            <button type="button" class="btn ghost wide" data-action="goal-add-row">＋ ${t('panel.goal.addRow')}</button>
-            <button type="button" class="btn primary wide" data-action="add-goal" id="addGoalBtn">＋ ${t('panel.goal.add')}</button>
+            <button type="button" class="btn ghost wide" data-action="goal-add-row">${icon('plus', { size: 18 })}${t('panel.goal.addRow')}</button>
+            <button type="button" class="btn primary wide" data-action="add-goal" id="addGoalBtn">${icon('plus', { size: 18 })}${t('panel.goal.add')}</button>
             <p class="panel-hint">${t('panel.goal.hint')}</p>
           </section>
         </aside>
         <nav class="toolbar">
           ${TOOLS.map(
-            ([k, ic]) => `<button type="button" class="tool" data-tool="${k}" aria-pressed="false" title="${t(`tool.${k}`)}"><span class="ic">${ic}</span><span class="lbl">${t(`tool.${k}`)}</span><span class="lbl-short">${t(`toolShort.${k}`)}</span></button>`,
+            (k) => `<button type="button" class="tool" data-tool="${k}" aria-pressed="false" title="${t(`tool.${k}`)}"><span class="ic">${icon(k, { size: 22 })}</span><span class="lbl">${t(`tool.${k}`)}</span><span class="lbl-short">${t(`toolShort.${k}`)}</span></button>`,
           ).join('')}
         </nav>
       </div>
       <dialog class="dialog" id="noteDialog">
         <form method="dialog">
-          <h3>📝 ${t('note.title')}</h3>
+          <h3>${t('note.title')}</h3>
           <p class="panel-hint">${t('note.hint')}</p>
           <textarea id="noteText" class="text-input" rows="4" maxlength="500" placeholder="${t('note.placeholder')}"></textarea>
           <label class="panel-label" for="noteDate">${t('note.date')}</label>
@@ -473,7 +471,7 @@ export function renderEditor(root, { go }) {
   async function addPhotos(files) {
     const label = $('#uploadLabel');
     label.classList.add('busy');
-    label.querySelector('.upload-main').textContent = `⏳ ${t('panel.photo.busy')}`;
+    label.querySelector('.upload-main').textContent = `${t('panel.photo.busy')}…`;
     let failed = 0;
     for (const file of files) {
       try {
@@ -490,7 +488,7 @@ export function renderEditor(root, { go }) {
       }
     }
     label.classList.remove('busy');
-    label.querySelector('.upload-main').textContent = `📷 ${t('panel.photo.pick')}`;
+    label.querySelector('.upload-main').innerHTML = `${icon('slot')}${t('panel.photo.pick')}`;
     if (failed) toast(t('toast.imgError'), 'error');
   }
 
@@ -583,7 +581,7 @@ export function renderEditor(root, { go }) {
     const style = id ? item : textStyle;
     textInput.value = id ? item.text : '';
     $('#textTitle').textContent = t(id ? 'panel.text.editTitle' : 'panel.text.title');
-    $('#addTextBtn').textContent = `＋ ${t(id ? 'panel.text.addNew' : 'panel.text.add')}`;
+    $('#addTextBtn').innerHTML = `${icon('plus', { size: 18 })}${t(id ? 'panel.text.addNew' : 'panel.text.add')}`;
     showTextStyle(style);
   }
 
@@ -664,7 +662,7 @@ export function renderEditor(root, { go }) {
         (r, i) => `<div class="goal-row" data-row="${i}">
           <input type="checkbox" class="goal-check" ${r.done ? 'checked' : ''} aria-label="${esc(t('panel.goal.doneLabel'))}">
           <input type="text" class="field goal-row-input" maxlength="120" value="${esc(r.text)}" placeholder="${esc(t('panel.goal.rowPh'))}">
-          <button type="button" class="icon-btn small" data-action="goal-del-row" aria-label="${esc(t('sel.delete'))}">✕</button>
+          <button type="button" class="icon-btn small" data-action="goal-del-row" aria-label="${esc(t('sel.delete'))}">${icon('close', { size: 16 })}</button>
         </div>`,
       )
       .join('');
@@ -678,7 +676,7 @@ export function renderEditor(root, { go }) {
     goalSyncedId = id;
     goalName.value = goalSource().title;
     $('#goalHeading').textContent = t(id ? 'panel.goal.editTitle' : 'panel.goal.title');
-    $('#addGoalBtn').textContent = `＋ ${t(id ? 'panel.goal.addNew' : 'panel.goal.add')}`;
+    $('#addGoalBtn').innerHTML = `${icon('plus', { size: 18 })}${t(id ? 'panel.goal.addNew' : 'panel.goal.add')}`;
     drawGoalRows();
   }
 
@@ -882,7 +880,7 @@ export function renderEditor(root, { go }) {
   const savedEl = $('#saved');
   let savedTimer;
   const onSaved = () => {
-    savedEl.textContent = `✓ ${t('save.ok')}`;
+    savedEl.innerHTML = `${icon('check', { size: 14, stroke: 2 })}${t('save.ok')}`;
     savedEl.classList.add('show');
     clearTimeout(savedTimer);
     savedTimer = setTimeout(() => savedEl.classList.remove('show'), 2000);
@@ -1022,7 +1020,7 @@ export function renderEditor(root, { go }) {
           const next = FRAMES[(FRAMES.indexOf(item.frame) + 1) % FRAMES.length];
           commit(() => updateItem(sel, { frame: next, box: undefined }));
           syncFrameChips();
-          toast(`🖼 ${t(`frame.${next}`)}`);
+          toast(t(`frame.${next}`));
         }
         return;
       }
@@ -1271,10 +1269,9 @@ function lookPanelHtml(board) {
     <div class="swatches">
       ${withDefault ? `<button type="button" class="swatch frame-default${current ? '' : ' on'}" data-action="look" data-look="${key}" data-v="" title="${t('start.frameDefault')}" aria-label="${t('start.frameDefault')}"></button>` : ''}
       ${list.map((c) => `<button type="button" class="swatch${c === current ? ' on' : ''}" style="--c:${c}" data-action="look" data-look="${key}" data-v="${c}" aria-label="${c}"></button>`).join('')}
-      <label class="swatch custom${current && !list.includes(current) ? ' on' : ''}" title="${t('panel.text.customColor')}"${current && !list.includes(current) ? ` style="--c:${current}"` : ''}>
-        <input type="color" data-look-color="${key}" value="${current || list[0]}" aria-label="${t('panel.text.customColor')}">
-      </label>
-      <input type="text" class="hex-input" data-look-color="${key}" value="${(current || '').toUpperCase()}" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#RRGGBB" aria-label="${t('color.hex')}" title="${t('color.hex')}">
+      ${colorMoreHtml({ on: !!current && !list.includes(current), color: current, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
+        picker: `<input type="color" data-look-color="${key}" value="${current || list[0]}" aria-label="${t('panel.text.customColor')}">`,
+        hex: `<input type="text" class="hex-input" data-look-color="${key}" value="${(current || '').toUpperCase()}" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#RRGGBB" aria-label="${t('color.hex')}" title="${t('color.hex')}">` })}
     </div>`;
   return `
     <p class="panel-label">${t('start.step.board')}</p>

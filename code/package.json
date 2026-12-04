@@ -56,7 +56,8 @@
     "canvas-confetti": "^1.9.4",
     "gifuct-js": "^2.1.2",
     "idb-keyval": "^6.3.0",
-    "konva": "^10.12.0"
+    "konva": "^10.12.0",
+    "lucide": "^1.87.0"
   },
   "devDependencies": {
     "vite": "^8.4.1"

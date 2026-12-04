@@ -16,7 +16,7 @@ export function openExportDialog(board, { labels }) {
   const dlg = document.createElement('dialog');
   dlg.className = `dialog export-dialog ratio-${board.ratio}`;
   dlg.innerHTML = `
-    <h3>⬇ ${t('export.title')}</h3>
+    <h3>${t('export.title')}</h3>
     <p class="panel-label">${t('export.size')}</p>
     <div class="chips" data-chips="size">
       ${sizes.map((s, i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-size="${i}">${esc(s.label)}</button>`).join('')}
