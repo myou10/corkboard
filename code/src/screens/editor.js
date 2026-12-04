@@ -29,7 +29,7 @@ import { convertItems } from '../board/layout.js';
 import { reshapeBoard, setSunlight, setDrape } from '../store/boardState.js';
 import { DRAPE_STYLES } from '../board/drape.js';
 import { resetHistory } from '../store/history.js';
-import { BOARD_STYLES, BACKGROUNDS, BG_COLORS, FRAME_COLORS, DEFAULT_BG_COLOR } from '../board/styles.js';
+import { BOARD_STYLES, BACKGROUNDS, BG_COLORS, FRAME_COLORS, DEFAULT_BG_COLOR, CHECK_COLORS, DEFAULT_CHECK_COLOR, checkPreviewCss } from '../board/styles.js';
 import { parseHex } from '../ui/hex.js';
 
 const TOOLS = [
@@ -670,7 +670,8 @@ export function renderEditor(root, { go }) {
   function applyLook(patch) {
     const next = { ...board, ...patch };
     if (next.background === 'plain' && !next.bgColor) next.bgColor = DEFAULT_BG_COLOR;
-    if (['boardStyle', 'background', 'bgColor', 'frameColor'].every((k) => (next[k] || '') === (board[k] || ''))) return;
+    if (next.background === 'check-pastel' && !next.checkColor) next.checkColor = DEFAULT_CHECK_COLOR;
+    if (['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor'].every((k) => (next[k] || '') === (board[k] || ''))) return;
     reshapeBoard(next, board.items);
     reopenPanel = 'look';
     go('editor');
@@ -1045,7 +1046,7 @@ function lookPanelHtml(board) {
   const opts = (key, list, prefix) => `
     <div class="opts" style="--n:${list.length}">
       ${list.map((v) => `<button type="button" class="opt${board[key] === v ? ' on' : ''}" data-action="look" data-look="${key}" data-v="${v}" aria-pressed="${board[key] === v}">
-        <span class="pv pv-${prefix}-${v}"${key === 'background' && v === 'plain' ? ` style="background:${board.bgColor || DEFAULT_BG_COLOR}"` : ''}${key === 'boardStyle' && board.frameColor ? ` style="border-color:${board.frameColor}"` : ''}></span>${t(`${prefix}.${v}`)}
+        <span class="pv pv-${prefix}-${v}"${key === 'background' && v === 'plain' ? ` style="background:${board.bgColor || DEFAULT_BG_COLOR}"` : ''}${key === 'background' && v === 'check-pastel' ? ` style="background:${checkPreviewCss(board.checkColor || DEFAULT_CHECK_COLOR)}"` : ''}${key === 'boardStyle' && board.frameColor ? ` style="border-color:${board.frameColor}"` : ''}></span>${t(`${prefix}.${v}`)}
       </button>`).join('')}
     </div>`;
   const swatches = (key, list, current, withDefault) => `
@@ -1065,5 +1066,6 @@ function lookPanelHtml(board) {
     <p class="panel-label">${t('start.step.bg')}</p>
     ${opts('background', BACKGROUNDS, 'bg')}
     ${board.background === 'plain' ? `<p class="panel-label">${t('start.bgColor')}</p>${swatches('bgColor', BG_COLORS, board.bgColor || DEFAULT_BG_COLOR, false)}` : ''}
+    ${board.background === 'check-pastel' ? `<p class="panel-label">${t('start.checkColor')}</p>${swatches('checkColor', CHECK_COLORS, board.checkColor || DEFAULT_CHECK_COLOR, false)}` : ''}
     <p class="panel-hint">${t('panel.look.hint')}</p>`;
 }

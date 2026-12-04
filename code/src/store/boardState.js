@@ -7,11 +7,12 @@ const listeners = new Set();
 export const newId = (prefix) =>
   `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-const setupOf = ({ ratio, boardStyle, background, bgColor, frameColor }) => ({
+const setupOf = ({ ratio, boardStyle, background, bgColor, checkColor, frameColor }) => ({
   ratio,
   boardStyle,
   background,
   ...(background === 'plain' && bgColor ? { bgColor } : {}),
+  ...(background === 'check-pastel' && checkColor ? { checkColor } : {}),
   ...(frameColor ? { frameColor } : {}),
 });
 
@@ -30,7 +31,7 @@ export function newBoard(setup, items = []) {
 
 /** Thay kiểu bảng / nền / viền / tỷ lệ và toàn bộ vật, giữ nguyên id bảng (đổi cỡ, đổi mẫu). */
 export function reshapeBoard(setup, items) {
-  for (const k of ['bgColor', 'frameColor']) delete current[k];
+  for (const k of ['bgColor', 'checkColor', 'frameColor']) delete current[k];
   Object.assign(current, setupOf(setup));
   current.items = items;
   changed();

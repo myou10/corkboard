@@ -64,13 +64,14 @@ export function stripeTile() {
   return c;
 }
 
-export function checkTile() {
+export function checkTile(color = '#f6d3dc') {
   const band = 66;
   const c = makeCanvas(band * 2, band * 2);
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#fffaf6';
   ctx.fillRect(0, 0, band * 2, band * 2);
-  ctx.fillStyle = 'rgba(246,211,220,0.55)';
+  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = color;
   ctx.fillRect(0, 0, band * 2, band); // dải ngang
   ctx.fillRect(0, 0, band, band * 2); // dải dọc (chỗ giao nhau đậm hơn)
   return c;

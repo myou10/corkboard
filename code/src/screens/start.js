@@ -1,6 +1,6 @@
 // Màn Bắt đầu: chọn tỷ lệ → kiểu bảng → nền (UI_DESIGN.md mục 3.1).
 import { t, getLang, setLang } from '../i18n/index.js';
-import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP, BG_COLORS, FRAME_COLORS } from '../board/styles.js';
+import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP, BG_COLORS, FRAME_COLORS, CHECK_COLORS, checkPreviewCss } from '../board/styles.js';
 import { getBoard, newBoard } from '../store/boardState.js';
 import { resetHistory } from '../store/history.js';
 import { pickAndRestore } from '../ui/restore.js';
@@ -19,7 +19,7 @@ export function renderStart(root, { go }) {
       ${keys
         .map(
           (k) => `<button type="button" class="opt${choice[group] === k ? ' on' : ''}" data-value="${k}" aria-pressed="${choice[group] === k}">
-            <span class="pv ${previewClass}-${k}"${group === 'background' && k === 'plain' ? ` style="background:${choice.bgColor}"` : ''}${group === 'boardStyle' && choice.frameColor ? ` style="border-color:${choice.frameColor}"` : ''}></span>${t(`${labelPrefix}.${k}`)}
+            <span class="pv ${previewClass}-${k}"${group === 'background' && k === 'plain' ? ` style="background:${choice.bgColor}"` : ''}${group === 'background' && k === 'check-pastel' ? ` style="background:${checkPreviewCss(choice.checkColor)}"` : ''}${group === 'boardStyle' && choice.frameColor ? ` style="border-color:${choice.frameColor}"` : ''}></span>${t(`${labelPrefix}.${k}`)}
           </button>`,
         )
         .join('')}
@@ -72,6 +72,16 @@ export function renderStart(root, { go }) {
               ${hexInputHtml('bgColorHex', choice.bgColor, t('color.hex'))}
             </div>
           </div>
+          <div class="bg-colors check-colors"${choice.background === 'check-pastel' ? '' : ' hidden'}>
+            <p class="bg-colors-label">${t('start.checkColor')}</p>
+            <div class="swatches">
+              ${CHECK_COLORS.map((c) => `<button type="button" class="swatch${c === choice.checkColor ? ' on' : ''}" style="--c:${c}" data-checkcolor="${c}" aria-label="${c}"></button>`).join('')}
+              <label class="swatch custom${CHECK_COLORS.includes(choice.checkColor) ? '' : ' on'}" title="${t('panel.text.customColor')}"${CHECK_COLORS.includes(choice.checkColor) ? '' : ` style="--c:${choice.checkColor}"`}>
+                <input type="color" id="checkColorPick" value="${choice.checkColor}" aria-label="${t('panel.text.customColor')}">
+              </label>
+              ${hexInputHtml('checkColorHex', choice.checkColor, t('color.hex'))}
+            </div>
+          </div>
           <button type="button" class="btn primary big" data-action="start">${t('start.go')}</button>
           <button type="button" class="link-btn" data-action="restore">📂 ${t('start.restore')}</button>
         </div>
@@ -82,6 +92,8 @@ export function renderStart(root, { go }) {
   const bindHex = () => {
     const el = root.querySelector('#bgColorHex');
     if (el) bindHexInput(el, (c) => setBgColor(c, !BG_COLORS.includes(c)), () => choice.bgColor);
+    const ck = root.querySelector('#checkColorHex');
+    if (ck) bindHexInput(ck, (c) => setCheckColor(c, !CHECK_COLORS.includes(c)), () => choice.checkColor);
     const fr = root.querySelector('#frameColorHex');
     if (fr) bindHexInput(fr, (c) => setFrameColor(c, !FRAME_COLORS.includes(c)), () => choice.frameColor);
   };
@@ -109,6 +121,19 @@ export function renderStart(root, { go }) {
     if (pick && document.activeElement !== pick) pick.value = c;
     showHex(root.querySelector('#bgColorHex'), c);
   };
+  // Đổi màu nền caro
+  const setCheckColor = (c, custom) => {
+    choice.checkColor = c;
+    root.querySelector('.pv-bg-check-pastel')?.style.setProperty('background', checkPreviewCss(c));
+    root.querySelectorAll('.check-colors .swatch').forEach((s) => {
+      s.classList.toggle('on', custom ? s.classList.contains('custom') : s.dataset.checkcolor === c);
+    });
+    const cust = root.querySelector('.check-colors .swatch.custom');
+    if (cust) { if (custom) cust.style.setProperty('--c', c); else cust.style.removeProperty('--c'); }
+    const pick = root.querySelector('#checkColorPick');
+    if (pick && document.activeElement !== pick) pick.value = c;
+    showHex(root.querySelector('#checkColorHex'), c);
+  };
   // Đổi màu viền khung: '' = viền mặc định (gỗ / trắng)
   const setFrameColor = (c, custom) => {
     choice.frameColor = c;
@@ -128,12 +153,15 @@ export function renderStart(root, { go }) {
 
   root.oninput = (e) => {
     if (e.target.id === 'bgColorPick') setBgColor(e.target.value.toLowerCase(), true);
+    if (e.target.id === 'checkColorPick') setCheckColor(e.target.value.toLowerCase(), true);
     if (e.target.id === 'frameColorPick') setFrameColor(e.target.value.toLowerCase(), true);
   };
 
   root.onclick = (e) => {
     const sw = e.target.closest('[data-bgcolor]');
     if (sw) { setBgColor(sw.dataset.bgcolor, false); return; }
+    const csw = e.target.closest('[data-checkcolor]');
+    if (csw) { setCheckColor(csw.dataset.checkcolor, false); return; }
     const tpl = e.target.closest('[data-template]');
     if (tpl) {
       if (getBoard() && !confirm(t('start.replaceConfirm'))) return;
@@ -156,6 +184,7 @@ export function renderStart(root, { go }) {
       if (opt.parentElement.dataset.group === 'ratio') drawTemplates();
       if (opt.parentElement.dataset.group === 'background') {
         root.querySelector('.plain-colors').hidden = opt.dataset.value !== 'plain';
+        root.querySelector('.check-colors').hidden = opt.dataset.value !== 'check-pastel';
       }
       return;
     }

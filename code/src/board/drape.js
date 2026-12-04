@@ -1,14 +1,14 @@
 // Rèm treo và mái che cho khung bảng (vẽ bằng code, không dùng ảnh).
 // Nằm trên đồ trang trí (rèm che mép bảng như thật) nhưng dưới lớp bóng nắng; không nhận chạm
 // → vẫn kéo / chọn được đồ nằm dưới rèm.
-// Kiểu: rèm hồng in nơ (diềm ren trắng), rèm caro hồng, mái caro đỏ, mái caro hồng.
+// Kiểu: rèm hồng trơn buộc nơ to (diềm ren trắng), rèm caro hồng, mái caro đỏ, mái caro hồng.
 import Konva from 'konva';
 import { boardRects } from './styles.js';
 
 export const DRAPE_STYLES = ['curtain-bow', 'curtain-gingham', 'awning-red', 'awning-pink'];
 
 const LOOK = {
-  'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', ink: '#ef9fb6', print: 'bow' },
+  'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', ink: '#ef9fb6', print: 'none', bigBow: true },
   'curtain-gingham': { kind: 'curtain', bg: '#ffffff', ink: '#f2a3ba', print: 'gingham' },
   'awning-red': { kind: 'awning', bg: '#ffffff', ink: '#c8303d', print: 'gingham' },
   'awning-pink': { kind: 'awning', bg: '#ffffff', ink: '#f08fab', print: 'gingham' },
@@ -59,12 +59,11 @@ function printTile(look) {
   const key = `${look.print}-${look.bg}-${look.ink}`;
   if (tiles.has(key)) return tiles.get(key);
   let t;
-  if (look.print === 'bow') {
-    const [c, x] = tile(120);
+  if (look.print === 'none') {
+    // vải trơn
+    const [c, x] = tile(8);
     x.fillStyle = look.bg;
-    x.fillRect(0, 0, 120, 120);
-    bow(x, 30, 32, 13, look.ink, { rot: -0.25 });
-    bow(x, 90, 92, 13, look.ink, { rot: 0.3 });
+    x.fillRect(0, 0, 8, 8);
     t = c;
   } else {
     const [c, x] = tile(40);
@@ -153,10 +152,11 @@ function drawCurtain(c, O, m, look, H) {
     c.fillRect(O.x - m * 0.2, O.y - m * 0.1, O.w * 0.4 + m * 0.3, bottom - O.y + m * 0.2);
     curtainFolds(c, O, m, bottom);
     c.restore();
-    // dây buộc + nơ
+    // dây buộc + nơ (rèm nơ: nơ to hơn)
+    const bs = look.bigBow ? 0.08 : 0.045;
     c.save();
     c.strokeStyle = '#f7b6c8';
-    c.lineWidth = m * 0.012;
+    c.lineWidth = m * (look.bigBow ? 0.018 : 0.012);
     c.beginPath();
     c.moveTo(O.x - m * 0.035, tieY);
     c.quadraticCurveTo(O.x + m * 0.01, tieY + m * 0.015, O.x + m * 0.065, tieY);
@@ -165,8 +165,8 @@ function drawCurtain(c, O, m, look, H) {
     c.save();
     c.shadowColor = 'rgba(80,40,55,0.3)';
     c.shadowBlur = m * 0.01;
-    bow(c, O.x + m * 0.015, tieY, m * 0.045, '#f4a6bd', { fill: true });
-    bow(c, O.x + m * 0.015, tieY, m * 0.03, '#ffffff', { fill: false });
+    bow(c, O.x + m * 0.015, tieY, m * bs, '#f4a6bd', { fill: true });
+    bow(c, O.x + m * 0.015, tieY, m * bs * 0.67, '#ffffff', { fill: false });
     c.restore();
     c.restore();
   }
@@ -226,8 +226,8 @@ function drawValance(c, O, m, look, pat) {
     c.arc(x, ly + r * 0.35, r * 0.3, 0, Math.PI * 2);
   }
   c.fill();
-  // nơ hồng dọc diềm
-  const nb = Math.max(3, Math.round((x1 - x0) / (m * 0.28)));
+  // nơ hồng dọc diềm (rèm nơ: diềm trơn, nơ chỉ ở 2 bên)
+  const nb = look.bigBow ? 0 : Math.max(3, Math.round((x1 - x0) / (m * 0.28)));
   for (let i = 0; i < nb; i++) {
     const bx = x0 + ((x1 - x0) * (i + 0.5)) / nb;
     bow(c, bx, y0 + h * 0.45, m * 0.022, '#ef8fab', { fill: true });

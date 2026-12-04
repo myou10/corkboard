@@ -9,6 +9,7 @@
   "start.step.board": "Kiểu bảng",
   "start.step.bg": "Nền xung quanh",
   "start.bgColor": "Màu nền (bấm ＋ để chọn màu bất kỳ)",
+  "start.checkColor": "Màu caro (bấm ＋ để chọn màu bất kỳ)",
   "start.frameColor": "Màu viền khung (bấm ＋ để chọn màu bất kỳ)",
   "start.frameDefault": "Viền mặc định",
   "color.hex": "Gõ mã màu, ví dụ #F7B6C8",

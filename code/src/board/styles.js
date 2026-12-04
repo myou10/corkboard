@@ -31,7 +31,13 @@ export const BACKGROUNDS = ['stripe-pastel', 'check-pastel', 'plain'];
 export const BG_COLORS = ['#fbeff2', '#fde2e4', '#fff1e6', '#fff8dc', '#e8f5e9', '#e0f2f1', '#e3f2fd', '#ede7f6', '#f5f5f5', '#ffffff', '#3b3a4a', '#1f2a44'];
 export const DEFAULT_BG_COLOR = BG_COLORS[0];
 
+// Màu kẻ cho nền caro (đậm hơn nền trơn vì vẽ mờ 55% trên nền kem)
+export const CHECK_COLORS = ['#f6d3dc', '#f4a6bd', '#e8697d', '#c8303d', '#f7c59f', '#e8c766', '#b8dcc6', '#6fbf95', '#a9cdec', '#5b8fd6', '#d9c2f0', '#9a7fd1', '#c9b8a6', '#3b3a4a'];
+export const DEFAULT_CHECK_COLOR = CHECK_COLORS[0];
+/** Nền xem trước (CSS) của nền caro theo màu. */
+export const checkPreviewCss = (c) => `repeating-linear-gradient(0deg, ${c}b3 0 7px, transparent 7px 14px), repeating-linear-gradient(90deg, ${c}b3 0 7px, transparent 7px 14px), #fff`;
+
 // Màu viền khung bảng (khung tranh có gờ). '' = viền mặc định của kiểu bảng (gỗ / trắng).
 export const FRAME_COLORS = ['#f4b8c8', '#ffffff', '#f3e6d3', '#e8c766', '#b8dcc6', '#a9cdec', '#d9c2f0', '#8a5a3c', '#3b3a4a', '#1c1c1c'];
 
-export const DEFAULT_SETUP = { ratio: 'phone', boardStyle: 'wood-cork', background: 'stripe-pastel', bgColor: DEFAULT_BG_COLOR, frameColor: '' };
+export const DEFAULT_SETUP = { ratio: 'phone', boardStyle: 'wood-cork', background: 'stripe-pastel', bgColor: DEFAULT_BG_COLOR, checkColor: DEFAULT_CHECK_COLOR, frameColor: '' };

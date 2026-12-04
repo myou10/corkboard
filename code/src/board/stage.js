@@ -3,7 +3,7 @@
 // - Lớp vật (itemLayer): ảnh, sticker, chữ… (thêm ở Ngày 2).
 import Konva from 'konva';
 import { registerAnimLayer } from './anim.js';
-import { RATIOS, DEFAULT_BG_COLOR, boardRects } from './styles.js';
+import { RATIOS, DEFAULT_BG_COLOR, DEFAULT_CHECK_COLOR, boardRects } from './styles.js';
 import { addSunlightLayers } from './sunlight.js';
 import { addDrapeLayer } from './drape.js';
 import { corkTile, gridTile, stripeTile, checkTile } from './patterns.js';
@@ -11,8 +11,17 @@ import { corkTile, gridTile, stripeTile, checkTile } from './patterns.js';
 // Tạo ô hoa văn một lần rồi dùng lại
 let tiles;
 function getTiles() {
-  if (!tiles) tiles = { cork: corkTile(), grid: gridTile(), stripe: stripeTile(), check: checkTile() };
+  if (!tiles) tiles = { cork: corkTile(), grid: gridTile(), stripe: stripeTile() };
   return tiles;
+}
+// Ô caro theo màu (giữ lại vài màu gần nhất)
+const checkTiles = new Map();
+function getCheckTile(color) {
+  if (!checkTiles.has(color)) {
+    if (checkTiles.size > 6) checkTiles.delete(checkTiles.keys().next().value);
+    checkTiles.set(color, checkTile(color));
+  }
+  return checkTiles.get(color);
 }
 
 function drawBackground(layer, board, size) {
@@ -21,7 +30,7 @@ function drawBackground(layer, board, size) {
   if (board.background === 'stripe-pastel') {
     layer.add(new Konva.Rect({ ...base, fillPatternImage: t.stripe, fillPatternRepeat: 'repeat' }));
   } else if (board.background === 'check-pastel') {
-    layer.add(new Konva.Rect({ ...base, fillPatternImage: t.check, fillPatternRepeat: 'repeat' }));
+    layer.add(new Konva.Rect({ ...base, fillPatternImage: getCheckTile(board.checkColor || DEFAULT_CHECK_COLOR), fillPatternRepeat: 'repeat' }));
   } else {
     layer.add(new Konva.Rect({ ...base, fill: board.bgColor || DEFAULT_BG_COLOR }));
   }

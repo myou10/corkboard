@@ -97,6 +97,7 @@ export function cleanBoard(raw) {
     boardStyle: BOARD_STYLES.includes(raw.boardStyle) ? raw.boardStyle : BOARD_STYLES[0],
     background: BACKGROUNDS.includes(raw.background) ? raw.background : BACKGROUNDS[0],
     ...(raw.background === 'plain' && isHexColor(raw.bgColor) ? { bgColor: raw.bgColor.toLowerCase() } : {}),
+    ...(raw.background === 'check-pastel' && isHexColor(raw.checkColor) ? { checkColor: raw.checkColor.toLowerCase() } : {}),
     ...(isHexColor(raw.frameColor) ? { frameColor: raw.frameColor.toLowerCase() } : {}),
     ...(SUNLIGHT_STYLES.includes(raw.sunlight) ? { sunlight: raw.sunlight } : {}),
     ...(DRAPE_STYLES.includes(raw.drape) ? { drape: raw.drape } : {}),

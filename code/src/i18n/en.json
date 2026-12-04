@@ -9,6 +9,7 @@
   "start.step.board": "Board style",
   "start.step.bg": "Background",
   "start.bgColor": "Background color (tap ＋ for any color)",
+  "start.checkColor": "Gingham color (tap ＋ for any color)",
   "start.frameColor": "Frame color (tap ＋ for any color)",
   "start.frameDefault": "Default frame",
   "color.hex": "Type a color code, e.g. #F7B6C8",
