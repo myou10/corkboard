@@ -62,7 +62,7 @@ export function renderStart(root, { go }) {
           </div>
           <p class="step"><b>3</b>${t('start.step.bg')}</p>
           ${optionGroup('background', BACKGROUNDS, 'bg', 'pv-bg')}
-          <div class="bg-colors"${choice.background === 'plain' ? '' : ' hidden'}>
+          <div class="bg-colors plain-colors"${choice.background === 'plain' ? '' : ' hidden'}>
             <p class="bg-colors-label">${t('start.bgColor')}</p>
             <div class="swatches">
               ${BG_COLORS.map((c) => `<button type="button" class="swatch${c === choice.bgColor ? ' on' : ''}" style="--c:${c}" data-bgcolor="${c}" aria-label="${c}"></button>`).join('')}
@@ -100,10 +100,10 @@ export function renderStart(root, { go }) {
   const setBgColor = (c, custom) => {
     choice.bgColor = c;
     root.querySelector('.pv-bg-plain')?.style.setProperty('background', c);
-    root.querySelectorAll('.bg-colors .swatch').forEach((s) => {
+    root.querySelectorAll('.plain-colors .swatch').forEach((s) => {
       s.classList.toggle('on', custom ? s.classList.contains('custom') : s.dataset.bgcolor === c);
     });
-    const cust = root.querySelector('.bg-colors .swatch.custom');
+    const cust = root.querySelector('.plain-colors .swatch.custom');
     if (cust) { if (custom) cust.style.setProperty('--c', c); else cust.style.removeProperty('--c'); }
     const pick = root.querySelector('#bgColorPick');
     if (pick && document.activeElement !== pick) pick.value = c;
@@ -155,7 +155,7 @@ export function renderStart(root, { go }) {
       });
       if (opt.parentElement.dataset.group === 'ratio') drawTemplates();
       if (opt.parentElement.dataset.group === 'background') {
-        root.querySelector('.bg-colors').hidden = opt.dataset.value !== 'plain';
+        root.querySelector('.plain-colors').hidden = opt.dataset.value !== 'plain';
       }
       return;
     }
