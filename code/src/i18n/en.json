@@ -139,6 +139,8 @@
   "panel.booth.title": "Photobooth frames",
   "panel.booth.hint": "Pick a frame to put it on the board. Tap the frame to select it, then tap an empty slot (or press 📷 Add photo) to add a photo. Tap a filled slot to move, zoom or change its photo.",
   "sel.slot": "Add photo",
+  "sel.slotEdit": "Adjust photo",
+  "sel.slotEditHint": "Move or zoom the photo inside the frame (or double-tap the photo)",
   "booth.added": "Frame added – tap each slot to add a photo 📷",
   "booth.strip-dots": "Polka-dot strip, 3 slots",
   "booth.strip-pastel": "Pastel strip, 4 slots",

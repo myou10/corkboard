@@ -110,6 +110,7 @@ export function renderEditor(root, { go }) {
             <button type="button" data-action="note" data-only="photo">📝 ${t('sel.note')}</button>
             <button type="button" data-action="frame" data-only="photo">🖼 ${t('sel.frame')}</button>
             <button type="button" data-action="slot" data-only="booth">📷 ${t('sel.slot')}</button>
+            <button type="button" data-action="slot-edit" data-only="booth" data-needs-pic title="${t('sel.slotEditHint')}">🔍 ${t('sel.slotEdit')}</button>
             <button type="button" data-action="edit" data-only="text goal">✏️ ${t('sel.edit')}</button>
             <button type="button" data-action="delete">🗑 ${t('sel.delete')}</button>
           </div>
@@ -339,8 +340,10 @@ export function renderEditor(root, { go }) {
       minibar.hidden = true;
       return;
     }
-    const type = selectedItem()?.type;
-    minibar.querySelectorAll('[data-only]').forEach((b) => (b.hidden = !b.dataset.only.split(' ').includes(type)));
+    const item = selectedItem();
+    const type = item?.type;
+    const hasPic = type === 'booth' && item.slots.some(Boolean);
+    minibar.querySelectorAll('[data-only]').forEach((b) => (b.hidden = !b.dataset.only.split(' ').includes(type) || ('needsPic' in b.dataset && !hasPic)));
     minibar.hidden = false;
     const wrap = wallwrap.getBoundingClientRect();
     const mw = minibar.offsetWidth;
@@ -836,6 +839,13 @@ export function renderEditor(root, { go }) {
       case 'edit':
       case 'note':
         return openEditorFor(selectedItem());
+      case 'slot-edit': {
+        // nút "Chỉnh ảnh": vào chế độ kéo / phóng to ảnh trong ô có ảnh đầu tiên (chạm 2 lần vào ảnh cũng vào được)
+        const item = selectedItem();
+        const index = item?.type === 'booth' ? item.slots.findIndex(Boolean) : -1;
+        if (index >= 0) canvas.startSlotEdit(item.id, index);
+        return;
+      }
       case 'slot': {
         // nút "Thêm ảnh": điền ô trống đầu tiên (hết ô trống → thay ô đầu)
         const item = selectedItem();

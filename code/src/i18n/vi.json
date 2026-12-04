@@ -139,6 +139,8 @@
   "panel.booth.title": "Khung photobooth",
   "panel.booth.hint": "Chọn một khung để đặt lên bảng. Chạm vào khung để chọn, rồi chạm vào ô trống (hoặc bấm 📷 Thêm ảnh) để gắn ảnh. Chạm ô đã có ảnh để kéo, phóng to / thu nhỏ hoặc đổi ảnh.",
   "sel.slot": "Thêm ảnh",
+  "sel.slotEdit": "Chỉnh ảnh",
+  "sel.slotEditHint": "Dời, phóng to ảnh trong khung (hoặc chạm 2 lần vào ảnh)",
   "booth.added": "Đã thêm khung – chạm vào từng ô để gắn ảnh 📷",
   "booth.strip-dots": "Dải chấm bi 3 ô",
   "booth.strip-pastel": "Dải pastel 4 ô",
