@@ -235,5 +235,11 @@
   "sun.leaves": "🌿 Leaves",
   "panel.booth.g.cd": "CDs",
   "booth.cd-disc": "Photo CD",
-  "booth.cd-case": "CD case (cover photo)"
+  "booth.cd-case": "CD case (cover photo)",
+  "menu.secDrape": "Curtains & awning",
+  "drape.off": "None",
+  "drape.curtain-bow": "🎀 Pink bow curtains",
+  "drape.curtain-gingham": "🩷 Pink gingham curtains",
+  "drape.awning-red": "⛱️ Red gingham awning",
+  "drape.awning-pink": "🌸 Pink gingham awning"
 }

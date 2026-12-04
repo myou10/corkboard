@@ -265,3 +265,8 @@
 .tpl-name { text-align: center; line-height: 1.2; }
 .panel .tpl-grid.ratio-phone { grid-template-columns: repeat(2, 1fr); }
 .panel .tpl-grid.ratio-desktop { grid-template-columns: 1fr; }
+
+/* Menu: chọn rèm / mái (nhiều lựa chọn → xuống dòng) */
+.menu-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 8px 6px; padding: 4px; background: var(--cream); border-radius: 16px; }
+.menu-chips button { flex: 1 1 40%; border: 0; background: none; border-radius: 99px; padding: 7px 8px; font-weight: 700; font-size: 12px; min-height: 34px; }
+.menu-chips button.on { background: var(--ink); color: #fff; }

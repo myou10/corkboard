@@ -5,6 +5,7 @@ import Konva from 'konva';
 import { registerAnimLayer } from './anim.js';
 import { RATIOS, DEFAULT_BG_COLOR, boardRects } from './styles.js';
 import { addSunlightLayers } from './sunlight.js';
+import { addDrapeLayer } from './drape.js';
 import { corkTile, gridTile, stripeTile, checkTile } from './patterns.js';
 
 // Tạo ô hoa văn một lần rồi dùng lại
@@ -107,6 +108,8 @@ export function createBoardStage(container, board, { animate = true } = {}) {
   const bgLayer = new Konva.Layer({ listening: false });
   const itemLayer = new Konva.Layer();
   stage.add(bgLayer, itemLayer);
+  // Rèm / mái che: trên đồ trang trí, dưới bóng nắng, không nhận chạm
+  addDrapeLayer(stage, board, size);
   // Lớp hiệu ứng bóng nắng nằm trên cùng, không nhận chạm/kéo
   addSunlightLayers(stage, board, size);
 

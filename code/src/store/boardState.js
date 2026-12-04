@@ -51,6 +51,13 @@ export function setSunlight(style) {
   changed();
 }
 
+/** Rèm treo / mái che ('curtain-bow' | 'curtain-gingham' | 'awning-red' | 'awning-pink' | null). */
+export function setDrape(style) {
+  if (style) current.drape = style;
+  else delete current.drape;
+  changed();
+}
+
 /** Đăng ký nghe khi bảng thay đổi. Trả về hàm hủy đăng ký. */
 export function onBoardChange(fn) {
   listeners.add(fn);

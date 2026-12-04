@@ -2,6 +2,7 @@
 // File sao lưu có thể bị sửa tay / hỏng → chỉ giữ những trường hợp lệ, bỏ vật lạ.
 import { RATIOS, BOARD_STYLES, BACKGROUNDS } from '../board/styles.js';
 import { SUNLIGHT_STYLES } from '../board/sunlight.js';
+import { DRAPE_STYLES } from '../board/drape.js';
 import { getSticker } from '../board/stickers.js';
 import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
 import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, isHexColor } from '../board/items.js';
@@ -98,6 +99,7 @@ export function cleanBoard(raw) {
     ...(raw.background === 'plain' && isHexColor(raw.bgColor) ? { bgColor: raw.bgColor.toLowerCase() } : {}),
     ...(isHexColor(raw.frameColor) ? { frameColor: raw.frameColor.toLowerCase() } : {}),
     ...(SUNLIGHT_STYLES.includes(raw.sunlight) ? { sunlight: raw.sunlight } : {}),
+    ...(DRAPE_STYLES.includes(raw.drape) ? { drape: raw.drape } : {}),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
     items,
   };

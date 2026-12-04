@@ -26,7 +26,8 @@ import { openExportDialog } from '../ui/exportDialog.js';
 import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard, boardPhotos } from '../board/templates.js';
 import { convertItems } from '../board/layout.js';
-import { reshapeBoard, setSunlight } from '../store/boardState.js';
+import { reshapeBoard, setSunlight, setDrape } from '../store/boardState.js';
+import { DRAPE_STYLES } from '../board/drape.js';
 import { resetHistory } from '../store/history.js';
 
 const TOOLS = [
@@ -82,6 +83,10 @@ export function renderEditor(root, { go }) {
           <p class="menu-head">${t('menu.secSize')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secSize')}">
             ${['phone', 'desktop'].map((r) => `<button type="button" data-action="ratio" data-ratio="${r}" class="${board.ratio === r ? 'on' : ''}" aria-pressed="${board.ratio === r}">${r === 'phone' ? '📱' : '💻'} ${t(`ratio.${r}`)}</button>`).join('')}
+          </div>
+          <p class="menu-head">${t('menu.secDrape')}</p>
+          <div class="menu-chips" role="group" aria-label="${t('menu.secDrape')}">
+            ${['', ...DRAPE_STYLES].map((v) => `<button type="button" data-action="drape" data-drape="${v}" class="${(board.drape || '') === v ? 'on' : ''}" aria-pressed="${(board.drape || '') === v}">${t(`drape.${v || 'off'}`)}</button>`).join('')}
           </div>
           <p class="menu-head">${t('menu.secSun')}</p>
           <div class="menu-lang" role="group" aria-label="${t('menu.secSun')}">
@@ -886,6 +891,12 @@ export function renderEditor(root, { go }) {
       }
       case 'new':
         return go('start');
+      case 'drape': {
+        const v = e.target.closest('[data-drape]')?.dataset.drape ?? '';
+        if (v === (board.drape || '')) return;
+        setDrape(v || null);
+        return go('editor');
+      }
       case 'sun': {
         const v = e.target.closest('[data-sun]')?.dataset.sun ?? '';
         if (v === (board.sunlight || '')) return;
