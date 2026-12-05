@@ -122,21 +122,46 @@ const LIST = [
         fill="#ffffff" fill-opacity=".52" stroke="#ffffff" stroke-opacity=".8" stroke-width=".8"/>
       <path d="M10 8 L110 6" stroke="#ffffff" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/>`),
   },
-  // Kẹp bướm kim loại (hồng / đen): thân sơn bóng + 2 càng thép
-  ...[['clip-binder-pink', '#f7a8c2', '#e57ea0', '#c85a80'], ['clip-binder-black', '#4a4246', '#2b2326', '#151012']].map(([id, hi, mid, lo]) => ({
+  // Kẹp bướm (hồng / đen): thân sơn lì hơi thang, 2 mép dưới gập, khía giữa; 1 vòng tay cầm thép hình giọt
+  ...[['clip-binder-pink', '#f7b9cd', '#eb9cb7', '#c97894'], ['clip-binder-black', '#554c50', '#332b2e', '#171214']].map(([id, hi, mid, lo]) => ({
     id, cat: 'pin', w: 96,
     svg: svg(60, 72, `
       <defs>
-        <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
-        <linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d9099"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#7c7f88"/></linearGradient>
+        <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+        <linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d808a"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".6" stop-color="#c9ccd3"/><stop offset="1" stop-color="#6f727b"/></linearGradient>
       </defs>
-      <path d="M15 40 L12 6 Q12 2 16 2 L22 2 Q25 2 25 6 L24 40" fill="none" stroke="url(#s)" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M36 40 L35 6 Q35 2 38 2 L44 2 Q48 2 48 6 L45 40" fill="none" stroke="url(#s)" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M6 38 Q30 33 54 38 L50 70 Q30 72 10 70 Z" fill="url(#b)"/>
-      <path d="M8 40 Q30 35.5 52 40" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6"/>
-      <path d="M12 50 L14 66" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
-      <rect x="8" y="36" width="44" height="4" rx="2" fill="url(#s)" opacity=".85"/>`),
+      <path d="M21 40 C21 31 25.5 27 26 21 C26.5 15 21 11 23 6 Q30 -1.5 37 6 C39 11 33.5 15 34 21 C34.5 27 39 31 39 40"
+        fill="none" stroke="#5b5e66" stroke-opacity=".35" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(.8 1)"/>
+      <path d="M21 40 C21 31 25.5 27 26 21 C26.5 15 21 11 23 6 Q30 -1.5 37 6 C39 11 33.5 15 34 21 C34.5 27 39 31 39 40"
+        fill="none" stroke="url(#s)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8 37 Q8 35 10 35 L50 35 Q52 35 52 37 L55 62 Q55 64 53 64 L7 64 Q5 64 5 62 Z" fill="url(#b)"/>
+      <path d="M10 37.5 L50 37.5" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M11 42 L9.5 58" stroke="#ffffff" stroke-opacity=".28" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M5 60 L18 60 L18 67 Q18 68 17 68 L6 68 Q5 68 5 67 Z" fill="${lo}"/>
+      <path d="M42 60 L55 60 L55 67 Q55 68 54 68 L43 68 Q42 68 42 67 Z" fill="${lo}"/>
+      <path d="M6 60.5 H17 M43 60.5 H54" stroke="#ffffff" stroke-opacity=".35" stroke-width="1"/>
+      <path d="M25 64 L25 66 Q25 67 26 67 L34 67 Q35 67 35 66 L35 64 Z" fill="${lo}"/>
+      <path d="M18.5 35.2 Q21 33.6 23.5 35.2 M36.5 35.2 Q39 33.6 41.5 35.2" fill="none" stroke="url(#s)" stroke-width="1.6"/>`),
   })),
+  // Kẹp tròn hồng (bulldog): vòng tròn có lỗ, cổ đứng có chốt 2 bên, miệng kẹp ngang mép lượn sóng
+  {
+    id: 'clip-bulldog-pink', cat: 'pin', w: 80,
+    svg: svg(60, 64, `
+      <defs>
+        <linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8d3df"/><stop offset=".5" stop-color="#eab4c7"/><stop offset="1" stop-color="#d295ab"/></linearGradient>
+        <linearGradient id="j" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cddb"/><stop offset=".55" stop-color="#e8b0c3"/><stop offset="1" stop-color="#d397ad"/></linearGradient>
+      </defs>
+      <circle cx="17.5" cy="37" r="3.4" fill="#dba2b6"/><circle cx="16.8" cy="36.3" r="1.4" fill="#f4cdda"/>
+      <rect x="38" y="35.8" width="9" height="2.6" rx="1.2" fill="#d99fb4"/>
+      <path d="M21 28 L39 28 L41 44 L19 44 Z" fill="url(#p)"/>
+      <path d="M13 17 a17 17 0 1 0 34 0 a17 17 0 1 0 -34 0 Z M23.5 17 a6.5 6.5 0 1 1 13 0 a6.5 6.5 0 1 1 -13 0 Z" fill="url(#p)" fill-rule="evenodd"/>
+      <circle cx="30" cy="17" r="10.5" fill="none" stroke="#c98aa1" stroke-opacity=".35" stroke-width="2"/>
+      <circle cx="30" cy="17" r="6.5" fill="none" stroke="#b97a91" stroke-opacity=".5" stroke-width="1"/>
+      <path d="M17 10 Q21 3 29 2" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M8 43 Q8 40.5 10.5 40.5 L49.5 40.5 Q52 40.5 52 43 L52 55 Q49.5 60 46.5 56.5 Q43.5 60 40.5 56.5 Q37.5 60 34.5 56.5 Q31.5 60 28.5 56.5 Q25.5 60 22.5 56.5 Q19.5 60 16.5 56.5 Q13.5 60 10.5 56.5 Q8 58 8 55 Z" fill="url(#j)"/>
+      <path d="M10.5 43.5 L49.5 43.5" stroke="#ffffff" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M8.5 50 L51.5 50" stroke="#c98aa1" stroke-opacity=".25" stroke-width="1"/>`),
+  },
   // Kẹp gỗ nhỏ (kẹp phơi) có lò xo
   {
     id: 'clip-wood', cat: 'pin', w: 46,
@@ -248,6 +273,7 @@ const TAGS = {
   sparkle: 'lap lanh sparkle', 'note-yellow': 'giay ghi chu note vang yellow', 'note-pink': 'giay ghi chu note hong pink',
   'note-grid': 'giay o vuong ke o so lo xo note grid notebook', 'note-butter': 'giay ghi chu note vang bo butter yellow', 'note-blue': 'giay ghi chu note xanh blue',
   'tape-clear': 'bang keo trong suot clear tape', 'clip-binder-pink': 'kep buom hong binder clip pink', 'clip-binder-black': 'kep buom den binder clip black',
+  'clip-bulldog-pink': 'kep tron hong bulldog clip pink',
   'clip-wood': 'kep go kep phoi wooden clip clothespin', envelope: 'phong bi thu letter envelope',
   'fl-books': 'sach books hoc study', 'fl-notebook': 'vo so tay notebook hoc', 'fl-pencil': 'but chi pencil viet hoc study', 'fl-laptop': 'may tinh laptop lam viec work hoc study',
   'fl-hot-beverage': 'ca phe tra nong coffee tea hoc study', 'fl-spiral-calendar': 'lich calendar ngay deadline hoc study', 'fl-light-bulb': 'bong den y tuong idea hoc study', 'fl-graduation-cap': 'mu tot nghiep graduation thi hoc study',
