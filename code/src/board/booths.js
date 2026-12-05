@@ -2,6 +2,7 @@
 // Mỗi mẫu: kích thước (w, h), các ô ảnh (slots) và hàm vẽ nền/trang trí.
 // Dữ liệu trên bảng: { type: 'booth', template, slots: [imageId | null, ...] }.
 import Konva from 'konva';
+import { shadowedRect, addPaperGrain } from './material.js';
 
 const INK = '#3d2f33';
 
@@ -17,10 +18,18 @@ function heartPath(ctx, x, y, w, h) {
 /** Vẽ đường viền ô (dùng để cắt ảnh theo hình). */
 export function slotPath(ctx, s) {
   ctx.beginPath();
+  slotShape(ctx, s);
+}
+
+/** Đường viền ô dưới dạng đường con (không beginPath) – ghép được với đường khác (bóng trong ô). */
+export function slotShape(ctx, s) {
   if (s.shape === 'heart') heartPath(ctx, 0, 0, s.w, s.h);
-  else if (s.shape === 'circle') ctx.ellipse(s.w / 2, s.h / 2, s.w / 2, s.h / 2, 0, 0, Math.PI * 2);
-  else if (s.shape === 'cd') {
+  else if (s.shape === 'circle') {
+    ctx.moveTo(s.w, s.h / 2);
+    ctx.ellipse(s.w / 2, s.h / 2, s.w / 2, s.h / 2, 0, 0, Math.PI * 2);
+  } else if (s.shape === 'cd') {
     // mặt đĩa CD: hình tròn có lỗ giữa (vòng trong vẽ ngược chiều → khoét lỗ)
+    ctx.moveTo(s.w, s.h / 2);
     ctx.arc(s.w / 2, s.h / 2, s.w / 2, 0, Math.PI * 2, false);
     ctx.moveTo(s.w / 2 + s.hole, s.h / 2);
     ctx.arc(s.w / 2, s.h / 2, s.hole, 0, Math.PI * 2, true);
@@ -95,7 +104,37 @@ function decoImage(file) {
   return decoCache.get(file);
 }
 /** Tải trước hình trang trí (để ảnh xem trước + hình nền xuất ra có đủ hình). */
-export const preloadBoothDecos = () => Promise.all(DECO_FILES.map((f) => decoImage(f).ready.catch(() => {})));
+export const preloadBoothDecos = () => Promise.all([
+  ...DECO_FILES.map((f) => decoImage(f).ready.catch(() => {})),
+  ...Object.values(BOOTHS).filter((t) => t.frameImage).map((t) => frameImage(t.frameImage).ready.catch(() => {})),
+]);
+
+// ---------- Khung bằng file ảnh (PNG/SVG có lỗ trong suốt) ----------
+// Một mẫu khung có thể khai báo frameImage: 'ten-file.png' (đặt trong public/assets/frames/).
+// Ảnh được kéo giãn phủ đúng t.w × t.h và nằm TRÊN các ô ảnh (lớp overlay) → lỗ trong suốt của file
+// phải trùng với toạ độ slots. Thay thiết kế = thay file, không cần sửa code. Xem docs/ARCHITECTURE.md.
+const frameCache = new Map();
+function frameImage(file) {
+  if (!frameCache.has(file)) {
+    const entry = { el: null, ready: null };
+    entry.ready = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve((entry.el = img));
+      img.onerror = reject;
+      img.src = /^(data:|blob:|https?:)/.test(file) ? file : `${BASE}assets/frames/${file}`;
+    });
+    frameCache.set(file, entry);
+  }
+  return frameCache.get(file);
+}
+/** Đặt ảnh khung phủ toàn mẫu (dùng trong lớp overlay). */
+export function addFrameImage(g, t) {
+  const node = new Konva.Image({ width: t.w, height: t.h, listening: false });
+  const e = frameImage(t.frameImage);
+  if (e.el) node.image(e.el);
+  else e.ready.then((el) => { node.image(el); node.getLayer()?.batchDraw(); }).catch(() => {});
+  g.add(node);
+}
 
 /** Đặt 1 hình trang trí, tâm tại (x, y). flip: lật ngang (vd. cánh bên trái). */
 function deco(g, file, x, y, size, { rotation = 0, flip = false, opacity = 1 } = {}) {
@@ -496,11 +535,12 @@ const plainBody = (g, t, item, radius = 4) => {
   const fill = item?.color || PLAIN_DEFAULT;
   // màu rất sáng → thêm viền mảnh để khung không "chìm" vào nền sáng
   const light = ['#ffffff', '#f0eee9', '#f8eba5'].includes(fill);
-  g.add(new Konva.Rect({
+  // giấy màu: bóng đổ 2 lớp + vân giấy
+  shadowedRect(g, {
     width: t.w, height: t.h, fill, cornerRadius: radius,
     stroke: light ? '#e4ddd6' : undefined, strokeWidth: light ? 2 : 0,
-    shadowColor: '#3d2f33', shadowBlur: 14, shadowOffsetY: 6, shadowOpacity: 0.22,
-  }));
+  });
+  addPaperGrain(g, { w: t.w, h: t.h, cornerRadius: radius });
 };
 
 Object.assign(BOOTHS, {

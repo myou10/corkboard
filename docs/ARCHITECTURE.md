@@ -137,3 +137,17 @@ CorkBoard/
 | Safari có thể xóa dữ liệu web không dùng một thời gian | Nhắc người dùng sao lưu; xin quyền "lưu trữ bền vững" của trình duyệt |
 | Font viết tay thiếu dấu tiếng Việt | Chỉ chọn font đã kiểm tra hiển thị đủ dấu |
 | Thiếu vật trang trí đẹp, đồng bộ | Tự vẽ SVG đơn giản, cùng một bảng màu pastel |
+
+## 8. Khung photobooth: các lớp vẽ và khung bằng file ảnh (bổ sung 2026-12-05)
+
+Mỗi khung trong `src/board/booths.js` (`BOOTHS[id]`) được dựng theo thứ tự lớp (dưới → trên):
+
+1. `draw(g, t, item)` – thân khung vẽ bằng code (giấy, hoa văn, chữ, hình trang trí). Có thể bỏ trống nếu khung dùng file ảnh.
+2. Ô ảnh (`slots`) – mỗi ô là nhóm `booth-slot` cắt theo hình ô; trong ô có nền, ảnh `slot-pic`, rồi **bóng trong + viền cắt 1px** (`material.js` → `addSlotDepth`) để ảnh như được lồng vào khe giấy. Ô có `flat: true` (hoặc ô đĩa CD) không có bóng trong.
+3. Lớp overlay `booth-overlay` (không nhận chạm, nên vẫn bấm / kéo được ảnh bên dưới):
+   - `frameImage: 'ten-file.png'` – file PNG/SVG đặt trong `code/public/assets/frames/`, được kéo phủ đúng `t.w × t.h`. Các **lỗ trong suốt** của file phải trùng toạ độ `slots`. Khi có `frameImage`, app không vẽ bóng trong ô (file ảnh tự có bóng / viền).
+   - `overlay(g, t, item)` – chi tiết vẽ đè lên ảnh (tên cũ: `over`, vẫn dùng được).
+
+Thay thiết kế khung bằng ảnh thật: thiết kế file PNG cùng tỷ lệ `w × h` (nên xuất gấp 2–3 lần để nét), khoét lỗ trong suốt đúng vị trí ô, bỏ vào `public/assets/frames/` và thêm `frameImage` vào mẫu – **giữ nguyên id và `slots`** để bảng đã lưu vẫn mở đúng. Ghi nguồn + giấy phép file vào `CREDITS.md`.
+
+Chất liệu dùng chung (`src/board/material.js`): `paperGrainTile()` / `addPaperGrain()` (vân giấy), `shadowedRect()` (bóng đổ 2 lớp: bóng môi trường rộng + bóng tiếp xúc sát mép), `addSlotDepth()` (bóng trong ô ảnh).

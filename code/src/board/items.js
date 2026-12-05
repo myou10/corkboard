@@ -4,7 +4,8 @@
 import Konva from 'konva';
 import { getImage } from '../store/images.js';
 import { getSticker, getStickerImage } from './stickers.js';
-import { BOOTHS, slotPath } from './booths.js';
+import { BOOTHS, slotPath, slotShape, addFrameImage } from './booths.js';
+import { addPaperGrain, shadowedRect, syncShadowTwin, addSlotDepth, rectShape } from './material.js';
 import { FONTS, fontReady, loadFont } from './fonts.js';
 
 export const PHOTO = {
@@ -33,13 +34,6 @@ export const TEXT_CURVES = ['none', 'arc', 'smile', 'wave', 'circle'];
 const INK = '#5b4a4f';
 const PINK = '#d4789b';
 const STAMP = '#d04a74';
-
-const SOFT_SHADOW = {
-  shadowColor: '#3d2f33',
-  shadowBlur: 14,
-  shadowOffsetY: 6,
-  shadowOpacity: 0.28,
-};
 
 /** Gắn ảnh vào Konva.Image ngay nếu đã tải, nếu chưa thì chờ tải xong. */
 function attachImage(node, entry, onReady) {
@@ -92,18 +86,29 @@ function photoFront(item, size) {
   const front = new Konva.Group({ name: 'front' });
   const framed = item.frame !== 'plain';
   const x = framed ? PHOTO.pad : 0;
-  if (framed) front.add(new Konva.Rect({ width: w, height: h, fill: '#fff', cornerRadius: 3, ...SOFT_SHADOW }));
-  front.add(new Konva.Rect({ x, y: x, width: innerW, height: innerH, fill: '#efe6e1', ...(framed ? {} : SOFT_SHADOW) }));
+  if (framed) {
+    // giấy ảnh: trắng ngà, bóng đổ 2 lớp, vân giấy
+    shadowedRect(front, { width: w, height: h, fill: '#fffefb', cornerRadius: 3 });
+    addPaperGrain(front, { w, h, cornerRadius: 3 });
+    front.add(new Konva.Rect({ x, y: x, width: innerW, height: innerH, fill: '#efe6e1' }));
+  } else shadowedRect(front, { x, y: x, width: innerW, height: innerH, fill: '#efe6e1' });
   const pic = new Konva.Image({ name: 'pic', x, y: x, width: innerW, height: innerH });
   front.add(pic);
   attachImage(pic, getImage(item.imageId), (el) => pic.crop(coverCrop(el, innerW, innerH)));
+  if (framed) {
+    // ô ảnh lồng vào khung giấy: bóng trong + viền cắt
+    const win = new Konva.Group({ x, y: x, listening: false, clip: { x: 0, y: 0, width: innerW, height: innerH } });
+    addSlotDepth(win, rectShape(innerW, innerH), { w: innerW, h: innerH });
+    front.add(win);
+  }
   return front;
 }
 
 /** Mặt sau ảnh: giấy kẻ dòng, ghi chú viết tay và ngày (ẩn cho tới khi lật). */
 function photoBack(item, w, h, emptyText) {
   const back = new Konva.Group({ name: 'back', visible: false });
-  back.add(new Konva.Rect({ width: w, height: h, fill: '#fffdf6', cornerRadius: 3, ...SOFT_SHADOW }));
+  shadowedRect(back, { width: w, height: h, fill: '#fffdf6', cornerRadius: 3 });
+  addPaperGrain(back, { w, h, cornerRadius: 3 });
   const gap = 40;
   for (let y = 70; y < h - 20; y += gap) {
     back.add(new Konva.Line({ points: [18, y, w - 18, y], stroke: '#f2d9e0', strokeWidth: 2 }));
@@ -168,7 +173,7 @@ export function readSlotView(pic, s) {
 function buildBooth(group, item, editable) {
   const t = BOOTHS[item.template] || BOOTHS['strip-dots'];
   const body = new Konva.Group({ listening: true });
-  t.draw(body, t, item);
+  t.draw?.(body, t, item); // khung chỉ dùng file ảnh (frameImage) có thể không có draw
   group.add(body);
   t.slots.forEach((s, i) => {
     const slot = new Konva.Group({ name: 'booth-slot', x: s.x, y: s.y, clipFunc: (ctx) => slotPath(ctx, s) });
@@ -185,12 +190,18 @@ function buildBooth(group, item, editable) {
         text: '＋', fontFamily: 'Quicksand', fontStyle: 'bold', fontSize: Math.min(64, s.w / 3), fill: '#d9b8c2',
       }));
     }
+    // ảnh như lồng vào khe khung: bóng trong + viền cắt (khung ảnh PNG tự lo phần này → bỏ qua)
+    if (!t.frameImage && !s.flat && s.shape !== 'cd') addSlotDepth(slot, (ctx) => slotShape(ctx, s), s);
     group.add(slot);
   });
-  // lớp phủ trên ảnh (vd. lỗ giữa + ánh cầu vồng của đĩa CD) – không chặn chạm vào ô ảnh
-  if (t.over) {
-    const over = new Konva.Group({ listening: false });
-    t.over(over, t, item);
+  // Lớp overlay trên ảnh – không chặn chạm vào ô ảnh:
+  //  frameImage: file khung PNG/SVG có lỗ trong suốt; overlay(g, t, item): chi tiết vẽ đè lên ảnh
+  //  (vd. lỗ giữa + ánh cầu vồng của đĩa CD). `over` là tên cũ của overlay.
+  const overlay = t.overlay || t.over;
+  if (t.frameImage || overlay) {
+    const over = new Konva.Group({ name: 'booth-overlay', listening: false });
+    if (t.frameImage) addFrameImage(over, t);
+    overlay?.(over, t, item);
     group.add(over);
   }
   return { w: t.w, h: t.h };
@@ -331,8 +342,8 @@ function makeStamp(w, label) {
 
 function buildGoal(group, item, labels) {
   const { w, pad, box, rowGap } = GOAL;
-  const card = new Konva.Rect({ width: w, height: 100, fill: '#fff', cornerRadius: 22, ...SOFT_SHADOW });
-  group.add(card);
+  const card = shadowedRect(group, { width: w, height: 100, fill: '#fffefb', cornerRadius: 22 });
+  const grain = addPaperGrain(group, { w, h: 100, cornerRadius: 22 });
 
   const title = new Konva.Text({
     x: pad, y: pad, width: w - pad * 2,
@@ -372,6 +383,8 @@ function buildGoal(group, item, labels) {
   }
   const h = y + pad - rowGap / 2;
   card.height(h);
+  syncShadowTwin(card);
+  grain.height(h);
 
   const stamp = makeStamp(w, labels.done);
   stamp.visible(isGoalComplete(item));
