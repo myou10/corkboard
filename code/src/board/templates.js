@@ -102,7 +102,7 @@ export const TEMPLATES = [
       S('note-grid', [0.88, 0.76, 4, 0.5], [0.72, 0.8, 4, 0.5]),
       T('grateful for\nevery little\nthing ♡', 'hand', INK, [0.88, 0.79, 4, 0.28], [0.72, 0.82, 4, 0.27]),
       T('Happy 9th Monthsary ♡', 'chubby', '#d0567f', [0.5, 0.1, -2, 0.55], [0.5, 0.07, -2, 0.45], { paper: 'label' }),
-      T("let's start the journey", 'type', INK, [0.5, 0.78, 0, 0.42], [0.5, 0.4, 0, 0.36], { paper: 'label' }),
+      T("let's start the journey", 'type', INK, [0.5, 0.78, 0, 0.42], [0.5, 0.385, 0, 0.32], { paper: 'label' }),
       S('washi-red-hearts', [0.27, 0.37, -8, 0.4], [0.27, 0.418, -8, 0.33]),
       S('washi-stars', [0.73, 0.37, 6, 0.4], [0.73, 0.448, 6, 0.33]),
       S('pin-pink', [0.5, 0.28, 0, 0.8], [0.5, 0.16, 0, 0.7]),
