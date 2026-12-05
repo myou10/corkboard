@@ -501,14 +501,69 @@ export const BOOTHS = {
   'cut-cat': {
     w: 360, h: 340,
     slots: [{ x: 80, y: 120, w: 200, h: 170, shape: 'circle' }],
+    // Mèo cam kem: đầu liền khối, tai bo tròn lòng hồng, sọc trán, ô ảnh viền kem như cửa sổ,
+    // mắt long lanh, má hồng, mũi + miệng "ω" dưới ảnh, ria mảnh, nơ hồng trên tai phải.
     draw(g) {
-      icon(g, 'M40 120 L60 10 L140 70 Z M320 120 L300 10 L220 70 Z', 0, 0, { fill: '#e9b27a', stroke: '#c98a52', strokeWidth: 4, lineJoin: 'round' });
-      g.add(new Konva.Ellipse({ x: 180, y: 190, radiusX: 170, radiusY: 145, fill: '#f5c48a', stroke: '#c98a52', strokeWidth: 4 }));
-      icon(g, 'M62 30 L130 72 L60 100 Z', 0, 0, { fill: '#f7a8b8', scaleX: 0.9, scaleY: 0.9, x: 10, y: 12 });
-      icon(g, 'M298 30 L230 72 L300 100 Z', 0, 0, { fill: '#f7a8b8', scaleX: 0.9, scaleY: 0.9, x: 26, y: 12 });
-      [[120, 92], [240, 92]].forEach(([x, y]) => g.add(new Konva.Ellipse({ x, y, radiusX: 9, radiusY: 12, fill: '#4a3530' })));
-      g.add(new Konva.Line({ points: [20, 190, 76, 200, 20, 222, 78, 214], stroke: '#4a3530', strokeWidth: 3, lineCap: 'round' }));
-      g.add(new Konva.Line({ points: [340, 190, 284, 200, 340, 222, 282, 214], stroke: '#4a3530', strokeWidth: 3, lineCap: 'round' }));
+      const FUR = '#f7c896', LINE = '#b9784a', EAR = '#f6a9bc', STRIPE = '#e8a066', DARK = '#4a3530';
+      const ear = (c, d) => { // d = -1 trái, 1 phải (tâm đối xứng x = 180)
+        const X = (x) => 180 + d * (x - 180);
+        c.moveTo(X(46), 128);
+        c.quadraticCurveTo(X(40), 40, X(62), 22);
+        c.quadraticCurveTo(X(78), 12, X(104), 34);
+        c.quadraticCurveTo(X(130), 54, X(156), 76);
+        c.closePath();
+      };
+      const head = (c) => { c.moveTo(348, 202); c.ellipse(180, 202, 168, 133, 0, 0, Math.PI * 2); };
+      const outline = (c) => { c.beginPath(); ear(c, -1); ear(c, 1); head(c); };
+      // 1) viền ngoài: tô nét dày rồi phủ màu lông lên → chỉ còn viền ở mép khối liền
+      canvasShape(g, (c) => {
+        c.lineJoin = 'round';
+        outline(c); c.lineWidth = 8; c.strokeStyle = LINE; c.stroke();
+        c.shadowColor = 'transparent';
+        c.fillStyle = FUR; // tô từng phần (tai lật gương ngược chiều vẽ → tô chung sẽ bị thủng)
+        for (const part of [(q) => ear(q, -1), (q) => ear(q, 1), head]) { c.beginPath(); part(c); c.fill(); }
+      }, { shadow: true });
+      canvasShape(g, (c) => {
+        const X = (d, x) => 180 + d * (x - 180);
+        // lòng tai
+        c.fillStyle = EAR;
+        for (const d of [-1, 1]) {
+          c.beginPath();
+          c.moveTo(X(d, 62), 110);
+          c.quadraticCurveTo(X(d, 58), 52, X(d, 70), 40);
+          c.quadraticCurveTo(X(d, 82), 32, X(d, 100), 50);
+          c.quadraticCurveTo(X(d, 118), 66, X(d, 132), 82);
+          c.closePath(); c.fill();
+        }
+        // sọc trán
+        c.strokeStyle = STRIPE; c.lineWidth = 7; c.lineCap = 'round';
+        [[164, 74, 168, 86], [180, 70, 180, 86], [196, 74, 192, 86]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); });
+        // viền kem quanh ô ảnh
+        c.fillStyle = '#fff3e3';
+        c.beginPath(); c.ellipse(180, 205, 109, 93, 0, 0, Math.PI * 2); c.fill();
+        // má hồng
+        c.fillStyle = 'rgba(246,140,166,0.55)';
+        for (const x of [48, 312]) { c.beginPath(); c.ellipse(x, 226, 21, 12, 0, 0, Math.PI * 2); c.fill(); }
+        // mắt long lanh
+        for (const x of [128, 232]) {
+          c.fillStyle = DARK; c.beginPath(); c.ellipse(x, 96, 10, 12, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fff'; c.beginPath(); c.arc(x + 3.5, 91, 3.6, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(x - 3, 101, 1.6, 0, Math.PI * 2); c.fill();
+        }
+        // mũi + miệng ω
+        c.fillStyle = '#f08aa4'; c.strokeStyle = DARK; c.lineWidth = 2.6;
+        c.beginPath(); c.moveTo(171, 303); c.quadraticCurveTo(180, 299, 189, 303); c.quadraticCurveTo(186, 311, 180, 313); c.quadraticCurveTo(174, 311, 171, 303); c.fill();
+        c.beginPath(); c.moveTo(180, 313); c.quadraticCurveTo(178, 322, 169, 321); c.quadraticCurveTo(163, 320, 162, 314);
+        c.moveTo(180, 313); c.quadraticCurveTo(182, 322, 191, 321); c.quadraticCurveTo(197, 320, 198, 314); c.stroke();
+        // ria
+        c.strokeStyle = 'rgba(74,53,48,0.75)'; c.lineWidth = 2.4;
+        for (const d of [-1, 1]) {
+          [[256, 10, 250], [268, 12, 274]].forEach(([y0, x1, y1]) => {
+            c.beginPath(); c.moveTo(X(d, 62), y0); c.quadraticCurveTo(X(d, 36), (y0 + y1) / 2 - 2, X(d, x1), y1); c.stroke();
+          });
+        }
+      });
+      canvasShape(g, (c) => cuteBow(c, 288, 44, 30, bowColors('#f4a6bd')), { shadow: true });
     },
   },
   // Bánh donut hồng, 1 ô tròn
