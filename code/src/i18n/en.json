@@ -279,7 +279,9 @@
   "drape.off": "None",
   "drape.curtain-bow": "Pink bow curtains",
   "drape.curtain-gingham": "Gingham curtains",
+  "drape.curtain-plain": "Plain curtains",
   "drape.awning": "Gingham awning",
+  "drape.awning-plain": "Plain awning",
   "drape.color": "Curtain / awning colour",
   "color.pick": "Color picker"
 }

@@ -279,7 +279,9 @@
   "drape.off": "Không",
   "drape.curtain-bow": "Rèm nơ hồng",
   "drape.curtain-gingham": "Rèm caro",
+  "drape.curtain-plain": "Rèm trơn",
   "drape.awning": "Mái caro",
-  "drape.color": "Màu rèm / mái caro",
+  "drape.awning-plain": "Mái trơn",
+  "drape.color": "Màu rèm / mái",
   "color.pick": "Bảng màu"
 }

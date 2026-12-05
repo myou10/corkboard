@@ -2,16 +2,16 @@
 // Nằm trên đồ trang trí (rèm che mép bảng như thật) nhưng dưới lớp bóng nắng; không nhận chạm
 // → vẫn kéo / chọn được đồ nằm dưới rèm.
 // Kiểu: rèm hồng in nơ, buộc nơ hồng to (diềm trơn viền ren trắng), rèm caro và mái caro
-// (2 kiểu caro đổi màu tùy ý – trường board.drapeColor, dùng chung cho rèm caro và mái caro).
+// cùng rèm trơn và mái trơn (4 kiểu đổi màu tùy ý – trường board.drapeColor dùng chung).
 import Konva from 'konva';
 import { boardRects, CHECK_COLORS } from './styles.js';
 
-export const DRAPE_STYLES = ['curtain-bow', 'curtain-gingham', 'awning'];
+export const DRAPE_STYLES = ['curtain-bow', 'curtain-gingham', 'curtain-plain', 'awning', 'awning-plain'];
 /** Kiểu cũ (trước khi gộp mái đỏ / mái hồng) → kiểu mới + màu tương ứng. */
 export const LEGACY_DRAPES = { 'awning-red': ['awning', '#c8303d'], 'awning-pink': ['awning', '#f08fab'] };
 /** Màu gợi ý cho rèm / mái caro (cùng bảng màu nền caro). */
 export const DRAPE_COLORS = CHECK_COLORS;
-const DEFAULT_DRAPE_COLOR = { 'curtain-gingham': '#f4a6bd', awning: '#c8303d' };
+const DEFAULT_DRAPE_COLOR = { 'curtain-gingham': '#f4a6bd', 'curtain-plain': '#f6d3dc', awning: '#c8303d', 'awning-plain': '#e8697d' };
 /** Kiểu rèm có đổi màu được không. */
 export const drapeHasColor = (style) => style in DEFAULT_DRAPE_COLOR;
 /** Màu đang dùng của rèm / mái caro (chưa chọn → màu mặc định của kiểu). */
@@ -21,6 +21,9 @@ const LOOK = {
   'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', ink: '#ef9fb6', print: 'bow', valance: 'none', bigBow: true },
   'curtain-gingham': { kind: 'curtain', bg: '#ffffff', print: 'gingham' },
   awning: { kind: 'awning', bg: '#ffffff', print: 'gingham' },
+  // vải trơn: nền = màu đã chọn
+  'curtain-plain': { kind: 'curtain', print: 'none', plain: true },
+  'awning-plain': { kind: 'awning', print: 'none', plain: true },
 };
 
 // ---------- Hoa văn vải ----------
@@ -71,7 +74,22 @@ const BOW_PINK = '#f8b4c6';
 const BOW_SHADE = '#ec8fa9';
 const BOW_LIGHT = '#fdd6e0';
 const BOW_LINE = '#5b3a2f';
-function cuteBow(c, x, y, s) {
+const PINK_BOW = { fill: BOW_PINK, shade: BOW_SHADE, light: BOW_LIGHT, line: BOW_LINE, lw: 0.075 };
+
+/** Trộn màu hex với màu khác (t = 0 → giữ nguyên, 1 → màu kia). */
+function mix(hex, other, t) {
+  const a = parseInt(hex.slice(1), 16);
+  const b = parseInt(other.slice(1), 16);
+  const ch = (v, sh) => Math.round(((v >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t);
+  return `#${((1 << 24) | (ch(a, 16) << 16) | (ch(a, 8) << 8) | ch(a, 0)).toString(16).slice(1)}`;
+}
+/** Bộ màu nơ theo màu rèm: thân nhạt hơn rèm một chút, nếp đậm, vệt sáng, viền mảnh cùng tông (đậm). */
+function bowColors(ink) {
+  return { fill: mix(ink, '#ffffff', 0.25), shade: ink, light: mix(ink, '#ffffff', 0.65), line: mix(ink, '#000000', 0.45), lw: 0.045 };
+}
+
+function cuteBow(c, x, y, s, col = PINK_BOW) {
+  const { fill: BOW_PINK, shade: BOW_SHADE, light: BOW_LIGHT, line: BOW_LINE, lw } = col;
   c.save();
   c.translate(x, y);
   c.scale(s, s);
@@ -106,7 +124,7 @@ function cuteBow(c, x, y, s) {
     c.fill();
   }
   c.shadowColor = 'transparent';
-  c.lineWidth = 0.075;
+  c.lineWidth = lw;
   c.strokeStyle = BOW_LINE;
   // 2) đuôi
   for (const d of [-1, 1]) {
@@ -147,7 +165,7 @@ function cuteBow(c, x, y, s) {
     c.quadraticCurveTo(d * 0.9, -0.12, d * 0.86, 0.0);
     c.stroke();
     c.strokeStyle = BOW_LINE;
-    c.lineWidth = 0.075;
+    c.lineWidth = lw;
     loop(d);
     c.stroke();
   }
@@ -161,7 +179,7 @@ function cuteBow(c, x, y, s) {
   c.quadraticCurveTo(-0.02, -0.13, 0.05, -0.11);
   c.stroke();
   c.strokeStyle = BOW_LINE;
-  c.lineWidth = 0.075;
+  c.lineWidth = lw;
   knot();
   c.stroke();
   c.restore();
@@ -273,7 +291,7 @@ function drawCurtain(c, O, m, look, H) {
     curtainFolds(c, O, m, bottom);
     c.restore();
     // dây buộc + nơ (rèm nơ: nơ to hơn)
-    const bs = look.bigBow ? 0.08 : 0.045;
+    const bs = look.bigBow ? 0.08 : 0.065;
     c.save();
     const tie = () => {
       c.beginPath();
@@ -291,7 +309,13 @@ function drawCurtain(c, O, m, look, H) {
       c.lineWidth = m * 0.015;
       tie();
     } else {
-      c.strokeStyle = look.ink;
+      // dây buộc cùng tông rèm, viền mảnh
+      const bc = bowColors(look.ink);
+      c.lineCap = 'round';
+      c.strokeStyle = bc.line;
+      c.lineWidth = m * 0.017;
+      tie();
+      c.strokeStyle = bc.fill;
       c.lineWidth = m * 0.012;
       tie();
     }
@@ -303,8 +327,8 @@ function drawCurtain(c, O, m, look, H) {
       // nơ hồng kiểu hoạt hình, viền nâu
       cuteBow(c, O.x + m * 0.015, tieY, m * bs);
     } else {
-      bow(c, O.x + m * 0.015, tieY, m * bs, look.ink, { fill: true });
-      bow(c, O.x + m * 0.015, tieY, m * bs * 0.67, '#ffffff', { fill: false });
+      // nơ cùng kiểu rèm nơ, viền mảnh, theo màu rèm
+      cuteBow(c, O.x + m * 0.015, tieY, m * bs, bowColors(look.ink));
     }
     c.restore();
     c.restore();
@@ -431,7 +455,7 @@ function drawAwning(c, O, m, look) {
   c.restore();
   // thanh mái phía trên
   c.save();
-  c.fillStyle = look.ink;
+  c.fillStyle = look.plain ? mix(look.ink, '#000000', 0.25) : look.ink;
   c.shadowColor = 'rgba(40,20,20,0.3)';
   c.shadowBlur = m * 0.01;
   c.fillRect(x0 - m * 0.005, y0 - m * 0.012, x1 - x0 + m * 0.01, m * 0.022);
@@ -444,7 +468,7 @@ export function addDrapeLayer(stage, board, size) {
   const base = LOOK[style];
   if (!base) return null;
   const ink = base.ink || board.drapeColor || LEGACY_DRAPES[board.drape]?.[1] || DEFAULT_DRAPE_COLOR[style];
-  const look = { ...base, ink };
+  const look = { ...base, ink, ...(base.plain ? { bg: ink } : {}) };
   const O = boardRects(board).outer;
   const H = size.height;
   const m = Math.min(O.width, O.height);
