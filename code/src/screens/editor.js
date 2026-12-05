@@ -29,7 +29,7 @@ import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard, boardPhotos } from '../board/templates.js';
 import { convertItems } from '../board/layout.js';
 import { reshapeBoard, lookOf, setLook } from '../store/boardState.js';
-import { SUNLIGHT_STYLES } from '../board/sunlight.js';
+import { SUNLIGHT_STYLES, SUN_TIMES } from '../board/sunlight.js';
 import { confirmDialog } from '../ui/confirmDialog.js';
 import { icon } from '../ui/icons.js';
 import { DRAPE_STYLES, DRAPE_COLORS, drapeHasColor, drapeColorOf } from '../board/drape.js';
@@ -943,6 +943,7 @@ export function renderEditor(root, { go }) {
           drape: own ? nb.drape : board.drape,
           drapeColor: own ? nb.drapeColor : board.drapeColor,
           sunlight: nb.sunlight || board.sunlight,
+          sunTime: nb.sunlight ? nb.sunTime : board.sunTime,
         }, nb.items);
         canvas.restyle(board);
         canvas.render();
@@ -1335,5 +1336,9 @@ function lookPanelHtml(board) {
     <div class="chips look-chips">
       ${['', ...SUNLIGHT_STYLES].map((v) => `<button type="button" class="chip${(board.sunlight || '') === v ? ' on' : ''}" data-action="look" data-look="sunlight" data-v="${v}" aria-pressed="${(board.sunlight || '') === v}">${t(`sun.${v || 'off'}`)}</button>`).join('')}
     </div>
+    ${board.sunlight ? `<p class="panel-label">${t('sunTime.label')}</p>
+    <div class="chips look-chips">
+      ${['', ...SUN_TIMES].map((v) => `<button type="button" class="chip${(board.sunTime || '') === v ? ' on' : ''}" data-action="look" data-look="sunTime" data-v="${v}" aria-pressed="${(board.sunTime || '') === v}">${t(`sunTime.${v || 'afternoon'}`)}</button>`).join('')}
+    </div>` : ''}
     <p class="panel-hint">${t('panel.look.hint')}</p>`;
 }

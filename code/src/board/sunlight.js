@@ -10,7 +10,18 @@
 // shadowBlur tính theo điểm ảnh thật nên nhân theo tỉ lệ đang vẽ để màn hình và ảnh xuất giống nhau.
 import Konva from 'konva';
 
-export const SUNLIGHT_STYLES = ['window', 'blinds', 'leaves', 'rays', 'morning', 'evening'];
+export const SUNLIGHT_STYLES = ['window', 'blinds', 'leaves', 'rays', 'sheer'];
+/** Thời điểm (không có = buổi chiều, nắng vàng cam như cũ). */
+export const SUN_TIMES = ['morning', 'evening'];
+
+/** Bóng nắng hợp lệ của bảng; bảng cũ lưu 'morning' / 'evening' như một kiểu bóng → chuyển sang kiểu + thời điểm. */
+export function cleanSun(raw) {
+  const legacy = { morning: ['sheer', 'morning'], evening: ['window', 'evening'] }[raw?.sunlight];
+  const sunlight = legacy ? legacy[0] : raw?.sunlight;
+  if (!SUNLIGHT_STYLES.includes(sunlight)) return {};
+  const sunTime = legacy ? legacy[1] : raw.sunTime;
+  return { sunlight, ...(SUN_TIMES.includes(sunTime) ? { sunTime } : {}) };
+}
 
 const WARM = '#f2dcc4'; // ám ấm cả cảnh (giờ vàng)
 const SHADOW = '#8a5a44'; // màu vùng bóng (nâu đỏ ấm, không xám)
@@ -379,75 +390,7 @@ function traceBand(c, x, y, w, len, dx, dy) {
   c.closePath();
 }
 
-// ---------- Nắng sớm: nắng vàng bơ lọc qua rèm voan ----------
-// Cả cảnh ám vàng nhạt và sáng lên; các dải sáng xiên mềm (nắng xuyên khe rèm) xen vệt tối rất nhẹ
-// (nếp rèm); không tối góc → trong trẻo.
-function addMorningLayers(stage, W, H, scaleOf) {
-  const m = Math.min(W, H);
-  const len = Math.hypot(W, H) * 1.6;
-  // hướng dải: nắng từ trên phải chiếu chéo xuống trái
-  const ang = H > W ? 1.95 : 2.05;
-  const dx = Math.cos(ang);
-  const dy = Math.sin(ang);
-  const rnd = seeded(5);
-  // các dải sáng: [vị trí dọc theo chiều ngang 0–1, bề rộng (theo m), độ sáng]
-  const bands = [];
-  for (let i = 0; i < 7; i++) bands.push([0.02 + i * 0.16 + (rnd() - 0.5) * 0.05, 0.05 + rnd() * 0.12, 0.55 + rnd() * 0.45]);
-  const at = (u) => [W * u + W * 0.12, H * 0.5];
-
-  const shade = blendLayer('multiply');
-  shade.add(new Konva.Shape({
-    listening: false,
-    sceneFunc(ctx) {
-      const c = ctx._context;
-      const k = scaleOf(c);
-      c.fillStyle = '#f7ead0';
-      c.fillRect(-W, -H, 3 * W, 3 * H);
-      // nếp rèm: vệt tối nhẹ xen giữa các dải sáng
-      for (let i = 0; i < bands.length - 1; i++) {
-        const [x, y] = at((bands[i][0] + bands[i + 1][0]) / 2);
-        softFill(c, k, 'rgba(190, 150, 92, 0.42)', m * 0.045, () => { c.beginPath(); traceBand(c, x, y, m * 0.07, len, dx, dy); });
-      }
-    },
-  }));
-
-  const light = blendLayer('screen');
-  light.add(new Konva.Shape({
-    listening: false,
-    sceneFunc(ctx) {
-      const c = ctx._context;
-      const k = scaleOf(c);
-      // quầng sáng lớn phía trên phải (cửa sổ ngoài khung)
-      const gx = W * 0.95;
-      const gy = -H * 0.05;
-      const glow = c.createRadialGradient(gx, gy, 0, gx, gy, Math.hypot(W, H) * 0.9);
-      glow.addColorStop(0, 'rgba(255, 240, 190, 0.5)');
-      glow.addColorStop(0.5, 'rgba(255, 232, 170, 0.2)');
-      glow.addColorStop(1, 'rgba(255, 228, 160, 0)');
-      c.fillStyle = glow;
-      c.fillRect(0, 0, W, H);
-      // dải sáng xiên mép mềm, nhạt dần về phía dưới trái
-      withOffscreen(c, W, H, k, (o) => {
-        for (const [u, w, s] of bands) {
-          const [x, y] = at(u);
-          softFill(o, k, `rgba(255, 240, 190, ${0.8 * s})`, m * 0.028, () => { o.beginPath(); traceBand(o, x, y, m * w, len, dx, dy); });
-        }
-        o.globalCompositeOperation = 'destination-in';
-        const fade = o.createLinearGradient(W, 0, 0, H);
-        fade.addColorStop(0, 'rgba(0,0,0,1)');
-        fade.addColorStop(1, 'rgba(0,0,0,0.35)');
-        o.fillStyle = fade;
-        o.fillRect(0, 0, W, H);
-      });
-    },
-  }));
-  stage.add(shade, light);
-  return [shade, light];
-}
-
-// ---------- Nắng chiều tối: phòng tối, nắng vàng xuyên khung cửa sổ ----------
-// Cả cảnh tối đi (vẫn thấy rõ ảnh), góc tối đậm; một ô sáng hình khung cửa sổ có song in lên bảng,
-// vài tia sáng chiếu chéo từ trên phải xuống và bụi lấp lánh trong tia.
+/** Cửa sổ buổi tối: khung 2×3 có song in lên bảng, nắng từ trên phải (khớp với tia sáng). */
 function eveningGeometry(W, H) {
   const tall = H > W;
   const box = tall
@@ -469,48 +412,82 @@ function eveningGeometry(W, H) {
   return { panes, src, beams, center: [cx, cy] };
 }
 
-function addEveningLayers(stage, W, H, scaleOf) {
+// ---------- Bóng theo thời điểm (Sáng / Tối) + kiểu "Rèm voan" ----------
+// Mỗi kiểu bóng cho biết chỗ nắng rọi (lit) và bóng phụ (extra: cành lá, nếp rèm); bảng màu theo thời điểm
+// quyết định cảnh sáng hay tối, màu nắng, độ tối góc, có tia sáng + bụi hay không.
+// Buổi chiều của 4 kiểu cũ vẫn vẽ bằng hàm riêng ở trên (giữ nguyên như trước).
+const TIMES = {
+  afternoon: { base: '#f2dcc4', shadow: 'rgba(150, 100, 74, 0.55)', cut: 0.9, vig: 0.45, vigRgb: '70, 40, 25', sun: (a) => `rgba(255, 178, 92, ${0.85 * a})`, sunBlend: 'soft-light', glow: [255, 160, 80, 0.3] },
+  morning: { base: '#f7ead0', shadow: 'rgba(196, 165, 112, 0.42)', cut: 0.95, vig: 0, vigRgb: '120, 100, 70', sun: (a) => `rgba(255, 238, 180, ${0.5 * a})`, sunBlend: 'screen', glow: [255, 240, 190, 0.4] },
+  evening: { base: '#f0e0c8', shadow: '#8f7764', cut: 0.88, vig: 0.7, vigRgb: '40, 25, 18', sun: (a) => `rgba(255, 196, 120, ${0.45 * a})`, sunBlend: 'screen', glow: [255, 180, 100, 0.22], beams: true },
+};
+
+/** Vệt tia [góc, nửa độ rộng, độ sáng] toả từ src về phía target. */
+function makeBeams(src, target, seed, n = 5, spread = 0.26) {
+  const main = Math.atan2(target[1] - src[1], target[0] - src[0]);
+  const rnd = seeded(seed);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push([main + (i / (n - 1) - 0.5) * spread + (rnd() - 0.5) * 0.03, 0.012 + rnd() * 0.022, 0.5 + rnd() * 0.5]);
+  return out;
+}
+
+/** Dải rèm voan: các dải sáng xiên + nếp tối xen giữa (nắng từ trên phải). */
+function sheerGeometry(W, H) {
   const m = Math.min(W, H);
-  const { panes, src, beams, center } = eveningGeometry(W, H);
-  const L = Math.hypot(W - src[0], H - src[1]) * 1.2;
+  const len = Math.hypot(W, H) * 1.6;
+  const ang = H > W ? 1.95 : 2.05;
+  const dx = Math.cos(ang);
+  const dy = Math.sin(ang);
+  const rnd = seeded(5);
+  const bands = [];
+  for (let i = 0; i < 7; i++) bands.push([0.02 + i * 0.16 + (rnd() - 0.5) * 0.05, 0.05 + rnd() * 0.12, 0.55 + rnd() * 0.45]);
+  const at = (u) => [W * u + W * 0.12, H * 0.5];
+  return { m, len, dx, dy, bands, at };
+}
 
-  const shade = blendLayer('multiply');
-  shade.add(new Konva.Shape({
-    listening: false,
-    sceneFunc(ctx) {
-      const c = ctx._context;
-      const k = scaleOf(c);
-      c.fillStyle = '#f0e0c8';
-      c.fillRect(-W, -H, 3 * W, 3 * H);
-      // phòng tối, khoét ô sáng hình khung cửa sổ (mép mềm)
-      withOffscreen(c, W, H, k, (o) => {
-        o.fillStyle = '#8f7764';
-        o.fillRect(0, 0, W, H);
-        o.globalCompositeOperation = 'destination-out';
-        softFill(o, k, 'rgba(0, 0, 0, 0.88)', m * 0.012, () => tracePanes(o, panes, W, H, false));
-      });
-      // góc tối đậm
-      const r = Math.hypot(W, H) / 2;
-      const v = c.createRadialGradient(center[0], center[1], r * 0.2, W / 2, H / 2, r * 1.1);
-      v.addColorStop(0, 'rgba(40, 25, 18, 0)');
-      v.addColorStop(1, 'rgba(40, 25, 18, 0.7)');
-      c.fillStyle = v;
-      c.fillRect(0, 0, W, H);
-    },
-  }));
-
-  const light = blendLayer('screen');
-  light.add(new Konva.Shape({
-    listening: false,
-    sceneFunc(ctx) {
-      const c = ctx._context;
-      const k = scaleOf(c);
-      // ô nắng sáng ấm
-      softFill(c, k, 'rgba(255, 196, 120, 0.42)', m * 0.014, () => tracePanes(c, panes, W, H, false));
-      // tia sáng xiên, nhạt dần xa nguồn
-      withOffscreen(c, W, H, k, (o) => {
+/** Hình học theo kiểu bóng + thời điểm: lit(o, k, màu(a)), extra(o, k)?, src (nguồn sáng), beams?. */
+function timedGeometry(style, time, W, H) {
+  const m = Math.min(W, H);
+  const topLeft = H > W ? [-W * 0.35, -H * 0.06] : [-W * 0.12, -H * 0.3];
+  const topRight = H > W ? [W * 1.25, -H * 0.04] : [W * 1.08, -H * 0.42];
+  if (style === 'window' && time === 'evening') {
+    const eg = eveningGeometry(W, H);
+    return { src: eg.src, beams: eg.beams, lit: (o, k, col) => softFill(o, k, col(1), m * 0.012, () => tracePanes(o, eg.panes, W, H, false)) };
+  }
+  if (style === 'window' || style === 'blinds') {
+    const list = panes(style, W, H);
+    const blur = m * (style === 'blinds' ? 0.012 : 0.016);
+    return { src: topLeft, beams: makeBeams(topLeft, sunCenter(W, H), 37), lit: (o, k, col) => softFill(o, k, col(1), blur, () => tracePanes(o, list, W, H, false)) };
+  }
+  if (style === 'leaves') {
+    const spots = leafSpots(W, H);
+    return {
+      src: [-W * 0.1, -H * 0.2],
+      lit: (o, k, col) => softFill(o, k, col(1), m * 0.045, () => {
+        o.beginPath();
+        for (const [x, y, rx, ry, rot] of spots) { o.moveTo(x + rx * Math.cos(rot), y + rx * Math.sin(rot)); o.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); }
+      }),
+      extra: (o, k, color) => {
+        o.save();
+        o.shadowColor = color;
+        o.shadowBlur = m * 0.006 * k;
+        o.shadowOffsetX = OFF * k;
+        o.translate(-OFF, 0);
+        o.fillStyle = '#000';
+        o.strokeStyle = '#000';
+        drawBranches(o, W, H);
+        o.restore();
+      },
+    };
+  }
+  if (style === 'rays') {
+    const { src, beams } = rayGeometry(W, H);
+    const L = Math.hypot(W - src[0], H - src[1]) * 1.1;
+    return {
+      src, beams, dust: true,
+      lit: (o, k, col) => {
         for (const [a, w, s] of beams) {
-          softFill(o, k, `rgba(255, 205, 140, ${0.5 * s})`, m * 0.022, () => {
+          softFill(o, k, col(s * 0.8), m * 0.028, () => {
             o.beginPath();
             o.moveTo(src[0], src[1]);
             o.lineTo(src[0] + Math.cos(a - w) * L, src[1] + Math.sin(a - w) * L);
@@ -518,32 +495,122 @@ function addEveningLayers(stage, W, H, scaleOf) {
             o.closePath();
           });
         }
-        o.globalCompositeOperation = 'destination-in';
-        const fade = o.createRadialGradient(src[0], src[1], 0, src[0], src[1], L);
-        fade.addColorStop(0, 'rgba(0,0,0,0.9)');
-        fade.addColorStop(0.55, 'rgba(0,0,0,0.6)');
-        fade.addColorStop(1, 'rgba(0,0,0,0)');
-        o.fillStyle = fade;
+      },
+      drawBeams: false, // chính vệt nắng đã là tia
+    };
+  }
+  // 'sheer' – rèm voan
+  const sg = sheerGeometry(W, H);
+  return {
+    src: [W * 0.95, -H * 0.05],
+    beams: makeBeams(topRight, [W * 0.45, H * 0.55], 43),
+    lit: (o, k, col) => {
+      for (const [u, w, s] of sg.bands) {
+        const [x, y] = sg.at(u);
+        softFill(o, k, col(s), m * 0.028, () => { o.beginPath(); traceBand(o, x, y, m * w, sg.len, sg.dx, sg.dy); });
+      }
+    },
+    extra: (o, k, color) => {
+      for (let i = 0; i < sg.bands.length - 1; i++) {
+        const [x, y] = sg.at((sg.bands[i][0] + sg.bands[i + 1][0]) / 2);
+        softFill(o, k, color, m * 0.045, () => { o.beginPath(); traceBand(o, x, y, m * 0.07, sg.len, sg.dx, sg.dy); });
+      }
+    },
+    beamSrc: topRight,
+  };
+}
+
+function addTimedLayers(stage, W, H, scaleOf, style, time) {
+  const m = Math.min(W, H);
+  const P = TIMES[time] || TIMES.afternoon;
+  const g = timedGeometry(style, time, W, H);
+  const beamSrc = g.beamSrc || g.src;
+  const showBeams = P.beams && g.beams && g.drawBeams !== false;
+  const dust = P.beams || (g.dust && time !== 'afternoon');
+
+  // ---- Lớp bóng (multiply): ám màu cả cảnh, vùng ngoài nắng tối hơn, góc tối ----
+  const shade = blendLayer('multiply');
+  shade.add(new Konva.Shape({
+    listening: false,
+    sceneFunc(ctx) {
+      const c = ctx._context;
+      const k = scaleOf(c);
+      c.fillStyle = P.base;
+      c.fillRect(-W, -H, 3 * W, 3 * H);
+      withOffscreen(c, W, H, k, (o) => {
+        o.fillStyle = P.shadow;
         o.fillRect(0, 0, W, H);
+        o.globalCompositeOperation = 'destination-out';
+        g.lit(o, k, (a) => `rgba(0, 0, 0, ${P.cut * Math.min(1, a + 0.3)})`);
+        o.globalCompositeOperation = 'source-over';
+        g.extra?.(o, k, P.shadow);
       });
-      // bụi lấp lánh trong tia
-      const rnd = seeded(61);
-      const count = Math.round((260 * W * H) / (m * m));
-      for (let i = 0; i < count; i++) {
-        const x = rnd() * W;
-        const y = rnd() * H;
-        const lit = inBeam(x, y, src, beams);
-        if (rnd() > lit * 0.9) continue;
-        const r = m * (0.002 + rnd() * rnd() * 0.005);
-        const a = (0.45 + rnd() * 0.55) * lit;
-        const g = c.createRadialGradient(x, y, 0, x, y, r * 2.6);
-        g.addColorStop(0, `rgba(255, 238, 205, ${a})`);
-        g.addColorStop(0.35, `rgba(255, 220, 170, ${a * 0.45})`);
-        g.addColorStop(1, 'rgba(255, 215, 160, 0)');
-        c.fillStyle = g;
-        c.beginPath();
-        c.arc(x, y, r * 2.6, 0, Math.PI * 2);
-        c.fill();
+      if (P.vig) {
+        const r = Math.hypot(W, H) / 2;
+        const v = c.createRadialGradient(W / 2, H / 2, r * 0.4, W / 2, H / 2, r * 1.1);
+        v.addColorStop(0, `rgba(${P.vigRgb}, 0)`);
+        v.addColorStop(1, `rgba(${P.vigRgb}, ${P.vig})`);
+        c.fillStyle = v;
+        c.fillRect(0, 0, W, H);
+      }
+    },
+  }));
+
+  // ---- Lớp nắng: quầng sáng ở phía nguồn + vùng nắng + (tối) tia và bụi ----
+  const light = blendLayer(P.sunBlend);
+  light.add(new Konva.Shape({
+    listening: false,
+    sceneFunc(ctx) {
+      const c = ctx._context;
+      const k = scaleOf(c);
+      const [gr, gg, gb, ga] = P.glow;
+      const glow = c.createRadialGradient(g.src[0], g.src[1], 0, g.src[0], g.src[1], Math.hypot(W, H) * 0.9);
+      glow.addColorStop(0, `rgba(${gr}, ${gg}, ${gb}, ${ga})`);
+      glow.addColorStop(1, `rgba(${gr}, ${gg}, ${gb}, 0)`);
+      c.fillStyle = glow;
+      c.fillRect(0, 0, W, H);
+      g.lit(c, k, P.sun);
+      if (showBeams) {
+        const L = Math.hypot(W - beamSrc[0], H - beamSrc[1]) * 1.2;
+        withOffscreen(c, W, H, k, (o) => {
+          for (const [a, w, s] of g.beams) {
+            softFill(o, k, `rgba(255, 205, 140, ${0.5 * s})`, m * 0.022, () => {
+              o.beginPath();
+              o.moveTo(beamSrc[0], beamSrc[1]);
+              o.lineTo(beamSrc[0] + Math.cos(a - w) * L, beamSrc[1] + Math.sin(a - w) * L);
+              o.lineTo(beamSrc[0] + Math.cos(a + w) * L, beamSrc[1] + Math.sin(a + w) * L);
+              o.closePath();
+            });
+          }
+          o.globalCompositeOperation = 'destination-in';
+          const fade = o.createRadialGradient(beamSrc[0], beamSrc[1], 0, beamSrc[0], beamSrc[1], L);
+          fade.addColorStop(0, 'rgba(0,0,0,0.9)');
+          fade.addColorStop(0.55, 'rgba(0,0,0,0.6)');
+          fade.addColorStop(1, 'rgba(0,0,0,0)');
+          o.fillStyle = fade;
+          o.fillRect(0, 0, W, H);
+        });
+      }
+      if (dust && g.beams) {
+        const src = g.drawBeams === false ? g.src : beamSrc;
+        const rnd = seeded(61);
+        const count = Math.round((260 * W * H) / (m * m));
+        for (let i = 0; i < count; i++) {
+          const x = rnd() * W;
+          const y = rnd() * H;
+          const lit = inBeam(x, y, src, g.beams);
+          if (rnd() > lit * 0.9) continue;
+          const r = m * (0.002 + rnd() * rnd() * 0.005);
+          const a = (0.45 + rnd() * 0.55) * lit * (time === 'evening' ? 1 : 0.6);
+          const d = c.createRadialGradient(x, y, 0, x, y, r * 2.6);
+          d.addColorStop(0, `rgba(255, 238, 205, ${a})`);
+          d.addColorStop(0.35, `rgba(255, 220, 170, ${a * 0.45})`);
+          d.addColorStop(1, 'rgba(255, 215, 160, 0)');
+          c.fillStyle = d;
+          c.beginPath();
+          c.arc(x, y, r * 2.6, 0, Math.PI * 2);
+          c.fill();
+        }
       }
     },
   }));
@@ -553,8 +620,8 @@ function addEveningLayers(stage, W, H, scaleOf) {
 
 /** Thêm các lớp bóng nắng vào stage (nếu bảng có bật). Trả về danh sách lớp đã thêm. */
 export function addSunlightLayers(stage, board, size) {
-  const style = board.sunlight;
-  if (!SUNLIGHT_STYLES.includes(style)) return [];
+  const { sunlight: style, sunTime: time } = cleanSun(board);
+  if (!style) return [];
   const W = size.width;
   const H = size.height;
   const m = Math.min(W, H);
@@ -562,10 +629,9 @@ export function addSunlightLayers(stage, board, size) {
     const t = c.getTransform();
     return Math.hypot(t.a, t.b);
   };
+  if (time || style === 'sheer') return addTimedLayers(stage, W, H, kOf, style, time || 'afternoon');
   if (style === 'leaves') return addLeafLayers(stage, W, H, kOf);
   if (style === 'rays') return addRayLayers(stage, W, H, kOf);
-  if (style === 'morning') return addMorningLayers(stage, W, H, kOf);
-  if (style === 'evening') return addEveningLayers(stage, W, H, kOf);
   const list = panes(style, W, H);
   const [cx, cy] = sunCenter(W, H);
   const scaleOf = (c) => {

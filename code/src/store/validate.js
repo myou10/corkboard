@@ -1,7 +1,7 @@
 // Kiểm tra và làm sạch dữ liệu bảng đọc từ máy hoặc từ file sao lưu.
 // File sao lưu có thể bị sửa tay / hỏng → chỉ giữ những trường hợp lệ, bỏ vật lạ.
 import { RATIOS, BOARD_STYLES, BACKGROUNDS } from '../board/styles.js';
-import { SUNLIGHT_STYLES } from '../board/sunlight.js';
+import { cleanSun } from '../board/sunlight.js';
 import { DRAPE_STYLES, LEGACY_DRAPES, drapeHasColor } from '../board/drape.js';
 import { getSticker } from '../board/stickers.js';
 import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
@@ -103,7 +103,7 @@ export function cleanBoard(raw) {
     ...(raw.background === 'plain' && isHexColor(raw.bgColor) ? { bgColor: raw.bgColor.toLowerCase() } : {}),
     ...(raw.background === 'check-pastel' && isHexColor(raw.checkColor) ? { checkColor: raw.checkColor.toLowerCase() } : {}),
     ...(isHexColor(raw.frameColor) ? { frameColor: raw.frameColor.toLowerCase() } : {}),
-    ...(SUNLIGHT_STYLES.includes(raw.sunlight) ? { sunlight: raw.sunlight } : {}),
+    ...cleanSun(raw),
     ...cleanDrape(raw),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
     items,

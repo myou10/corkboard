@@ -19,12 +19,13 @@ const setupOf = ({ ratio, boardStyle, background, bgColor, checkColor, frameColo
 });
 
 /** Rèm, màu rèm, bóng nắng có trong setup (vd. mẫu bảng) – chỉ giữ giá trị hợp lệ. */
-const effectsOf = ({ drape, drapeColor, sunlight }) => ({
+const effectsOf = ({ drape, drapeColor, sunlight, sunTime }) => ({
   ...(drape ? { drape } : {}),
   ...(drape && drapeColor && drapeHasColor(drape) ? { drapeColor } : {}),
   ...(sunlight ? { sunlight } : {}),
+  ...(sunlight && sunTime ? { sunTime } : {}),
 });
-const EFFECT_KEYS = ['drape', 'drapeColor', 'sunlight'];
+const EFFECT_KEYS = ['drape', 'drapeColor', 'sunlight', 'sunTime'];
 
 /** Bảng mới; items: vật có sẵn (bảng tạo từ mẫu – giữ cả rèm / bóng nắng của mẫu). */
 export function newBoard(setup, items = []) {
@@ -62,7 +63,7 @@ export function setBoard(board) {
 export const getBoard = () => current;
 
 // "Diện mạo" bảng: những gì đổi được ở ngăn Nền (không gồm tỷ lệ và vật trang trí)
-const LOOK_KEYS = ['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor', 'drape', 'drapeColor', 'sunlight'];
+const LOOK_KEYS = ['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor', 'drape', 'drapeColor', 'sunlight', 'sunTime'];
 
 /** Bản sao diện mạo bảng (chỉ các khoá đang có). */
 export function lookOf(board = current) {
@@ -79,13 +80,17 @@ export function setLook(look) {
   if (look.drape) current.drape = look.drape;
   if (look.drape && look.drapeColor && drapeHasColor(look.drape)) current.drapeColor = look.drapeColor; // màu rèm / mái caro
   if (look.sunlight) current.sunlight = look.sunlight;
+  if (look.sunlight && look.sunTime) current.sunTime = look.sunTime; // thời điểm chỉ có nghĩa khi đang bật bóng
   changed();
 }
 
 /** Bật/tắt hiệu ứng bóng nắng ('window' | 'blinds' | null). */
 export function setSunlight(style) {
   if (style) current.sunlight = style;
-  else delete current.sunlight;
+  else {
+    delete current.sunlight;
+    delete current.sunTime;
+  }
   changed();
 }
 
