@@ -5,7 +5,7 @@
 // cùng rèm trơn và mái trơn (4 kiểu đổi màu tùy ý – trường board.drapeColor dùng chung).
 import Konva from 'konva';
 import { boardRects, CHECK_COLORS } from './styles.js';
-import { cuteBow, bowColors, mix, BOW_LINE, BOW_PINK } from './ornaments.js';
+import { cuteBow, bowColors, mix } from './ornaments.js';
 
 export const DRAPE_STYLES = ['curtain-bow', 'curtain-gingham', 'curtain-plain', 'awning', 'awning-plain'];
 /** Kiểu cũ (trước khi gộp mái đỏ / mái hồng) → kiểu mới + màu tương ứng. */
@@ -19,7 +19,8 @@ export const drapeHasColor = (style) => style in DEFAULT_DRAPE_COLOR;
 export const drapeColorOf = (board) => board.drapeColor || DEFAULT_DRAPE_COLOR[board.drape] || '';
 
 const LOOK = {
-  'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', ink: '#ef9fb6', print: 'bow', valance: 'none', bigBow: true },
+  // bowInk: nơ buộc cùng kiểu rèm trơn (màu mặc định của rèm trơn)
+  'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', ink: '#ef9fb6', print: 'bow', valance: 'none', bowInk: '#f6d3dc' },
   'curtain-gingham': { kind: 'curtain', bg: '#ffffff', print: 'gingham' },
   awning: { kind: 'awning', bg: '#ffffff', print: 'gingham' },
   // vải trơn: nền = màu đã chọn
@@ -172,46 +173,24 @@ function drawCurtain(c, O, m, look, H) {
     c.fillRect(O.x - m * 0.2, O.y - m * 0.1, O.w * 0.4 + m * 0.3, bottom - O.y + m * 0.2);
     curtainFolds(c, O, m, bottom);
     c.restore();
-    // dây buộc + nơ (rèm nơ: nơ to hơn)
-    const bs = look.bigBow ? 0.08 : 0.065;
+    // dây buộc + nơ: nơ hoạt hình viền mảnh, theo màu rèm (rèm nơ dùng màu rèm trơn mặc định)
+    const bc = bowColors(look.bowInk || look.ink);
     c.save();
-    const tie = () => {
-      c.beginPath();
-      c.moveTo(O.x - m * 0.035, tieY);
-      c.quadraticCurveTo(O.x + m * 0.01, tieY + m * 0.015, O.x + m * 0.065, tieY);
-      c.stroke();
-    };
-    if (look.bigBow) {
-      // dây buộc hồng viền nâu, cùng kiểu với nơ
-      c.lineCap = 'round';
-      c.strokeStyle = BOW_LINE;
-      c.lineWidth = m * 0.024;
-      tie();
-      c.strokeStyle = BOW_PINK;
-      c.lineWidth = m * 0.015;
-      tie();
-    } else {
-      // dây buộc cùng tông rèm, viền mảnh
-      const bc = bowColors(look.ink);
-      c.lineCap = 'round';
-      c.strokeStyle = bc.line;
-      c.lineWidth = m * 0.017;
-      tie();
-      c.strokeStyle = bc.fill;
-      c.lineWidth = m * 0.012;
-      tie();
-    }
+    c.beginPath();
+    c.moveTo(O.x - m * 0.035, tieY);
+    c.quadraticCurveTo(O.x + m * 0.01, tieY + m * 0.015, O.x + m * 0.065, tieY);
+    c.lineCap = 'round';
+    c.strokeStyle = bc.line;
+    c.lineWidth = m * 0.017;
+    c.stroke();
+    c.strokeStyle = bc.fill;
+    c.lineWidth = m * 0.012;
+    c.stroke();
     c.restore();
     c.save();
     c.shadowColor = 'rgba(80,40,55,0.3)';
     c.shadowBlur = m * 0.01;
-    if (look.bigBow) {
-      // nơ hồng kiểu hoạt hình, viền nâu
-      cuteBow(c, O.x + m * 0.015, tieY, m * bs);
-    } else {
-      // nơ cùng kiểu rèm nơ, viền mảnh, theo màu rèm
-      cuteBow(c, O.x + m * 0.015, tieY, m * bs, bowColors(look.ink));
-    }
+    cuteBow(c, O.x + m * 0.015, tieY, m * 0.065, bc);
     c.restore();
     c.restore();
   }
