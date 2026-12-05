@@ -31,7 +31,7 @@ import { reshapeBoard, lookOf, setLook } from '../store/boardState.js';
 import { SUNLIGHT_STYLES } from '../board/sunlight.js';
 import { confirmDialog } from '../ui/confirmDialog.js';
 import { icon } from '../ui/icons.js';
-import { DRAPE_STYLES } from '../board/drape.js';
+import { DRAPE_STYLES, DRAPE_COLORS, drapeHasColor, drapeColorOf } from '../board/drape.js';
 import { resetHistory } from '../store/history.js';
 import { BOARD_STYLES, BACKGROUNDS, BG_COLORS, FRAME_COLORS, DEFAULT_BG_COLOR, CHECK_COLORS, DEFAULT_CHECK_COLOR, checkPreviewCss } from '../board/styles.js';
 import { parseHex } from '../ui/hex.js';
@@ -1288,6 +1288,7 @@ function lookPanelHtml(board) {
         <span class="pv pv-drape" data-drape-pv="${v}"></span>${t(`drape.${v || 'off'}`)}
       </button>`).join('')}
     </div>
+    ${drapeHasColor(board.drape) ? `<p class="panel-label">${t('drape.color')}</p>${swatches('drapeColor', DRAPE_COLORS, drapeColorOf(board), false)}` : ''}
     <p class="panel-label">${t('menu.secSun')}</p>
     <div class="chips look-chips">
       ${['', ...SUNLIGHT_STYLES].map((v) => `<button type="button" class="chip${(board.sunlight || '') === v ? ' on' : ''}" data-action="look" data-look="sunlight" data-v="${v}" aria-pressed="${(board.sunlight || '') === v}">${t(`sun.${v || 'off'}`)}</button>`).join('')}

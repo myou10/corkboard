@@ -278,8 +278,8 @@
   "menu.secDrape": "Rèm & mái che",
   "drape.off": "Không",
   "drape.curtain-bow": "Rèm nơ hồng",
-  "drape.curtain-gingham": "Rèm caro hồng",
-  "drape.awning-red": "Mái caro đỏ",
-  "drape.awning-pink": "Mái caro hồng",
+  "drape.curtain-gingham": "Rèm caro",
+  "drape.awning": "Mái caro",
+  "drape.color": "Màu rèm / mái caro",
   "color.pick": "Bảng màu"
 }

@@ -1,6 +1,8 @@
 // Bảng đang mở (theo cấu trúc dữ liệu ở ARCHITECTURE.md mục 4).
 // Bảng chỉ giữ trong bộ nhớ; Ngày 3 sẽ tự lưu xuống IndexedDB.
 
+import { drapeHasColor } from '../board/drape.js';
+
 let current = null;
 const listeners = new Set();
 
@@ -46,7 +48,7 @@ export function setBoard(board) {
 export const getBoard = () => current;
 
 // "Diện mạo" bảng: những gì đổi được ở ngăn Nền (không gồm tỷ lệ và vật trang trí)
-const LOOK_KEYS = ['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor', 'drape', 'sunlight'];
+const LOOK_KEYS = ['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor', 'drape', 'drapeColor', 'sunlight'];
 
 /** Bản sao diện mạo bảng (chỉ các khoá đang có). */
 export function lookOf(board = current) {
@@ -61,6 +63,7 @@ export function setLook(look) {
   const { ratio } = current;
   Object.assign(current, setupOf({ ...look, ratio }));
   if (look.drape) current.drape = look.drape;
+  if (look.drape && look.drapeColor && drapeHasColor(look.drape)) current.drapeColor = look.drapeColor; // màu rèm / mái caro
   if (look.sunlight) current.sunlight = look.sunlight;
   changed();
 }
@@ -72,7 +75,7 @@ export function setSunlight(style) {
   changed();
 }
 
-/** Rèm treo / mái che ('curtain-bow' | 'curtain-gingham' | 'awning-red' | 'awning-pink' | null). */
+/** Rèm treo / mái che ('curtain-bow' | 'curtain-gingham' | 'awning' | null). */
 export function setDrape(style) {
   if (style) current.drape = style;
   else delete current.drape;

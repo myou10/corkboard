@@ -2,7 +2,7 @@
 // File sao lưu có thể bị sửa tay / hỏng → chỉ giữ những trường hợp lệ, bỏ vật lạ.
 import { RATIOS, BOARD_STYLES, BACKGROUNDS } from '../board/styles.js';
 import { SUNLIGHT_STYLES } from '../board/sunlight.js';
-import { DRAPE_STYLES } from '../board/drape.js';
+import { DRAPE_STYLES, LEGACY_DRAPES, drapeHasColor } from '../board/drape.js';
 import { getSticker } from '../board/stickers.js';
 import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
 import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, isHexColor, BEND_DEFAULT, BEND_MIN, BEND_MAX } from '../board/items.js';
@@ -103,8 +103,17 @@ export function cleanBoard(raw) {
     ...(raw.background === 'check-pastel' && isHexColor(raw.checkColor) ? { checkColor: raw.checkColor.toLowerCase() } : {}),
     ...(isHexColor(raw.frameColor) ? { frameColor: raw.frameColor.toLowerCase() } : {}),
     ...(SUNLIGHT_STYLES.includes(raw.sunlight) ? { sunlight: raw.sunlight } : {}),
-    ...(DRAPE_STYLES.includes(raw.drape) ? { drape: raw.drape } : {}),
+    ...cleanDrape(raw),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
     items,
   };
+}
+
+/** Rèm / mái: kiểu cũ (mái đỏ / mái hồng) đổi sang "mái caro" + màu tương ứng; màu chỉ giữ cho kiểu caro. */
+function cleanDrape(raw) {
+  const legacy = LEGACY_DRAPES[raw.drape];
+  const drape = legacy ? legacy[0] : raw.drape;
+  if (!DRAPE_STYLES.includes(drape)) return {};
+  const color = isHexColor(raw.drapeColor) ? raw.drapeColor.toLowerCase() : legacy?.[1];
+  return { drape, ...(color && drapeHasColor(drape) ? { drapeColor: color } : {}) };
 }

@@ -278,8 +278,8 @@
   "menu.secDrape": "Curtains & awning",
   "drape.off": "None",
   "drape.curtain-bow": "Pink bow curtains",
-  "drape.curtain-gingham": "Pink gingham curtains",
-  "drape.awning-red": "Red gingham awning",
-  "drape.awning-pink": "Pink gingham awning",
+  "drape.curtain-gingham": "Gingham curtains",
+  "drape.awning": "Gingham awning",
+  "drape.color": "Curtain / awning colour",
   "color.pick": "Color picker"
 }

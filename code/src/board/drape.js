@@ -1,17 +1,26 @@
 // Rèm treo và mái che cho khung bảng (vẽ bằng code, không dùng ảnh).
 // Nằm trên đồ trang trí (rèm che mép bảng như thật) nhưng dưới lớp bóng nắng; không nhận chạm
 // → vẫn kéo / chọn được đồ nằm dưới rèm.
-// Kiểu: rèm hồng in nơ, buộc nơ trắng to (diềm trơn viền ren trắng), rèm caro hồng, mái caro đỏ, mái caro hồng.
+// Kiểu: rèm hồng in nơ, buộc nơ hồng to (diềm trơn viền ren trắng), rèm caro và mái caro
+// (2 kiểu caro đổi màu tùy ý – trường board.drapeColor, dùng chung cho rèm caro và mái caro).
 import Konva from 'konva';
-import { boardRects } from './styles.js';
+import { boardRects, CHECK_COLORS } from './styles.js';
 
-export const DRAPE_STYLES = ['curtain-bow', 'curtain-gingham', 'awning-red', 'awning-pink'];
+export const DRAPE_STYLES = ['curtain-bow', 'curtain-gingham', 'awning'];
+/** Kiểu cũ (trước khi gộp mái đỏ / mái hồng) → kiểu mới + màu tương ứng. */
+export const LEGACY_DRAPES = { 'awning-red': ['awning', '#c8303d'], 'awning-pink': ['awning', '#f08fab'] };
+/** Màu gợi ý cho rèm / mái caro (cùng bảng màu nền caro). */
+export const DRAPE_COLORS = CHECK_COLORS;
+const DEFAULT_DRAPE_COLOR = { 'curtain-gingham': '#f4a6bd', awning: '#c8303d' };
+/** Kiểu rèm có đổi màu được không. */
+export const drapeHasColor = (style) => style in DEFAULT_DRAPE_COLOR;
+/** Màu đang dùng của rèm / mái caro (chưa chọn → màu mặc định của kiểu). */
+export const drapeColorOf = (board) => board.drapeColor || DEFAULT_DRAPE_COLOR[board.drape] || '';
 
 const LOOK = {
   'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', ink: '#ef9fb6', print: 'bow', valance: 'none', bigBow: true },
-  'curtain-gingham': { kind: 'curtain', bg: '#ffffff', ink: '#f2a3ba', print: 'gingham' },
-  'awning-red': { kind: 'awning', bg: '#ffffff', ink: '#c8303d', print: 'gingham' },
-  'awning-pink': { kind: 'awning', bg: '#ffffff', ink: '#f08fab', print: 'gingham' },
+  'curtain-gingham': { kind: 'curtain', bg: '#ffffff', print: 'gingham' },
+  awning: { kind: 'awning', bg: '#ffffff', print: 'gingham' },
 };
 
 // ---------- Hoa văn vải ----------
@@ -282,7 +291,7 @@ function drawCurtain(c, O, m, look, H) {
       c.lineWidth = m * 0.015;
       tie();
     } else {
-      c.strokeStyle = '#f7b6c8';
+      c.strokeStyle = look.ink;
       c.lineWidth = m * 0.012;
       tie();
     }
@@ -294,7 +303,7 @@ function drawCurtain(c, O, m, look, H) {
       // nơ hồng kiểu hoạt hình, viền nâu
       cuteBow(c, O.x + m * 0.015, tieY, m * bs);
     } else {
-      bow(c, O.x + m * 0.015, tieY, m * bs, '#f4a6bd', { fill: true });
+      bow(c, O.x + m * 0.015, tieY, m * bs, look.ink, { fill: true });
       bow(c, O.x + m * 0.015, tieY, m * bs * 0.67, '#ffffff', { fill: false });
     }
     c.restore();
@@ -305,7 +314,7 @@ function drawCurtain(c, O, m, look, H) {
   drawValance(c, O, m, look, vpat);
 }
 
-/** Diềm rèm phía trên: vải xếp nếp + ren trắng + nơ nhỏ. */
+/** Diềm rèm phía trên: vải xếp nếp + ren trắng (không in nơ). */
 function drawValance(c, O, m, look, pat) {
   const x0 = O.x - m * 0.08;
   const x1 = O.x + O.w + m * 0.08;
@@ -358,12 +367,6 @@ function drawValance(c, O, m, look, pat) {
     c.arc(x, ly + r * 0.35, r * 0.3, 0, Math.PI * 2);
   }
   c.fill();
-  // nơ hồng dọc diềm (rèm nơ: diềm trơn, nơ chỉ ở 2 bên)
-  const nb = look.bigBow ? 0 : Math.max(3, Math.round((x1 - x0) / (m * 0.28)));
-  for (let i = 0; i < nb; i++) {
-    const bx = x0 + ((x1 - x0) * (i + 0.5)) / nb;
-    bow(c, bx, y0 + h * 0.45, m * 0.022, '#ef8fab', { fill: true });
-  }
   // đinh ghim 2 đầu
   for (const px of [x0 + m * 0.02, x1 - m * 0.02]) {
     c.beginPath();
@@ -437,8 +440,11 @@ function drawAwning(c, O, m, look) {
 
 /** Thêm lớp rèm / mái (nếu bảng có bật). */
 export function addDrapeLayer(stage, board, size) {
-  const look = LOOK[board.drape];
-  if (!look) return null;
+  const style = LEGACY_DRAPES[board.drape]?.[0] || board.drape;
+  const base = LOOK[style];
+  if (!base) return null;
+  const ink = base.ink || board.drapeColor || LEGACY_DRAPES[board.drape]?.[1] || DEFAULT_DRAPE_COLOR[style];
+  const look = { ...base, ink };
   const O = boardRects(board).outer;
   const H = size.height;
   const m = Math.min(O.width, O.height);
