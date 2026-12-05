@@ -5,7 +5,7 @@ import { SUNLIGHT_STYLES } from '../board/sunlight.js';
 import { DRAPE_STYLES, LEGACY_DRAPES, drapeHasColor } from '../board/drape.js';
 import { getSticker } from '../board/stickers.js';
 import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
-import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, isHexColor, BEND_DEFAULT, BEND_MIN, BEND_MAX } from '../board/items.js';
+import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, isHexColor, BEND_DEFAULT, BEND_MIN, BEND_MAX, TEXT_PAPERS } from '../board/items.js';
 
 const num = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
 const str = (v, maxLen) => (typeof v === 'string' ? v.slice(0, maxLen) : '');
@@ -48,6 +48,7 @@ function cleanItem(raw, size) {
         font: FONTS[raw.font] ? raw.font : 'hand',
         color: isHexColor(raw.color) ? raw.color.toLowerCase() : TEXT_COLORS[0],
         ...(TEXT_CURVES.includes(raw.curve) && raw.curve !== 'none' ? { curve: raw.curve } : {}),
+        ...(TEXT_PAPERS.includes(raw.paper) ? { paper: raw.paper } : {}),
         ...(Number.isFinite(raw.bend) && raw.bend !== BEND_DEFAULT ? { bend: Math.round(num(raw.bend, BEND_MIN, BEND_MAX, BEND_DEFAULT)) } : {}),
       };
     case 'booth': {

@@ -18,12 +18,21 @@ const setupOf = ({ ratio, boardStyle, background, bgColor, checkColor, frameColo
   ...(frameColor ? { frameColor } : {}),
 });
 
-/** Bảng mới; items: vật có sẵn (bảng tạo từ mẫu). */
+/** Rèm, màu rèm, bóng nắng có trong setup (vd. mẫu bảng) – chỉ giữ giá trị hợp lệ. */
+const effectsOf = ({ drape, drapeColor, sunlight }) => ({
+  ...(drape ? { drape } : {}),
+  ...(drape && drapeColor && drapeHasColor(drape) ? { drapeColor } : {}),
+  ...(sunlight ? { sunlight } : {}),
+});
+const EFFECT_KEYS = ['drape', 'drapeColor', 'sunlight'];
+
+/** Bảng mới; items: vật có sẵn (bảng tạo từ mẫu – giữ cả rèm / bóng nắng của mẫu). */
 export function newBoard(setup, items = []) {
   current = {
     version: 1,
     id: newId('board'),
     ...setupOf(setup),
+    ...effectsOf(setup),
     updatedAt: new Date().toISOString(),
     items,
   };
@@ -35,6 +44,11 @@ export function newBoard(setup, items = []) {
 export function reshapeBoard(setup, items) {
   for (const k of ['bgColor', 'checkColor', 'frameColor']) delete current[k];
   Object.assign(current, setupOf(setup));
+  // rèm / bóng nắng: chỉ đổi khi setup có nhắc tới (đổi mẫu); đổi cỡ bảng thì giữ nguyên
+  if (EFFECT_KEYS.some((k) => k in setup)) {
+    for (const k of EFFECT_KEYS) delete current[k];
+    Object.assign(current, effectsOf(setup));
+  }
   current.items = items;
   changed();
 }

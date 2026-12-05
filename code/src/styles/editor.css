@@ -347,7 +347,7 @@
 
 /* Mẫu bảng trang trí sẵn (màn Bắt đầu + ngăn Mẫu) */
 .tpl-grid { display: grid; gap: 10px; margin-bottom: 14px; }
-.tpl-grid.ratio-phone { grid-template-columns: repeat(4, 1fr); }
+.tpl-grid.ratio-phone { grid-template-columns: repeat(3, 1fr); }
 /* điện thoại: mẫu dạng hàng vuốt ngang, thẻ to hơn cho dễ nhìn */
 @media (max-width: 560px) {
   .start .tpl-grid.ratio-phone { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 38%;

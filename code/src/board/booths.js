@@ -677,6 +677,51 @@ Object.assign(BOOTHS, {
   'plain-landscape': { plain: true, w: 420, h: 340, slots: [{ x: 22, y: 22, w: 376, h: 250 }], draw: (g, t, item) => plainBody(g, t, item, 2) },
 });
 
+// Khung viền lượn sóng kiểu scrapbook (giấy cắt bằng kéo răng cưa tròn)
+function scallopPath(c, w, h, r) {
+  const n = (len) => Math.max(2, Math.round(len / (r * 2)));
+  const nx = n(w - r * 2);
+  const ny = n(h - r * 2);
+  const sx = (w - r * 2) / nx;
+  const sy = (h - r * 2) / ny;
+  c.beginPath();
+  c.moveTo(r, r);
+  for (let i = 0; i < nx; i++) c.arc(r + sx * (i + 0.5), r, sx / 2, Math.PI, 0); // cạnh trên
+  for (let i = 0; i < ny; i++) c.arc(w - r, r + sy * (i + 0.5), sy / 2, -Math.PI / 2, Math.PI / 2); // cạnh phải
+  for (let i = nx - 1; i >= 0; i--) c.arc(r + sx * (i + 0.5), h - r, sx / 2, 0, Math.PI); // cạnh dưới
+  for (let i = ny - 1; i >= 0; i--) c.arc(r, r + sy * (i + 0.5), sy / 2, Math.PI / 2, Math.PI * 1.5); // cạnh trái
+  c.closePath();
+}
+const scallopBody = (g, t, item) => {
+  const fill = item?.color || PLAIN_DEFAULT;
+  const light = ['#ffffff', '#f0eee9', '#f8eba5'].includes(fill);
+  g.add(new Konva.Shape({
+    listening: true, fill, stroke: light ? '#e4ddd6' : undefined, strokeWidth: light ? 1.5 : 0,
+    shadowColor: '#3d2f33', shadowBlur: 10, shadowOffsetY: 4, shadowOpacity: 0.2,
+    sceneFunc(ctx, sh) {
+      scallopPath(ctx._context, t.w, t.h, 15);
+      ctx.fillStrokeShape(sh);
+    },
+  }));
+  // đường chỉ chấm trang trí chạy trong mép lượn
+  g.add(new Konva.Rect({
+    x: 26, y: 26, width: t.w - 52, height: t.h - 52, cornerRadius: 6, listening: false,
+    stroke: light ? '#e8c9d3' : 'rgba(255,255,255,0.75)', strokeWidth: 2, dash: [2, 7], lineCap: 'round',
+  }));
+  addPaperGrain(g, { x: 15, y: 15, w: t.w - 30, h: t.h - 30, cornerRadius: 8 });
+};
+
+Object.assign(BOOTHS, {
+  // Khung ảnh viền lượn sóng (1 ô, lề dưới để chữ / sticker)
+  'plain-scallop': { plain: true, w: 360, h: 420, slots: [{ x: 42, y: 42, w: 276, h: 276 }], draw: scallopBody },
+  // Dải photobooth 4 ô nằm ngang
+  'plain-hstrip4': {
+    plain: true, w: 970, h: 290,
+    slots: Array.from({ length: 4 }, (_, i) => ({ x: 24 + i * 234, y: 24, w: 220, h: 242 })),
+    draw: plainBody,
+  },
+});
+
 // ---------- Đĩa CD (ảnh in trên mặt đĩa) ----------
 /** Ánh cầu vồng bóng loáng của mặt đĩa (vòng khuyên tâm cx,cy từ r0 tới r1). */
 function cdSheen(g, cx, cy, r0, r1, alpha) {

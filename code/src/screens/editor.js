@@ -936,7 +936,14 @@ export function renderEditor(root, { go }) {
         record(snapshot());
         liveEditFor = null;
         canvas.select(null);
-        reshapeBoard({ ...nb, drape: board.drape, sunlight: board.sunlight }, nb.items);
+        // rèm / bóng nắng: mẫu có sẵn thì dùng của mẫu, không thì giữ của bảng đang làm
+        const own = !!nb.drape;
+        reshapeBoard({
+          ...nb,
+          drape: own ? nb.drape : board.drape,
+          drapeColor: own ? nb.drapeColor : board.drapeColor,
+          sunlight: nb.sunlight || board.sunlight,
+        }, nb.items);
         canvas.restyle(board);
         canvas.render();
         drawLookPanel();

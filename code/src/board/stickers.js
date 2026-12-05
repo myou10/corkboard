@@ -85,7 +85,71 @@ const LIST = [
       ${[24, 36, 48, 60, 72, 84].map((y) => `<line x1="0" x2="100" y1="${y}" y2="${y}" stroke="#f2bfcd" stroke-width=".8"/>`).join('')}
       <line x1="14" x2="14" y1="0" y2="100" stroke="#e98aa8" stroke-width=".8" opacity=".7"/>`),
   },
-];
+
+  // Giấy kẻ ô vuông trắng ngà, gáy lò xo (xé từ sổ)
+  {
+    id: 'note-grid', cat: 'note', w: 280,
+    svg: svg(100, 124, `
+      <defs><linearGradient id="wire" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f6"/><stop offset=".5" stop-color="#9a9ca6"/><stop offset="1" stop-color="#e2e3e8"/></linearGradient></defs>
+      <path d="M0 10 L100 10 L100 124 L0 124 Z" fill="#fffdf6"/>
+      <g stroke="#cfdbe6" stroke-width=".45"><line x1="0" x2="100" y1="22" y2="22"/><line x1="0" x2="100" y1="30" y2="30"/><line x1="0" x2="100" y1="38" y2="38"/><line x1="0" x2="100" y1="46" y2="46"/><line x1="0" x2="100" y1="54" y2="54"/><line x1="0" x2="100" y1="62" y2="62"/><line x1="0" x2="100" y1="70" y2="70"/><line x1="0" x2="100" y1="78" y2="78"/><line x1="0" x2="100" y1="86" y2="86"/><line x1="0" x2="100" y1="94" y2="94"/><line x1="0" x2="100" y1="102" y2="102"/><line x1="0" x2="100" y1="110" y2="110"/><line x1="0" x2="100" y1="118" y2="118"/><line y1="14" y2="124" x1="6" x2="6"/><line y1="14" y2="124" x1="14" x2="14"/><line y1="14" y2="124" x1="22" x2="22"/><line y1="14" y2="124" x1="30" x2="30"/><line y1="14" y2="124" x1="38" x2="38"/><line y1="14" y2="124" x1="46" x2="46"/><line y1="14" y2="124" x1="54" x2="54"/><line y1="14" y2="124" x1="62" x2="62"/><line y1="14" y2="124" x1="70" x2="70"/><line y1="14" y2="124" x1="78" x2="78"/><line y1="14" y2="124" x1="86" x2="86"/><line y1="14" y2="124" x1="94" x2="94"/></g>
+      <path d="M0 10 L100 10 L100 16 L0 16 Z" fill="#f1ebe0"/>
+      <g transform="translate(10 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(19 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(28 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(37 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(46 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(55 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(64 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(73 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(82 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g><g transform="translate(91 0)"><circle cx="0" cy="12" r="2.1" fill="#d9cfc4"/><path d="M-1.6 12 C-1.6 4 3 2 3.4 7" fill="none" stroke="url(#wire)" stroke-width="1.6" stroke-linecap="round"/></g>`),
+  },
+  // Giấy note trơn màu bơ, góc dưới hơi quăn
+  {
+    id: 'note-butter', cat: 'note', w: 280,
+    svg: svg(100, 100, `
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c4"/><stop offset="1" stop-color="#fbe9a2"/></linearGradient>
+      <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#e9d58b"/></linearGradient></defs>
+      <path d="M0 0 H100 V86 Q99 99 86 100 H0 Z" fill="url(#g)"/>
+      <rect width="100" height="12" fill="#f6df8a" opacity=".45"/>
+      <path d="M86 100 Q88 90 100 86 Q93 94 86 100 Z" fill="url(#c)"/>`),
+  },
+  // Giấy note xanh pastel kẻ dòng mờ
+  {
+    id: 'note-blue', cat: 'note', w: 280,
+    svg: svg(100, 100, `
+      <rect width="100" height="100" fill="#dcebf8"/>
+      <rect width="100" height="12" fill="#c3dcf2" opacity=".7"/>
+      <line x1="8" x2="92" y1="30" y2="30" stroke="#b5cfe8" stroke-width=".7"/><line x1="8" x2="92" y1="42" y2="42" stroke="#b5cfe8" stroke-width=".7"/><line x1="8" x2="92" y1="54" y2="54" stroke="#b5cfe8" stroke-width=".7"/><line x1="8" x2="92" y1="66" y2="66" stroke="#b5cfe8" stroke-width=".7"/><line x1="8" x2="92" y1="78" y2="78" stroke="#b5cfe8" stroke-width=".7"/><line x1="8" x2="92" y1="90" y2="90" stroke="#b5cfe8" stroke-width=".7"/>`),
+  },
+  // Mẩu băng keo trong mờ (dán chéo góc ảnh)
+  {
+    id: 'tape-clear', cat: 'washi', w: 150, soft: true,
+    svg: svg(120, 40, `
+      <path d="M4 2 L116 0 L119 6 L115 12 L120 19 L115 26 L119 33 L116 40 L4 38 L1 32 L5 26 L0 19 L5 12 L0 6 Z"
+        fill="#ffffff" fill-opacity=".52" stroke="#ffffff" stroke-opacity=".8" stroke-width=".8"/>
+      <path d="M10 8 L110 6" stroke="#ffffff" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/>`),
+  },
+  // Kẹp bướm kim loại (hồng / đen): thân sơn bóng + 2 càng thép
+  ...[['clip-binder-pink', '#f7a8c2', '#e57ea0', '#c85a80'], ['clip-binder-black', '#4a4246', '#2b2326', '#151012']].map(([id, hi, mid, lo]) => ({
+    id, cat: 'pin', w: 96,
+    svg: svg(60, 72, `
+      <defs>
+        <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+        <linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d9099"/><stop offset=".45" stop-color="#ffffff"/><stop offset="1" stop-color="#7c7f88"/></linearGradient>
+      </defs>
+      <path d="M15 40 L12 6 Q12 2 16 2 L22 2 Q25 2 25 6 L24 40" fill="none" stroke="url(#s)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M36 40 L35 6 Q35 2 38 2 L44 2 Q48 2 48 6 L45 40" fill="none" stroke="url(#s)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M6 38 Q30 33 54 38 L50 70 Q30 72 10 70 Z" fill="url(#b)"/>
+      <path d="M8 40 Q30 35.5 52 40" fill="none" stroke="#ffffff" stroke-opacity=".55" stroke-width="1.6"/>
+      <path d="M12 50 L14 66" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="8" y="36" width="44" height="4" rx="2" fill="url(#s)" opacity=".85"/>`),
+  })),
+  // Kẹp gỗ nhỏ (kẹp phơi) có lò xo
+  {
+    id: 'clip-wood', cat: 'pin', w: 46,
+    svg: svg(24, 90, `
+      <defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c99a68"/><stop offset=".4" stop-color="#ecc895"/><stop offset="1" stop-color="#b78550"/></linearGradient>
+      <linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c7f88"/><stop offset=".5" stop-color="#f4f5f8"/><stop offset="1" stop-color="#7c7f88"/></linearGradient></defs>
+      <path d="M3 2 Q3 0 5 0 L11 0 L11 88 Q8 90 6 88 Z" fill="url(#w)"/>
+      <path d="M13 0 L19 0 Q21 0 21 2 L18 88 Q16 90 13 88 Z" fill="url(#w)"/>
+      <path d="M11 2 L13 2 L13 88 L11 88 Z" fill="#8a6440" opacity=".6"/>
+      <g stroke="#c49a6a" stroke-width=".5" opacity=".7"><path d="M6 10 Q7 40 6 80"/><path d="M17 14 Q16 44 17 78"/></g>
+      <rect x="1" y="34" width="22" height="9" rx="3" fill="url(#s)"/>
+      <path d="M2 38.5 H22" stroke="#5f626a" stroke-width=".8"/>`),
+  },];
 
 // ---- Sticker Microsoft Fluent Emoji 3D (PNG 256×256) ----
 // [id, file, nhóm, cỡ]. Các id cũ (pin-pink, bow, heart…) giữ nguyên để bảng đã lưu vẫn mở được,
@@ -181,7 +245,10 @@ const TAGS = {
   bow: 'no ruy bang bow ribbon hong pink', heart: 'tim trai tim yeu love heart', star: 'sao ngoi sao star',
   clover: 'co bon la may man clover luck', strawberry: 'dau tay strawberry trai cay fruit', pudding: 'banh pudding flan dessert',
   cloud: 'may troi cloud', flower: 'hoa flower', bunny: 'tho bunny rabbit con vat animal', cherry: 'anh dao cherry trai cay fruit',
-  sparkle: 'lap lanh sparkle', 'note-yellow': 'giay ghi chu note vang yellow', 'note-pink': 'giay ghi chu note hong pink', envelope: 'phong bi thu letter envelope',
+  sparkle: 'lap lanh sparkle', 'note-yellow': 'giay ghi chu note vang yellow', 'note-pink': 'giay ghi chu note hong pink',
+  'note-grid': 'giay o vuong ke o so lo xo note grid notebook', 'note-butter': 'giay ghi chu note vang bo butter yellow', 'note-blue': 'giay ghi chu note xanh blue',
+  'tape-clear': 'bang keo trong suot clear tape', 'clip-binder-pink': 'kep buom hong binder clip pink', 'clip-binder-black': 'kep buom den binder clip black',
+  'clip-wood': 'kep go kep phoi wooden clip clothespin', envelope: 'phong bi thu letter envelope',
   'fl-books': 'sach books hoc study', 'fl-notebook': 'vo so tay notebook hoc', 'fl-pencil': 'but chi pencil viet hoc study', 'fl-laptop': 'may tinh laptop lam viec work hoc study',
   'fl-hot-beverage': 'ca phe tra nong coffee tea hoc study', 'fl-spiral-calendar': 'lich calendar ngay deadline hoc study', 'fl-light-bulb': 'bong den y tuong idea hoc study', 'fl-graduation-cap': 'mu tot nghiep graduation thi hoc study',
   'fl-sun-with-face': 'mat troi nang sun', 'fl-cloud': 'may cloud troi', 'fl-sun-behind-cloud': 'nang may thoi tiet weather', 'fl-rainbow': 'cau vong rainbow',

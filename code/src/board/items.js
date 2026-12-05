@@ -214,7 +214,8 @@ function buildSticker(group, item) {
   const h = s?.h || 100;
   const pic = new Konva.Image({
     width: w, height: h,
-    shadowColor: '#3d2f33', shadowBlur: 6, shadowOffsetY: 3, shadowOpacity: 0.22,
+    // băng keo trong (soft): bóng rất nhẹ, không thì trông như miếng nhựa đục
+    shadowColor: '#3d2f33', shadowBlur: s?.soft ? 3 : 6, shadowOffsetY: s?.soft ? 1 : 3, shadowOpacity: s?.soft ? 0.08 : 0.22,
   });
   group.add(pic);
   attachImage(pic, getStickerImage(item.assetId));
@@ -277,6 +278,36 @@ export function curvePath(curve, L, fs, bend = BEND_DEFAULT) {
   };
 }
 
+/** Nền giấy dưới chữ: 'label' = dải giấy trắng cắt kiểu tạp chí, 'tag' = thẻ ngày bo góc có lỗ xỏ dây. */
+export const TEXT_PAPERS = ['label', 'tag'];
+function paperText(group, node, paper, fs) {
+  const px = paper === 'tag' ? fs * 0.55 : fs * 0.32;
+  const py = paper === 'tag' ? fs * 0.28 : fs * 0.16;
+  const hole = paper === 'tag' ? fs * 0.42 : 0;
+  const w = node.width() + px * 2 + hole;
+  const h = node.height() + py * 2;
+  if (paper === 'label') {
+    // mép cắt hơi xiên, không đều như cắt tay
+    const j = fs * 0.06;
+    group.add(new Konva.Line({
+      points: [0, j, w * 0.5, 0, w, j * 0.6, w - j * 0.5, h, w * 0.45, h - j * 0.4, j * 0.6, h - j * 0.2],
+      closed: true, fill: '#fffdf8', listening: true,
+      shadowColor: '#3d2f33', shadowBlur: 5, shadowOffsetY: 2, shadowOpacity: 0.2,
+    }));
+  } else {
+    group.add(new Konva.Rect({
+      width: w, height: h, cornerRadius: h * 0.22, fill: '#f7ecd9',
+      stroke: '#e2cfae', strokeWidth: 2,
+      shadowColor: '#3d2f33', shadowBlur: 5, shadowOffsetY: 2, shadowOpacity: 0.2,
+    }));
+    group.add(new Konva.Rect({ x: 6, y: 6, width: w - 12, height: h - 12, cornerRadius: h * 0.18, stroke: '#d9c29b', strokeWidth: 1.5, dash: [5, 5], listening: false }));
+    group.add(new Konva.Circle({ x: (px + hole) * 0.42, y: h / 2, radius: fs * 0.1, fill: '#d8c3a0', stroke: '#fffaf0', strokeWidth: 3, listening: false }));
+  }
+  node.position({ x: px + hole, y: py });
+  group.add(node);
+  return { w, h };
+}
+
 function drawText(group, item) {
   const f = FONTS[item.font] || FONTS.hand;
   const color = isHexColor(item.color) ? item.color : INK;
@@ -288,9 +319,16 @@ function drawText(group, item) {
   };
   const curve = TEXT_CURVES.includes(item.curve) ? item.curve : 'none';
   if (curve === 'none') {
-    const node = new Konva.Text({ text: item.text || ' ', lineHeight: 1.15, align: 'center', padding: 8, ...look });
-    group.add(node);
-    return { w: node.width(), h: node.height() };
+    const paper = TEXT_PAPERS.includes(item.paper) ? item.paper : null;
+    const node = new Konva.Text({
+      text: item.text || ' ', lineHeight: 1.15, align: 'center', padding: paper ? 0 : 8, ...look,
+      ...(paper ? { shadowOpacity: 0, shadowBlur: 0 } : {}),
+    });
+    if (!paper) {
+      group.add(node);
+      return { w: node.width(), h: node.height() };
+    }
+    return paperText(group, node, paper, f.size);
   }
   // Chữ uốn: gộp các dòng thành 1 dòng, đặt chữ chạy theo đường cong
   const line = (item.text || ' ').replace(/\s*\n\s*/g, ' ').trim() || ' ';
