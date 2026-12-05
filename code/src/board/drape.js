@@ -12,15 +12,17 @@ export const DRAPE_STYLES = ['curtain-bow', 'curtain-gingham', 'curtain-plain', 
 export const LEGACY_DRAPES = { 'awning-red': ['awning', '#c8303d'], 'awning-pink': ['awning', '#f08fab'] };
 /** Màu gợi ý cho rèm / mái caro (cùng bảng màu nền caro). */
 export const DRAPE_COLORS = CHECK_COLORS;
-const DEFAULT_DRAPE_COLOR = { 'curtain-gingham': '#f4a6bd', 'curtain-plain': '#f6d3dc', awning: '#c8303d', 'awning-plain': '#e8697d' };
+const BOW_INK = '#ef9fb6'; // màu nơ in trên vải rèm nơ mặc định (hồng)
+const DEFAULT_DRAPE_COLOR = { 'curtain-bow': BOW_INK, 'curtain-gingham': '#f4a6bd', 'curtain-plain': '#f6d3dc', awning: '#c8303d', 'awning-plain': '#e8697d' };
 /** Kiểu rèm có đổi màu được không. */
 export const drapeHasColor = (style) => style in DEFAULT_DRAPE_COLOR;
 /** Màu đang dùng của rèm / mái caro (chưa chọn → màu mặc định của kiểu). */
 export const drapeColorOf = (board) => board.drapeColor || DEFAULT_DRAPE_COLOR[board.drape] || '';
 
 const LOOK = {
-  // bowInk: nơ buộc cùng kiểu rèm trơn (màu mặc định của rèm trơn)
-  'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', ink: '#ef9fb6', print: 'bow', valance: 'none', bowInk: '#f6d3dc' },
+  // Rèm nơ: vải nhạt in nơ màu đã chọn; bowInk = nơ buộc cùng kiểu rèm trơn.
+  // Màu mặc định (hồng) giữ đúng bộ màu cũ; màu khác → pha từ màu đã chọn (bowLook).
+  'curtain-bow': { kind: 'curtain', bg: '#fbe9ee', print: 'bow', valance: 'none', bowInk: '#f6d3dc', tinted: true },
   'curtain-gingham': { kind: 'curtain', bg: '#ffffff', print: 'gingham' },
   awning: { kind: 'awning', bg: '#ffffff', print: 'gingham' },
   // vải trơn: nền = màu đã chọn
@@ -323,13 +325,19 @@ function drawAwning(c, O, m, look) {
   c.restore();
 }
 
+/** Rèm nơ theo màu: nơ in = màu chọn, vải = màu chọn pha nhiều trắng, nơ buộc = pha vừa. Hồng mặc định → giữ màu cũ. */
+function bowLook(ink) {
+  if (ink.toLowerCase() === BOW_INK) return {};
+  return { bg: mix(ink, '#ffffff', 0.82), bowInk: mix(ink, '#ffffff', 0.45) };
+}
+
 /** Thêm lớp rèm / mái (nếu bảng có bật). */
 export function addDrapeLayer(stage, board, size) {
   const style = LEGACY_DRAPES[board.drape]?.[0] || board.drape;
   const base = LOOK[style];
   if (!base) return null;
   const ink = base.ink || board.drapeColor || LEGACY_DRAPES[board.drape]?.[1] || DEFAULT_DRAPE_COLOR[style];
-  const look = { ...base, ink, ...(base.plain ? { bg: ink } : {}) };
+  const look = { ...base, ink, ...(base.plain ? { bg: ink } : {}), ...(base.tinted ? bowLook(ink) : {}) };
   const O = boardRects(board).outer;
   const H = size.height;
   const m = Math.min(O.width, O.height);
