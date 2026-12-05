@@ -390,7 +390,7 @@ function traceBand(c, x, y, w, len, dx, dy) {
   c.closePath();
 }
 
-/** Cửa sổ buổi tối: khung 2×3 có song in lên bảng, nắng từ trên phải (khớp với tia sáng). */
+/** Cửa sổ buổi tối: khung 2×3 có song in lên bảng, nắng từ trên phải. */
 function eveningGeometry(W, H) {
   const tall = H > W;
   const box = tall
@@ -404,32 +404,18 @@ function eveningGeometry(W, H) {
     for (const [u0, u1] of [[0, 0.5 - bar / 2], [0.5 + bar / 2, 1]]) panes.push(quad(u0, v0, u1, v1));
   }
   const src = tall ? [W * 1.25, -H * 0.04] : [W * 1.08, -H * 0.42];
-  const [cx, cy] = at(0.5, 0.5);
-  const main = Math.atan2(cy - src[1], cx - src[0]);
-  const rnd = seeded(29);
-  const beams = [];
-  for (let i = 0; i < 5; i++) beams.push([main + (i / 4 - 0.5) * 0.26 + (rnd() - 0.5) * 0.03, 0.012 + rnd() * 0.022, 0.5 + rnd() * 0.5]);
-  return { panes, src, beams, center: [cx, cy] };
+  return { panes, src };
 }
 
 // ---------- Bóng theo thời điểm (Sáng / Tối) + kiểu "Rèm voan" ----------
 // Mỗi kiểu bóng cho biết chỗ nắng rọi (lit) và bóng phụ (extra: cành lá, nếp rèm); bảng màu theo thời điểm
-// quyết định cảnh sáng hay tối, màu nắng, độ tối góc, có tia sáng + bụi hay không.
+// quyết định cảnh sáng hay tối, màu nắng, độ tối góc.
 // Buổi chiều của 4 kiểu cũ vẫn vẽ bằng hàm riêng ở trên (giữ nguyên như trước).
 const TIMES = {
   afternoon: { base: '#f2dcc4', shadow: 'rgba(150, 100, 74, 0.55)', cut: 0.9, vig: 0.45, vigRgb: '70, 40, 25', sun: (a) => `rgba(255, 178, 92, ${0.85 * a})`, sunBlend: 'soft-light', glow: [255, 160, 80, 0.3] },
   morning: { base: '#f7ead0', shadow: 'rgba(196, 165, 112, 0.42)', cut: 0.95, vig: 0, vigRgb: '120, 100, 70', sun: (a) => `rgba(255, 238, 180, ${0.5 * a})`, sunBlend: 'screen', glow: [255, 240, 190, 0.4] },
-  evening: { base: '#f0e0c8', shadow: '#8f7764', cut: 0.88, vig: 0.7, vigRgb: '40, 25, 18', sun: (a) => `rgba(255, 196, 120, ${0.45 * a})`, sunBlend: 'screen', glow: [255, 180, 100, 0.22], beams: true },
+  evening: { base: '#f0e0c8', shadow: '#8f7764', cut: 0.88, vig: 0.7, vigRgb: '40, 25, 18', sun: (a) => `rgba(255, 196, 120, ${0.45 * a})`, sunBlend: 'screen', glow: [255, 180, 100, 0.22] },
 };
-
-/** Vệt tia [góc, nửa độ rộng, độ sáng] toả từ src về phía target. */
-function makeBeams(src, target, seed, n = 5, spread = 0.26) {
-  const main = Math.atan2(target[1] - src[1], target[0] - src[0]);
-  const rnd = seeded(seed);
-  const out = [];
-  for (let i = 0; i < n; i++) out.push([main + (i / (n - 1) - 0.5) * spread + (rnd() - 0.5) * 0.03, 0.012 + rnd() * 0.022, 0.5 + rnd() * 0.5]);
-  return out;
-}
 
 /** Dải rèm voan: các dải sáng xiên + nếp tối xen giữa (nắng từ trên phải). */
 function sheerGeometry(W, H) {
@@ -445,19 +431,18 @@ function sheerGeometry(W, H) {
   return { m, len, dx, dy, bands, at };
 }
 
-/** Hình học theo kiểu bóng + thời điểm: lit(o, k, màu(a)), extra(o, k)?, src (nguồn sáng), beams?. */
+/** Hình học theo kiểu bóng + thời điểm: lit(o, k, màu(a)), extra(o, k)?, src (nguồn sáng), beams + dust (chỉ Tia nắng). */
 function timedGeometry(style, time, W, H) {
   const m = Math.min(W, H);
   const topLeft = H > W ? [-W * 0.35, -H * 0.06] : [-W * 0.12, -H * 0.3];
-  const topRight = H > W ? [W * 1.25, -H * 0.04] : [W * 1.08, -H * 0.42];
   if (style === 'window' && time === 'evening') {
     const eg = eveningGeometry(W, H);
-    return { src: eg.src, beams: eg.beams, lit: (o, k, col) => softFill(o, k, col(1), m * 0.012, () => tracePanes(o, eg.panes, W, H, false)) };
+    return { src: eg.src, lit: (o, k, col) => softFill(o, k, col(1), m * 0.012, () => tracePanes(o, eg.panes, W, H, false)) };
   }
   if (style === 'window' || style === 'blinds') {
     const list = panes(style, W, H);
     const blur = m * (style === 'blinds' ? 0.012 : 0.016);
-    return { src: topLeft, beams: makeBeams(topLeft, sunCenter(W, H), 37), lit: (o, k, col) => softFill(o, k, col(1), blur, () => tracePanes(o, list, W, H, false)) };
+    return { src: topLeft, lit: (o, k, col) => softFill(o, k, col(1), blur, () => tracePanes(o, list, W, H, false)) };
   }
   if (style === 'leaves') {
     const spots = leafSpots(W, H);
@@ -496,14 +481,12 @@ function timedGeometry(style, time, W, H) {
           });
         }
       },
-      drawBeams: false, // chính vệt nắng đã là tia
     };
   }
   // 'sheer' – rèm voan
   const sg = sheerGeometry(W, H);
   return {
     src: [W * 0.95, -H * 0.05],
-    beams: makeBeams(topRight, [W * 0.45, H * 0.55], 43),
     lit: (o, k, col) => {
       for (const [u, w, s] of sg.bands) {
         const [x, y] = sg.at(u);
@@ -516,7 +499,6 @@ function timedGeometry(style, time, W, H) {
         softFill(o, k, color, m * 0.045, () => { o.beginPath(); traceBand(o, x, y, m * 0.07, sg.len, sg.dx, sg.dy); });
       }
     },
-    beamSrc: topRight,
   };
 }
 
@@ -524,9 +506,8 @@ function addTimedLayers(stage, W, H, scaleOf, style, time) {
   const m = Math.min(W, H);
   const P = TIMES[time] || TIMES.afternoon;
   const g = timedGeometry(style, time, W, H);
-  const beamSrc = g.beamSrc || g.src;
-  const showBeams = P.beams && g.beams && g.drawBeams !== false;
-  const dust = P.beams || (g.dust && time !== 'afternoon');
+  // mỗi kiểu chỉ một loại nắng: tia + bụi chỉ có ở kiểu Tia nắng (không ghép tia vào cửa sổ / rèm)
+  const dust = g.dust && time !== 'afternoon';
 
   // ---- Lớp bóng (multiply): ám màu cả cảnh, vùng ngoài nắng tối hơn, góc tối ----
   const shade = blendLayer('multiply');
@@ -570,35 +551,13 @@ function addTimedLayers(stage, W, H, scaleOf, style, time) {
       c.fillStyle = glow;
       c.fillRect(0, 0, W, H);
       g.lit(c, k, P.sun);
-      if (showBeams) {
-        const L = Math.hypot(W - beamSrc[0], H - beamSrc[1]) * 1.2;
-        withOffscreen(c, W, H, k, (o) => {
-          for (const [a, w, s] of g.beams) {
-            softFill(o, k, `rgba(255, 205, 140, ${0.5 * s})`, m * 0.022, () => {
-              o.beginPath();
-              o.moveTo(beamSrc[0], beamSrc[1]);
-              o.lineTo(beamSrc[0] + Math.cos(a - w) * L, beamSrc[1] + Math.sin(a - w) * L);
-              o.lineTo(beamSrc[0] + Math.cos(a + w) * L, beamSrc[1] + Math.sin(a + w) * L);
-              o.closePath();
-            });
-          }
-          o.globalCompositeOperation = 'destination-in';
-          const fade = o.createRadialGradient(beamSrc[0], beamSrc[1], 0, beamSrc[0], beamSrc[1], L);
-          fade.addColorStop(0, 'rgba(0,0,0,0.9)');
-          fade.addColorStop(0.55, 'rgba(0,0,0,0.6)');
-          fade.addColorStop(1, 'rgba(0,0,0,0)');
-          o.fillStyle = fade;
-          o.fillRect(0, 0, W, H);
-        });
-      }
       if (dust && g.beams) {
-        const src = g.drawBeams === false ? g.src : beamSrc;
         const rnd = seeded(61);
         const count = Math.round((260 * W * H) / (m * m));
         for (let i = 0; i < count; i++) {
           const x = rnd() * W;
           const y = rnd() * H;
-          const lit = inBeam(x, y, src, g.beams);
+          const lit = inBeam(x, y, g.src, g.beams);
           if (rnd() > lit * 0.9) continue;
           const r = m * (0.002 + rnd() * rnd() * 0.005);
           const a = (0.45 + rnd() * 0.55) * lit * (time === 'evening' ? 1 : 0.6);
