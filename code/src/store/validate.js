@@ -36,6 +36,10 @@ function cleanItem(raw, size) {
         ...(Number.isFinite(raw.box?.w) && Number.isFinite(raw.box?.h)
           ? { box: { w: num(raw.box.w, 40, 3000, 320), h: num(raw.box.h, 40, 3000, 320) } }
           : {}),
+        // vị trí + độ phóng ảnh bên trong khung (người dùng chỉnh)
+        ...(raw.view && typeof raw.view === 'object'
+          ? { view: { z: num(raw.view.z, 1, SLOT_ZOOM_MAX, 1), x: num(raw.view.x, 0, 1, 0.5), y: num(raw.view.y, 0, 1, 0.5) } }
+          : {}),
         back: { note: str(raw.back?.note, 500), date: str(raw.back?.date, 20) },
       };
     case 'sticker':

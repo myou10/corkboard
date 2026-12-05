@@ -162,7 +162,7 @@
   "panel.booth.hint": "Chạm ô trống để thêm ảnh, chạm ô có ảnh để chỉnh.",
   "sel.slot": "Thêm ảnh",
   "sel.slotEdit": "Chỉnh ảnh",
-  "sel.slotEditHint": "Dời, phóng to ảnh trong khung (hoặc chạm 2 lần vào ảnh)",
+  "sel.slotEditHint": "Dời, phóng to ảnh trong khung (hoặc chạm vào ảnh đang chọn)",
   "sel.back": "Xuống dưới",
   "sel.duplicate": "Nhân bản",
   "sel.lock": "Khóa vị trí",

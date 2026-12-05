@@ -52,12 +52,15 @@ function attachImage(node, entry, onReady) {
   }
 }
 
-/** Cắt ảnh cho vừa khung (giống object-fit: cover). */
-export function coverCrop(img, boxW, boxH) {
-  const k = Math.max(boxW / img.width, boxH / img.height);
-  const cw = boxW / k;
-  const ch = boxH / k;
-  return { x: (img.width - cw) / 2, y: (img.height - ch) / 2, width: cw, height: ch };
+/**
+ * Nhóm có cắt (clip) chứa ảnh phóng to tràn ra ngoài: Konva vẫn tính cả phần bị cắt vào khung bao
+ * → khung chọn, đường gióng bị to. Cho nhóm chỉ báo khung bao bằng vùng nhìn thấy (w × h).
+ */
+function clipBounds(group, w, h) {
+  group.getClientRect = function (config = {}) {
+    const rect = { x: 0, y: 0, width: w, height: h };
+    return config.skipTransform ? rect : this._transformedRect(rect, config.relativeTo);
+  };
 }
 
 // ---------- Ảnh ----------
@@ -92,14 +95,18 @@ function photoFront(item, size) {
     addPaperGrain(front, { w, h, cornerRadius: 3 });
     front.add(new Konva.Rect({ x, y: x, width: innerW, height: innerH, fill: '#efe6e1' }));
   } else shadowedRect(front, { x, y: x, width: innerW, height: innerH, fill: '#efe6e1' });
-  const pic = new Konva.Image({ name: 'pic', x, y: x, width: innerW, height: innerH });
-  front.add(pic);
-  attachImage(pic, getImage(item.imageId), (el) => pic.crop(coverCrop(el, innerW, innerH)));
+  // ảnh nằm trong "cửa sổ" cắt theo vùng ảnh → dời / phóng to ảnh bên trong được (item.view)
+  const win = new Konva.Group({ name: 'photo-win', x, y: x, clip: { x: 0, y: 0, width: innerW, height: innerH } });
+  const pic = new Konva.Image({ name: 'pic', width: innerW, height: innerH });
+  win.add(pic);
+  clipBounds(win, innerW, innerH);
+  front.add(win);
+  attachImage(pic, getImage(item.imageId), (el) => placeSlotPic(pic, el, { w: innerW, h: innerH }, item.view));
   if (framed) {
     // ô ảnh lồng vào khung giấy: bóng trong + viền cắt
-    const win = new Konva.Group({ x, y: x, listening: false, clip: { x: 0, y: 0, width: innerW, height: innerH } });
-    addSlotDepth(win, rectShape(innerW, innerH), { w: innerW, h: innerH });
-    front.add(win);
+    const depth = new Konva.Group({ x, y: x, listening: false, clip: { x: 0, y: 0, width: innerW, height: innerH } });
+    addSlotDepth(depth, rectShape(innerW, innerH), { w: innerW, h: innerH });
+    front.add(depth);
   }
   return front;
 }
@@ -156,6 +163,15 @@ export function placeSlotPic(pic, el, s, view) {
 }
 export const SLOT_ZOOM_MAX = 4;
 
+/**
+ * Đang kéo cạnh khung ảnh: khung bị giãn tạm thời (sx, sy) → đặt ảnh theo kích thước vùng ảnh mới
+ * rồi bù lại độ giãn để ảnh không méo, giữ nguyên vị trí / độ phóng người dùng đã chỉnh.
+ */
+export function placeStretchedPic(pic, el, inner, view, sx, sy) {
+  placeSlotPic(pic, el, { w: inner.w * sx, h: inner.h * sy }, view);
+  pic.setAttrs({ x: pic.x() / sx, y: pic.y() / sy, width: pic.width() / sx, height: pic.height() / sy });
+}
+
 /** Đọc lại view { z, x, y } từ vị trí/kích thước hiện tại của ảnh trong ô. */
 export function readSlotView(pic, s) {
   const el = pic.image();
@@ -178,6 +194,7 @@ function buildBooth(group, item, editable) {
   t.slots.forEach((s, i) => {
     const slot = new Konva.Group({ name: 'booth-slot', x: s.x, y: s.y, clipFunc: (ctx) => slotPath(ctx, s) });
     slot.setAttr('slotIndex', i);
+    clipBounds(slot, s.w, s.h);
     slot.add(new Konva.Rect({ width: s.w, height: s.h, fill: '#fbf3f5' }));
     const imageId = item.slots?.[i];
     if (imageId) {

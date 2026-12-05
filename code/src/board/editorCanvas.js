@@ -2,7 +2,7 @@
 // Không tự sửa dữ liệu: báo ra ngoài qua onChange(id, patch) để màn hình ghi lịch sử hoàn tác.
 import Konva from 'konva';
 import { createBoardStage } from './stage.js';
-import { buildItemNode, coverCrop, placeSlotPic, readSlotView, SLOT_ZOOM_MAX } from './items.js';
+import { buildItemNode, placeSlotPic, placeStretchedPic, readSlotView, SLOT_ZOOM_MAX } from './items.js';
 import { BOOTHS, slotPath } from './booths.js';
 
 const MIN_SCALE = 0.25;
@@ -119,6 +119,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
   function wire(node) {
     const id = node.id();
     let wasSelected = false;
+    let photoTap = 0;
     node.on('mousedown touchstart', () => {
       wasSelected = selectedId === id;
       select(id);
@@ -126,6 +127,13 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     // Khung photobooth đã được chọn → chạm vào 1 ô: ô trống → thêm ảnh; ô có ảnh → chỉnh ảnh trong ô
     node.on('click tap', (e) => {
       if (slotEdit) return;
+      // ảnh thường / polaroid đã được chọn → chạm vào vùng ảnh: chỉnh ảnh trong khung
+      if (node.getAttr('itemType') === 'photo') {
+        // chờ một chút: chạm 2 lần (mở ghi chú mặt sau) thì không vào chế độ chỉnh
+        clearTimeout(photoTap);
+        if (wasSelected && e.target.name() === 'pic' && e.target.image()) photoTap = setTimeout(() => startSlotEdit(id, null), 300);
+        return;
+      }
       const slot = e.target.findAncestor('.booth-slot', true);
       if (!slot) return;
       const index = slot.getAttr('slotIndex');
@@ -135,7 +143,10 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
       else if (wasSelected) startSlotEdit(id, index);
     });
     node.on('dragstart', () => select(id));
-    node.on('dblclick dbltap', () => onEdit?.(id)); // chạm 2 lần → sửa (vd. chữ)
+    node.on('dblclick dbltap', () => {
+      clearTimeout(photoTap);
+      onEdit?.(id);
+    }); // chạm 2 lần → sửa (vd. chữ)
     node.on('dragmove', (e) => {
       snapToGuides(node, e.evt);
       onMove?.();
@@ -150,7 +161,9 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
       const pic = node.findOne('.pic');
       const el = pic?.image();
       const inner = node.getAttr('inner');
-      if (el && inner) pic.crop(coverCrop(el, inner.w * node.scaleX(), inner.h * node.scaleY()));
+      const item = board.items.find((i) => i.id === id);
+      const k = /left|right/.test(a) ? node.scaleY() : node.scaleX(); // độ phóng giữ nguyên (trục không bị kéo)
+      if (el && inner) placeStretchedPic(pic, el, inner, item?.view, node.scaleX() / k, node.scaleY() / k);
     });
     node.on('dragend', () => {
       clearGuides();
@@ -246,15 +259,25 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
   }
 
   // ---------- Chỉnh ảnh trong 1 ô khung photobooth (kéo để dời, phóng to / thu nhỏ) ----------
-  let slotEdit = null; // { id, index, node, pic, s, frame }
+  let slotEdit = null; // { id, index, node, pic, s, frame } – index = null: ảnh thường / polaroid
+
+  /** Ô đang chỉnh: khung photobooth → ô thứ index; ảnh thường → vùng ảnh trong khung. */
+  function findSlot(node, item, index) {
+    if (item?.type === 'photo') {
+      const win = node.findOne('.photo-win');
+      const inner = node.getAttr('inner');
+      return win && inner ? { slotNode: win, pic: win.findOne('.pic'), s: { w: inner.w, h: inner.h } } : {};
+    }
+    const slotNode = node?.find('.booth-slot').find((n) => n.getAttr('slotIndex') === index);
+    return { slotNode, pic: slotNode?.findOne('.slot-pic'), s: BOOTHS[item?.template]?.slots[index] };
+  }
 
   function startSlotEdit(id, index) {
     endSlotEdit();
     const node = stage.findOne(`#${id}`);
     const item = board.items.find((i) => i.id === id);
-    const slotNode = node?.find('.booth-slot').find((n) => n.getAttr('slotIndex') === index);
-    const pic = slotNode?.findOne('.slot-pic');
-    const s = BOOTHS[item?.template]?.slots[index];
+    if (!node || !item) return;
+    const { slotNode, pic, s } = findSlot(node, item, index);
     if (!pic?.image() || !s) return;
     node.draggable(false); // kéo lúc này là dời ảnh, không dời cả khung
     tr.nodes([]);

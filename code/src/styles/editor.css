@@ -98,7 +98,7 @@
   padding: 6px 8px; border-radius: 14px; background: var(--ink); color: #fff;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); max-width: calc(100% - 16px);
 }
-.slotbar[hidden] { display: none; }
+.slotbar[hidden], .slotbar button[hidden] { display: none; }
 .slotbar-tip { font-size: 12px; font-weight: 600; opacity: 0.85; text-align: center; }
 .slotbar-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
 .slotbar button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 13px; font-weight: 600; padding: 8px 10px; border-radius: 9px; min-height: 36px; min-width: 36px; }

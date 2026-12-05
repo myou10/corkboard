@@ -118,7 +118,7 @@ export function renderEditor(root, { go }) {
             <button type="button" data-action="note" data-only="photo" aria-label="${t('sel.note')}">${icon('note', { size: 18 })}<span class="mb-t">${t('sel.note')}</span></button>
             <button type="button" data-action="frame" data-only="photo" aria-label="${t('sel.frame')}">${icon('frame', { size: 18 })}<span class="mb-t">${t('sel.frame')}</span></button>
             <button type="button" data-action="slot" data-only="booth" aria-label="${t('sel.slot')}">${icon('slot', { size: 18 })}<span class="mb-t">${t('sel.slot')}</span></button>
-            <button type="button" data-action="slot-edit" data-only="booth" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">${icon('slot-edit', { size: 18 })}<span class="mb-t">${t('sel.slotEdit')}</span></button>
+            <button type="button" data-action="slot-edit" data-only="booth photo" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">${icon('slot-edit', { size: 18 })}<span class="mb-t">${t('sel.slotEdit')}</span></button>
             <button type="button" data-action="edit" data-only="text goal" aria-label="${t('sel.edit')}">${icon('edit', { size: 18 })}<span class="mb-t">${t('sel.edit')}</span></button>
             <button type="button" class="mb-icon" data-action="delete" title="${t('sel.delete')}" aria-label="${t('sel.delete')}">${icon('delete', { size: 18 })}</button>
           </div>
@@ -317,6 +317,7 @@ export function renderEditor(root, { go }) {
     onSlotView: (id, index, view) => {
       const item = findItem(id);
       if (!item || !view) return;
+      if (item.type === 'photo') return commit(() => updateItem(id, { view }), { rerender: false }); // ảnh thường / polaroid
       const views = item.slots.map((_, i) => item.views?.[i] ?? null);
       views[index] = view;
       commit(() => updateItem(id, { views }), { rerender: false });
@@ -324,6 +325,8 @@ export function renderEditor(root, { go }) {
     onSlotEdit: (state) => {
       slotState = state;
       slotbar.hidden = !state;
+      // "Đổi ảnh" chỉ có ở ô photobooth
+      slotbar.querySelector('[data-action=slot-replace]').hidden = !state || state.index == null;
       $('#zoombar').hidden = !!state; // thanh chỉnh ô ảnh nằm cùng chỗ ở đáy khung
       if (state) {
         slotZoom.max = String(state.max);
@@ -386,7 +389,7 @@ export function renderEditor(root, { go }) {
     }
     const item = selectedItem();
     const type = item?.type;
-    const hasPic = type === 'booth' && item.slots.some(Boolean);
+    const hasPic = type === 'photo' || (type === 'booth' && item.slots.some(Boolean));
     const locked = !!item?.locked;
     minibar.querySelectorAll('button').forEach((b) => {
       // vật đã khóa: chỉ còn nút Mở khóa
@@ -1057,6 +1060,7 @@ export function renderEditor(root, { go }) {
       case 'slot-edit': {
         // nút "Chỉnh ảnh": vào chế độ kéo / phóng to ảnh trong ô có ảnh đầu tiên (chạm 2 lần vào ảnh cũng vào được)
         const item = selectedItem();
+        if (item?.type === 'photo') return canvas.startSlotEdit(item.id, null);
         const index = item?.type === 'booth' ? item.slots.findIndex(Boolean) : -1;
         if (index >= 0) canvas.startSlotEdit(item.id, index);
         return;

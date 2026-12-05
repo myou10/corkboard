@@ -162,7 +162,7 @@
   "panel.booth.hint": "Tap an empty slot to add a photo, tap a filled one to adjust it.",
   "sel.slot": "Add photo",
   "sel.slotEdit": "Adjust photo",
-  "sel.slotEditHint": "Move or zoom the photo inside the frame (or double-tap the photo)",
+  "sel.slotEditHint": "Move or zoom the photo inside the frame (or tap the selected photo)",
   "sel.back": "Send to back",
   "sel.duplicate": "Duplicate",
   "sel.lock": "Lock position",
