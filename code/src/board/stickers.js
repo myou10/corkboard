@@ -164,7 +164,7 @@ const LIST = [
   },
   // Kẹp gỗ nhỏ (kẹp phơi) có lò xo
   {
-    id: 'clip-wood', cat: 'pin', w: 46,
+    id: 'clip-wood', cat: 'pin', w: 46, hidden: true, // đã bỏ khỏi ngăn; giữ để bảng cũ vẫn mở được
     svg: svg(24, 90, `
       <defs><linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c99a68"/><stop offset=".4" stop-color="#ecc895"/><stop offset="1" stop-color="#b78550"/></linearGradient>
       <linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c7f88"/><stop offset=".5" stop-color="#f4f5f8"/><stop offset="1" stop-color="#7c7f88"/></linearGradient></defs>
@@ -238,7 +238,7 @@ for (const [cp, tags] of NOTO_LIB) {
   });
 }
 
-export const STICKER_CATS = ['pin', 'washi', 'sticker', 'note', 'study', 'nature', 'food', 'mood', 'anim',
+export const STICKER_CATS = ['pin', 'washi', 'note', 'sticker', 'study', 'nature', 'food', 'mood', 'anim',
   'e-smile', 'e-people', 'e-animal', 'e-food', 'e-travel', 'e-activity', 'e-object', 'e-symbol'];
 
 const SIZE_BOOST = 1.35; // phóng to chung cho dễ nhìn trên điện thoại
