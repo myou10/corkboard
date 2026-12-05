@@ -5,6 +5,7 @@
 // cùng rèm trơn và mái trơn (4 kiểu đổi màu tùy ý – trường board.drapeColor dùng chung).
 import Konva from 'konva';
 import { boardRects, CHECK_COLORS } from './styles.js';
+import { cuteBow, bowColors, mix, BOW_LINE, BOW_PINK } from './ornaments.js';
 
 export const DRAPE_STYLES = ['curtain-bow', 'curtain-gingham', 'curtain-plain', 'awning', 'awning-plain'];
 /** Kiểu cũ (trước khi gộp mái đỏ / mái hồng) → kiểu mới + màu tương ứng. */
@@ -63,125 +64,6 @@ function bow(c, x, y, s, color, { fill = false, rot = 0 } = {}) {
   c.beginPath();
   c.arc(0, 0, s * 0.14, 0, Math.PI * 2);
   c.fill();
-  c.restore();
-}
-
-/**
- * Nơ hồng kiểu hoạt hình (rèm nơ): 2 cánh tròn, nút giữa bo góc, 2 đuôi cắt chữ V, viền nâu.
- * s ≈ nửa bề ngang nơ. Bóng đổ (nếu có) chỉ áp cho hình bao, không áp cho chi tiết.
- */
-const BOW_PINK = '#f8b4c6';
-const BOW_SHADE = '#ec8fa9';
-const BOW_LIGHT = '#fdd6e0';
-const BOW_LINE = '#5b3a2f';
-const PINK_BOW = { fill: BOW_PINK, shade: BOW_SHADE, light: BOW_LIGHT, line: BOW_LINE, lw: 0.075 };
-
-/** Trộn màu hex với màu khác (t = 0 → giữ nguyên, 1 → màu kia). */
-function mix(hex, other, t) {
-  const a = parseInt(hex.slice(1), 16);
-  const b = parseInt(other.slice(1), 16);
-  const ch = (v, sh) => Math.round(((v >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t);
-  return `#${((1 << 24) | (ch(a, 16) << 16) | (ch(a, 8) << 8) | ch(a, 0)).toString(16).slice(1)}`;
-}
-/** Bộ màu nơ theo màu rèm: thân nhạt hơn rèm một chút, nếp đậm, vệt sáng, viền mảnh cùng tông (đậm). */
-function bowColors(ink) {
-  return { fill: mix(ink, '#ffffff', 0.25), shade: ink, light: mix(ink, '#ffffff', 0.65), line: mix(ink, '#000000', 0.45), lw: 0.045 };
-}
-
-function cuteBow(c, x, y, s, col = PINK_BOW) {
-  const { fill: BOW_PINK, shade: BOW_SHADE, light: BOW_LIGHT, line: BOW_LINE, lw } = col;
-  c.save();
-  c.translate(x, y);
-  c.scale(s, s);
-  c.lineJoin = 'round';
-  c.lineCap = 'round';
-  const tail = (d) => {
-    c.beginPath();
-    c.moveTo(d * 0.14, 0.04);
-    c.quadraticCurveTo(d * 0.4, 0.38, d * 0.7, 0.8);
-    c.lineTo(d * 0.5, 0.76);
-    c.lineTo(d * 0.42, 0.98);
-    c.quadraticCurveTo(d * 0.2, 0.55, -d * 0.02, 0.14);
-    c.closePath();
-  };
-  const loop = (d) => {
-    c.beginPath();
-    c.moveTo(d * 0.1, -0.12);
-    c.bezierCurveTo(d * 0.35, -0.5, d * 0.98, -0.72, d * 1.0, -0.16);
-    c.bezierCurveTo(d * 1.02, 0.26, d * 0.62, 0.36, d * 0.1, 0.13);
-    c.closePath();
-  };
-  const knot = () => {
-    c.beginPath();
-    if (c.roundRect) c.roundRect(-0.19, -0.2, 0.38, 0.4, 0.13);
-    else c.rect(-0.19, -0.2, 0.38, 0.4);
-  };
-  const parts = [() => tail(-1), () => tail(1), () => loop(-1), () => loop(1), knot];
-  // 1) hình bao có bóng đổ
-  c.fillStyle = BOW_PINK;
-  for (const p of parts) {
-    p();
-    c.fill();
-  }
-  c.shadowColor = 'transparent';
-  c.lineWidth = lw;
-  c.strokeStyle = BOW_LINE;
-  // 2) đuôi
-  for (const d of [-1, 1]) {
-    tail(d);
-    c.fill();
-    c.save();
-    c.clip();
-    c.fillStyle = BOW_SHADE;
-    c.globalAlpha = 0.35;
-    c.beginPath();
-    c.ellipse(d * 0.12, 0.2, 0.2, 0.16, 0, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-    tail(d);
-    c.stroke();
-  }
-  // 3) 2 cánh: nếp gấp đậm phía dưới, nếp nhăn, vệt sáng
-  for (const d of [-1, 1]) {
-    loop(d);
-    c.fill();
-    c.save();
-    c.clip();
-    c.fillStyle = BOW_SHADE;
-    c.beginPath();
-    c.ellipse(d * 0.58, 0.3, 0.52, 0.17, d * -0.12, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-    c.strokeStyle = BOW_SHADE;
-    c.lineWidth = 0.055;
-    c.beginPath();
-    c.moveTo(d * 0.24, -0.15);
-    c.quadraticCurveTo(d * 0.5, -0.24, d * 0.7, -0.2);
-    c.stroke();
-    c.strokeStyle = BOW_LIGHT;
-    c.lineWidth = 0.06;
-    c.beginPath();
-    c.moveTo(d * 0.86, -0.32);
-    c.quadraticCurveTo(d * 0.9, -0.12, d * 0.86, 0.0);
-    c.stroke();
-    c.strokeStyle = BOW_LINE;
-    c.lineWidth = lw;
-    loop(d);
-    c.stroke();
-  }
-  // 4) nút giữa
-  knot();
-  c.fill();
-  c.strokeStyle = BOW_LIGHT;
-  c.lineWidth = 0.05;
-  c.beginPath();
-  c.moveTo(-0.08, -0.1);
-  c.quadraticCurveTo(-0.02, -0.13, 0.05, -0.11);
-  c.stroke();
-  c.strokeStyle = BOW_LINE;
-  c.lineWidth = lw;
-  knot();
-  c.stroke();
   c.restore();
 }
 

@@ -46,7 +46,7 @@ export function paperGrainTile() {
     const a = rnd() * Math.PI * 2;
     const len = 6 + rnd() * 16;
     const bend = (rnd() - 0.5) * 6;
-    x.strokeStyle = rnd() < 0.5 ? 'rgba(90, 70, 60, 0.07)' : 'rgba(255, 255, 255, 0.35)';
+    x.strokeStyle = rnd() < 0.5 ? 'rgba(90, 70, 60, 0.06)' : 'rgba(255, 255, 255, 0.12)'; // nhạt: trên giấy tối không thành vết xước
     x.lineWidth = 0.6 + rnd() * 0.5;
     for (const ox of [-S, 0, S]) {
       for (const oy of [-S, 0, S]) {
@@ -84,8 +84,23 @@ export function addPaperGrain(g, { x = 0, y = 0, w, h, cornerRadius = 0, opacity
 }
 
 // ---------- Bóng đổ 2 lớp ----------
-/** Bóng tiếp xúc: đậm, gọn, sát mép – chỗ giấy chạm mặt bảng. */
-export const CONTACT_SHADOW = { shadowColor: '#2b1f22', shadowBlur: 3, shadowOffsetY: 1.5, shadowOpacity: 0.32, shadowForStrokeEnabled: false };
+/**
+ * Bóng tiếp xúc: đậm, gọn, sát mép – chỗ giấy chạm mặt bảng.
+ * Không dùng bóng mờ của canvas (rất tốn khi vẽ lại lúc kéo vật): đặt 2 bản sao của hình,
+ * lệch xuống 1px và 2px, màu tối trong suốt – nhìn gần như bóng mờ 3px nhưng nhẹ hơn nhiều.
+ */
+const CONTACT_LAYERS = [[2.2, 0.1], [1, 0.22]];
+export function withContact(g, node) {
+  for (const [dy, a] of CONTACT_LAYERS) {
+    g.add(node.clone({
+      y: node.y() + dy, listening: false, name: undefined,
+      fill: `rgba(43, 31, 34, ${a})`, fillPriority: 'color', fillPatternImage: undefined,
+      strokeEnabled: false, shadowEnabled: false,
+    }));
+  }
+  g.add(node);
+  return node;
+}
 
 // Bóng môi trường vẽ sẵn 1 lần thành ảnh (bóng mờ của canvas rất tốn khi vẽ lại liên tục lúc kéo vật),
 // rồi kéo giãn theo kiểu 9 mảnh: 4 góc giữ nguyên, cạnh và giữa kéo dài.
@@ -139,11 +154,19 @@ export function shadowedRect(g, attrs) {
     x, y, width, height, listening: false, perfectDrawEnabled: false,
     sceneFunc(ctx, sh) { drawAmbient(ctx._context, sh.width(), sh.height()); },
   });
-  const main = new Konva.Rect({ ...attrs, ...CONTACT_SHADOW });
-  g.add(under, main);
+  g.add(under);
+  const main = withContact(g, new Konva.Rect(attrs));
   main.setAttr('shadowTwin', under); // đổi kích thước hình chính → gọi syncShadowTwin
   return main;
 }
+/** Chỉ bóng môi trường (vẽ sẵn) dưới vùng chữ nhật – cho hình không phải chữ nhật đơn (dải phim có lỗ…). */
+export function addAmbient(g, { x = 0, y = 0, w, h }) {
+  g.add(new Konva.Shape({
+    x, y, width: w, height: h, listening: false, perfectDrawEnabled: false,
+    sceneFunc(ctx, sh) { drawAmbient(ctx._context, sh.width(), sh.height()); },
+  }));
+}
+
 /** Cập nhật bản sao bóng theo hình chính (khi hình chính đổi cao/rộng sau khi dựng). */
 export function syncShadowTwin(main) {
   main.getAttr('shadowTwin')?.size(main.size());
