@@ -71,7 +71,7 @@ function styleAnchor(anchor) {
   anchor.sceneFunc(drawRotateIcon);
 }
 
-export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit, onSlot, onSlotView, onSlotEdit, labels }) {
+export function createEditorCanvas(host, board, { onSelect, onChange, onMove, onEdit, onSlot, onSlotView, onSlotEdit, onView, labels }) {
   const view = createBoardStage(host, board);
   const { stage, itemLayer, topLayer, size } = view;
   const drawItems = () => {
@@ -154,10 +154,15 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     });
     node.on('dragend', () => {
       clearGuides();
+      if (gestureCancel) return; // cú kéo bị huỷ vì đặt ngón thứ 2 (đã trả vật về chỗ cũ)
       node.position({ x: clamp(node.x(), size.width), y: clamp(node.y(), size.height) });
       onChange(id, { x: Math.round(node.x()), y: Math.round(node.y()) });
     });
     node.on('transformend', () => {
+      if (gestureCancel) {
+        edgeAnchor = null;
+        return;
+      }
       if (edgeAnchor) {
         // Đổi kích thước khung: giữ độ phóng cũ (trục không bị kéo), lưu kích thước vùng ảnh mới
         const sx = node.scaleX();
@@ -305,15 +310,28 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     onSlotEdit?.(null);
   }
 
-  // Con lăn chuột trên ô đang chỉnh → phóng to / thu nhỏ
+  // Con lăn chuột: đang chỉnh ảnh trong ô → phóng ảnh trong ô (như cũ);
+  // Ctrl + con lăn / chụm touchpad → phóng bảng; đã phóng to thì con lăn dời khung nhìn.
   stage.on('wheel', (e) => {
-    if (!slotEdit) return;
-    e.evt.preventDefault();
-    const z = readSlotView(slotEdit.pic, slotEdit.s).z;
-    const nz = setSlotZoom(z * (e.evt.deltaY < 0 ? 1.1 : 1 / 1.1));
-    onSlotEdit?.({ id: slotEdit.id, index: slotEdit.index, zoom: nz, max: SLOT_ZOOM_MAX });
-    clearTimeout(wheelSave);
-    wheelSave = setTimeout(saveSlotView, 400);
+    const evt = e.evt;
+    if (slotEdit) {
+      evt.preventDefault();
+      const z = readSlotView(slotEdit.pic, slotEdit.s).z;
+      const nz = setSlotZoom(z * (evt.deltaY < 0 ? 1.1 : 1 / 1.1));
+      onSlotEdit?.({ id: slotEdit.id, index: slotEdit.index, zoom: nz, max: SLOT_ZOOM_MAX });
+      clearTimeout(wheelSave);
+      wheelSave = setTimeout(saveSlotView, 400);
+      return;
+    }
+    if (evt.ctrlKey || evt.metaKey) {
+      evt.preventDefault();
+      // chụm touchpad cho delta nhỏ, con lăn chuột ~100/nấc → giới hạn để mỗi nấc phóng ~1.2 lần
+      const d = Math.max(-18, Math.min(18, evt.deltaY));
+      view.setZoom(view.getZoom() * Math.exp(-d * 0.01), localPoint(evt));
+    } else if (view.getZoom() > 1) {
+      evt.preventDefault();
+      view.panBy(-(evt.shiftKey ? evt.deltaY : evt.deltaX), -(evt.shiftKey ? 0 : evt.deltaY));
+    }
   });
   let wheelSave = 0;
 
@@ -354,6 +372,107 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     if (e.target === stage) select(null);
   });
 
+  // ---------- Góc nhìn: 2 ngón chụm / kéo để phóng, dời; chuột kéo chỗ trống để dời khi đã phóng ----------
+  const content = stage.content;
+  content.style.touchAction = 'none'; // chỉ ô bảng: trình duyệt không tự phóng trang khi chụm trên bảng
+  /** Toạ độ sự kiện so với góc khung canvas. */
+  const localPoint = (evt) => {
+    const r = content.getBoundingClientRect();
+    return { x: evt.clientX - r.left, y: evt.clientY - r.top };
+  };
+  const touches = new Map(); // pointerId -> {x, y} (chỉ ngón tay)
+  let gesture = null; // { dist, mid } khi đang dùng 2 ngón
+  let gestureCancel = false; // đang huỷ cú kéo / biến đổi của ngón thứ nhất
+  let panDrag = null; // { x, y } khi kéo chỗ trống để dời khung nhìn
+  const twoFinger = () => {
+    const [a, b] = [...touches.values()];
+    return { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+  };
+
+  /** Ngón thứ 2 chạm vào: huỷ mọi thao tác đang dở của ngón thứ nhất, trả vật về chỗ cũ. */
+  function cancelFirstFinger() {
+    gestureCancel = true;
+    try {
+      if (tr.isTransforming()) tr.stopTransform();
+      view.itemNodes().forEach((n) => n.isDragging() && n.stopDrag());
+    } finally {
+      gestureCancel = false;
+    }
+    clearGuides();
+    if (slotEdit) {
+      // đang dời ảnh trong ô: chỉ dừng kéo, giữ chế độ chỉnh
+      slotEdit.pic.isDragging() && slotEdit.pic.stopDrag();
+    } else {
+      render(); // vẽ lại theo dữ liệu → vật về đúng chỗ trước khi kéo
+    }
+  }
+
+  const stopKonva = (e) => {
+    e.stopImmediatePropagation();
+    if (e.cancelable) e.preventDefault();
+  };
+
+  function onPointerDown(e) {
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, localPoint(e));
+      if (touches.size === 2) {
+        panDrag = null;
+        cancelFirstFinger();
+        gesture = twoFinger();
+      }
+      if (gesture) return stopKonva(e);
+    }
+    // Đã phóng to: chạm / bấm vào chỗ trống (không trúng vật) rồi kéo → dời khung nhìn
+    if (view.getZoom() > 1 && !slotEdit && (e.pointerType !== 'mouse' || e.button === 0)) {
+      stage.setPointersPositions(e);
+      if (!stage.getIntersection(stage.getPointerPosition())) panDrag = localPoint(e);
+    }
+  }
+  function onPointerMove(e) {
+    if (e.pointerType === 'touch' && touches.has(e.pointerId)) touches.set(e.pointerId, localPoint(e));
+    if (gesture) {
+      if (touches.size === 2) {
+        const now = twoFinger();
+        view.panBy(now.mid.x - gesture.mid.x, now.mid.y - gesture.mid.y);
+        view.setZoom(view.getZoom() * (now.dist / gesture.dist), now.mid);
+        gesture = now;
+      }
+      return stopKonva(e);
+    }
+    if (panDrag) {
+      const p = localPoint(e);
+      view.panBy(p.x - panDrag.x, p.y - panDrag.y);
+      panDrag = p;
+      content.style.cursor = 'grabbing';
+    }
+  }
+  function onPointerUp(e) {
+    touches.delete(e.pointerId);
+    if (panDrag && (e.pointerType !== 'touch' || !touches.size)) {
+      panDrag = null;
+      content.style.cursor = '';
+    }
+    if (gesture) {
+      // nhấc hết ngón mới kết thúc: ngón còn lại không bị hiểu thành chạm / kéo vật
+      if (!touches.size) gesture = null;
+      stopKonva(e);
+    }
+  }
+  // Chặn sự kiện chạm kiểu cũ (touch*) trong lúc dùng 2 ngón để Konva không chọn / kéo / bấm nhầm
+  const onTouch = (e) => {
+    if (gesture || e.touches.length > 1) stopKonva(e);
+  };
+  const capture = { capture: true, passive: false };
+  content.addEventListener('pointerdown', onPointerDown, capture);
+  window.addEventListener('pointermove', onPointerMove, capture);
+  window.addEventListener('pointerup', onPointerUp, capture);
+  window.addEventListener('pointercancel', onPointerUp, capture);
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach((t) => content.addEventListener(t, onTouch, capture));
+  const offView = view.onViewChange((z) => {
+    onView?.(z);
+    onMove?.(); // thanh nhỏ đi theo vật
+  });
+
   itemLayer.add(tr);
   render();
 
@@ -371,10 +490,17 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
       // Gộp khung vật với nút xoay → thanh nhỏ đặt ra ngoài, không che nút xoay
       const r = node.getClientRect();
       const rot = tr.nodes().length ? tr.findOne('.rotater')?.getClientRect() : null;
-      const x1 = Math.min(r.x, rot?.x ?? r.x);
-      const y1 = Math.min(r.y, rot?.y ?? r.y);
-      const x2 = Math.max(r.x + r.width, rot ? rot.x + rot.width : 0);
-      const y2 = Math.max(r.y + r.height, rot ? rot.y + rot.height : 0);
+      // Đang phóng to: chỉ tính phần vật còn nhìn thấy trong khung; khuất hẳn → không hiện thanh nhỏ
+      // (vừa khung thì giữ như cũ: nút xoay có thể ló ra ngoài canvas)
+      const zoomed = view.getZoom() > 1;
+      const W = zoomed ? stage.width() : Infinity;
+      const H = zoomed ? stage.height() : Infinity;
+      const lo = zoomed ? 0 : -Infinity;
+      const x1 = Math.max(lo, Math.min(r.x, rot?.x ?? r.x));
+      const y1 = Math.max(lo, Math.min(r.y, rot?.y ?? r.y));
+      const x2 = Math.min(W, Math.max(r.x + r.width, rot ? rot.x + rot.width : 0));
+      const y2 = Math.min(H, Math.max(r.y + r.height, rot ? rot.y + rot.height : 0));
+      if (x2 <= x1 || y2 <= y1) return null;
       // stage.content = khung canvas thật (nằm giữa khung chứa), getClientRect tính từ đó
       const box = stage.content.getBoundingClientRect();
       return { left: box.left + x1, top: box.top + y1, width: x2 - x1, height: y2 - y1 };
@@ -382,6 +508,16 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     surface: view.surface,
     size,
     restyle: (b) => view.restyle(b),
-    destroy: view.destroy,
+    getZoom: () => view.getZoom(),
+    /** Phóng theo hệ số k quanh giữa khung (nút +/−). */
+    zoomBy: (k) => view.setZoom(view.getZoom() * k),
+    resetView: () => view.resetView(),
+    destroy() {
+      offView();
+      window.removeEventListener('pointermove', onPointerMove, capture);
+      window.removeEventListener('pointerup', onPointerUp, capture);
+      window.removeEventListener('pointercancel', onPointerUp, capture);
+      view.destroy();
+    },
   };
 }

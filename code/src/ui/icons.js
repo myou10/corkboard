@@ -4,7 +4,7 @@ import {
   ArrowLeft, Undo2, Redo2, Download, Ellipsis, Save, FolderOpen, FilePlus2, Smartphone, Monitor, ScrollText,
   Image, Film, Sticker, Type, ListChecks, Palette, LayoutTemplate,
   BringToFront, SendToBack, Copy, Ribbon, Lock, LockOpen, NotebookPen, Frame, ImagePlus, Crop, Pencil, Trash2,
-  Minus, Plus, RefreshCw, Check, Search, X, Languages,
+  Minus, Plus, RefreshCw, Check, Search, X, Languages, ZoomIn, ZoomOut, Share2, Info,
 } from 'lucide';
 
 const ICONS = {
@@ -14,6 +14,7 @@ const ICONS = {
   front: BringToFront, 'back-layer': SendToBack, duplicate: Copy, 'over-drape': Ribbon, lock: Lock, unlock: LockOpen,
   note: NotebookPen, frame: Frame, slot: ImagePlus, 'slot-edit': Crop, edit: Pencil, delete: Trash2,
   minus: Minus, plus: Plus, replace: RefreshCw, check: Check, search: Search, close: X, lang: Languages,
+  'zoom-in': ZoomIn, 'zoom-out': ZoomOut, share: Share2, info: Info,
 };
 
 const attrs = (o) => Object.entries(o).map(([k, v]) => `${k}="${v}"`).join(' ');

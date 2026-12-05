@@ -125,7 +125,7 @@
   - [x] Giữ ngăn `deco` mở khi dán nhiều sticker trên mobile + cho chạm thẳng ô trống `+` trên Photobooth.
   - [x] Thêm đường gióng căn giữa/căn lề + kéo-thả / dán `Ctrl+V` ảnh trên desktop.
   - [x] Hiển thị preview thumbnail thật ở card "Tiếp tục bảng của bạn" trên màn Bắt đầu.
-- [ ] **Đợt C (Hoàn thiện & Xuất ảnh):**
-  - [ ] Đồng bộ icon SVG nét bo tròn cho topbar / toolbar / minibar.
-  - [ ] Hỗ trợ cử chỉ 2 ngón (pinch-zoom / xoay) trên cảm ứng.
-  - [ ] Bổ sung vùng an toàn Màn hình chính & Web Share API trong `exportDialog.js`.
+- [x] **Đợt C (Hoàn thiện & Xuất ảnh):**
+  - [x] Đồng bộ icon SVG nét bo tròn cho topbar / toolbar / minibar (Lucide, `ui/icons.js`).
+  - [x] Phóng to / dời khung nhìn vùng làm việc: cụm nút `− / 100% (vừa khung) / +` + phím `+ - 0`, chụm / kéo 2 ngón, Ctrl + con lăn (chưa làm: xoay vật bằng 2 ngón).
+  - [x] Bổ sung vùng an toàn Màn hình chính & Web Share API trong `exportDialog.js` + ghi chú PNG tĩnh khi bảng có GIF / sticker động.

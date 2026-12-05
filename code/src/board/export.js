@@ -5,7 +5,7 @@ import { createBoardStage } from './stage.js';
 import { stageToCanvas } from './sunlight.js';
 import { buildItemNode, itemImageIds } from './items.js';
 import { getImage } from '../store/images.js';
-import { getStickerImage } from './stickers.js';
+import { getStickerImage, getSticker } from './stickers.js';
 import { preloadBoothDecos } from './booths.js';
 import { loadFontsFor } from './fonts.js';
 
@@ -23,19 +23,39 @@ export const EXPORT_SIZES = {
 
 /**
  * Vùng an toàn (tỉ lệ 0–1 của ảnh): nơi đồng hồ, biểu tượng hệ thống thường che mất.
- * Chỉ để xem trước – không vẽ vào ảnh xuất.
+ * Chỉ để xem trước – không vẽ vào ảnh xuất. Điện thoại có 2 kiểu: màn hình khóa / màn hình chính.
  */
 export const SAFE_ZONES = {
-  phone: [
-    { key: 'status', x: 0, y: 0, w: 1, h: 0.055 },
-    { key: 'clock', x: 0.1, y: 0.075, w: 0.8, h: 0.17 },
-    { key: 'lockButtons', x: 0, y: 0.885, w: 1, h: 0.115 },
-  ],
-  desktop: [
-    { key: 'icons', x: 0, y: 0, w: 0.07, h: 0.93 },
-    { key: 'taskbar', x: 0, y: 0.93, w: 1, h: 0.07 },
-  ],
+  phone: {
+    lock: [
+      { key: 'status', x: 0, y: 0, w: 1, h: 0.055 },
+      { key: 'clock', x: 0.1, y: 0.075, w: 0.8, h: 0.17 },
+      { key: 'lockButtons', x: 0, y: 0.885, w: 1, h: 0.115 },
+    ],
+    home: [
+      { key: 'status', x: 0, y: 0, w: 1, h: 0.055 },
+      { key: 'apps', x: 0.05, y: 0.075, w: 0.9, h: 0.68 },
+      { key: 'dock', x: 0.04, y: 0.855, w: 0.92, h: 0.11 },
+    ],
+  },
+  desktop: {
+    desktop: [
+      { key: 'icons', x: 0, y: 0, w: 0.07, h: 0.93 },
+      { key: 'taskbar', x: 0, y: 0.93, w: 1, h: 0.07 },
+    ],
+  },
 };
+
+/**
+ * Bảng có ảnh động không (sticker nhóm 'anim', hoặc ảnh GIF nhiều khung – kể cả ảnh trong ô photobooth).
+ * PNG chỉ giữ 1 khung hình tĩnh. GIF chỉ có 1 khung không tính.
+ */
+export async function boardHasMotion(board) {
+  if (board.items.some((i) => i.type === 'sticker' && getSticker(i.assetId)?.cat === 'anim')) return true;
+  const entries = board.items.flatMap((i) => itemImageIds(i)).map(getImage).filter(Boolean);
+  await Promise.all(entries.map((e) => e.ready?.catch(() => {})));
+  return entries.some((e) => !!e.anim);
+}
 
 /** Chờ mọi ảnh / sticker trên bảng tải xong (ảnh lỗi thì bỏ qua). */
 async function waitForAssets(board) {

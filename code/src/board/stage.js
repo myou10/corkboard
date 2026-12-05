@@ -8,6 +8,9 @@ import { addSunlightLayers } from './sunlight.js';
 import { addDrapeLayer } from './drape.js';
 import { corkTile, gridTile, stripeTile, checkTile } from './patterns.js';
 
+/** Phóng to tối đa so với vừa khung (góc nhìn khi trang trí). */
+export const MAX_ZOOM = 4;
+
 // Tạo ô hoa văn một lần rồi dùng lại
 let tiles;
 function getTiles() {
@@ -129,14 +132,33 @@ export function createBoardStage(container, board, { animate = true } = {}) {
   drawBackground(bgLayer, board, size);
   const surface = drawBoard(bgLayer, board);
 
-  // Co bảng cho vừa khung hiển thị, giữ đúng tỷ lệ
+  // Co bảng cho vừa khung hiển thị, giữ đúng tỷ lệ.
+  // Góc nhìn (phóng to / dời): chỉ đổi phép phóng + vị trí của stage, khung canvas giữ nguyên cỡ
+  // → dữ liệu bảng, toạ độ vật và ảnh xuất không bị ảnh hưởng.
+  let base = 1; // tỉ lệ "vừa khung"
+  let zoom = 1; // phóng thêm của người dùng (1 = vừa khung)
+  const pan = { x: 0, y: 0 }; // vị trí stage (pixel màn hình)
+  const viewListeners = new Set();
+  const applyView = () => {
+    const s = base * zoom;
+    stage.scale({ x: s, y: s });
+    // không cho kéo bảng ra khỏi khung: luôn phủ kín khung nhìn
+    pan.x = Math.min(0, Math.max(stage.width() - size.width * s, pan.x));
+    pan.y = Math.min(0, Math.max(stage.height() - size.height * s, pan.y));
+    stage.position(pan);
+    stage.batchDraw();
+    viewListeners.forEach((fn) => fn(zoom));
+  };
   const fit = () => {
     const cw = container.clientWidth;
     const ch = container.clientHeight;
     if (!cw || !ch) return;
-    const scale = Math.min(cw / size.width, ch / size.height);
-    stage.scale({ x: scale, y: scale });
-    stage.size({ width: Math.floor(size.width * scale), height: Math.floor(size.height * scale) });
+    const nb = Math.min(cw / size.width, ch / size.height);
+    pan.x *= nb / base; // giữ chỗ đang xem khi khung đổi cỡ (mở ngăn kéo, xoay máy)
+    pan.y *= nb / base;
+    base = nb;
+    stage.size({ width: Math.floor(size.width * base), height: Math.floor(size.height * base) });
+    applyView();
   };
   fit();
   const ro = new ResizeObserver(fit);
@@ -151,6 +173,37 @@ export function createBoardStage(container, board, { animate = true } = {}) {
     layerFor: (item) => (item.overDrape ? topLayer : itemLayer),
     /** Mọi vật trên bảng, theo thứ tự vẽ (dưới rèm rồi tới trên rèm). */
     itemNodes: () => [...itemLayer.find('.item'), ...topLayer.find('.item')],
+    /** Mức phóng hiện tại (1 = vừa khung). */
+    getZoom: () => zoom,
+    /** Phóng tới z, giữ điểm focus (pixel trong khung canvas) đứng yên; mặc định giữa khung. */
+    setZoom(z, focus) {
+      const nz = Math.max(1, Math.min(MAX_ZOOM, z));
+      const f = focus || { x: stage.width() / 2, y: stage.height() / 2 };
+      const s = base * zoom;
+      const bx = (f.x - pan.x) / s;
+      const by = (f.y - pan.y) / s;
+      zoom = nz;
+      pan.x = f.x - bx * base * zoom;
+      pan.y = f.y - by * base * zoom;
+      applyView();
+    },
+    /** Dời khung nhìn (pixel màn hình). */
+    panBy(dx, dy) {
+      pan.x += dx;
+      pan.y += dy;
+      applyView();
+    },
+    /** Về vừa khung. */
+    resetView() {
+      zoom = 1;
+      pan.x = pan.y = 0;
+      applyView();
+    },
+    /** Đăng ký nghe đổi góc nhìn; trả về hàm huỷ. */
+    onViewChange(fn) {
+      viewListeners.add(fn);
+      return () => viewListeners.delete(fn);
+    },
     surface, // vùng mặt bảng (tọa độ chuẩn) – dùng để đặt vật mới vào giữa bảng
     size,
     /** Vẽ lại nền, khung, rèm, bóng nắng theo diện mạo mới – không dựng lại stage. */
@@ -166,6 +219,7 @@ export function createBoardStage(container, board, { animate = true } = {}) {
     },
     destroy() {
       ro.disconnect();
+      viewListeners.clear();
       stopAnims.forEach((stop) => stop());
       stage.destroy();
     },

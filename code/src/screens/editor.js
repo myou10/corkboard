@@ -12,6 +12,7 @@ import { isQuotaError } from '../store/db.js';
 import { downloadBackup } from '../store/backup.js';
 import { prepareImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
+import { MAX_ZOOM } from '../board/stage.js';
 import { STICKERS, STICKER_CATS } from '../board/stickers.js';
 import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, buildItemNode, BENDABLE, BEND_DEFAULT, BEND_MIN, BEND_MAX } from '../board/items.js';
 import { FONT_GROUPS } from '../board/fonts.js';
@@ -39,6 +40,7 @@ import { parseHex } from '../ui/hex.js';
 const TOOLS = ['photo', 'booth', 'deco', 'text', 'goal', 'look', 'tpl'];
 let reopenPanel = null; // giữ ngăn đang mở khi vẽ lại màn (vd. sau khi đổi cỡ bảng)
 const WEEK = 7 * 24 * 3600 * 1000;
+const ZOOM_STEP = 1.25; // mỗi lần bấm + / − trên cụm nút phóng to
 const CAT_ICON = { all: '', pin: '📌', washi: '🎞️', sticker: '🎀', note: '📝', study: '📚', nature: '🌤️', food: '🧋', mood: '💖', anim: '🎬',
   'e-smile': '😊', 'e-people': '🙋', 'e-animal': '🐱', 'e-food': '🍓', 'e-travel': '✈️', 'e-activity': '🎉', 'e-object': '💡', 'e-symbol': '💯' };
 // tên chủ đề tiếng Anh – để tìm được bằng cả 2 thứ tiếng
@@ -119,6 +121,11 @@ export function renderEditor(root, { go }) {
             <button type="button" data-action="slot-edit" data-only="booth" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">${icon('slot-edit', { size: 18 })}<span class="mb-t">${t('sel.slotEdit')}</span></button>
             <button type="button" data-action="edit" data-only="text goal" aria-label="${t('sel.edit')}">${icon('edit', { size: 18 })}<span class="mb-t">${t('sel.edit')}</span></button>
             <button type="button" class="mb-icon" data-action="delete" title="${t('sel.delete')}" aria-label="${t('sel.delete')}">${icon('delete', { size: 18 })}</button>
+          </div>
+          <div class="zoombar" id="zoombar" role="group" aria-label="${t('zoom.group')}">
+            <button type="button" data-action="zoom-out" title="${t('zoom.out')} (−)" aria-label="${t('zoom.out')}">${icon('zoom-out', { size: 18 })}</button>
+            <button type="button" data-action="zoom-fit" class="zoom-fit" title="${t('zoom.fitHint')} (0)" aria-label="${t('zoom.fit')}"><span id="zoomPct">100%</span></button>
+            <button type="button" data-action="zoom-in" title="${t('zoom.in')} (+)" aria-label="${t('zoom.in')}">${icon('zoom-in', { size: 18 })}</button>
           </div>
           <div class="slotbar" id="slotbar" hidden>
             <span class="slotbar-tip">${t('slot.tip')}</span>
@@ -301,6 +308,7 @@ export function renderEditor(root, { go }) {
       syncFrameChips();
     },
     onMove: () => placeMinibar(),
+    onView: (z) => syncZoombar(z),
     // rerender: true khi kéo cạnh khung ảnh (phải dựng lại hình theo kích thước mới)
     onChange: (id, patch, opts) => commit(() => updateItem(id, patch), { rerender: !!opts?.rerender }),
     onEdit: (id) => openEditorFor(findItem(id)),
@@ -316,6 +324,7 @@ export function renderEditor(root, { go }) {
     onSlotEdit: (state) => {
       slotState = state;
       slotbar.hidden = !state;
+      $('#zoombar').hidden = !!state; // thanh chỉnh ô ảnh nằm cùng chỗ ở đáy khung
       if (state) {
         slotZoom.max = String(state.max);
         slotZoom.value = String(state.zoom);
@@ -324,6 +333,16 @@ export function renderEditor(root, { go }) {
     },
     labels: boardLabels(),
   });
+
+  /** Cụm nút phóng to: số % hiện tại, tắt nút khi đã tới giới hạn. */
+  function syncZoombar(z = canvas?.getZoom() ?? 1) {
+    const pct = `${Math.round(z * 100)}%`;
+    $('#zoomPct').textContent = pct;
+    $('[data-action=zoom-fit]').setAttribute('aria-label', `${t('zoom.fit')} (${pct})`);
+    $('[data-action=zoom-out]').disabled = z <= 1.001;
+    $('[data-action=zoom-in]').disabled = z >= MAX_ZOOM - 0.001;
+    $('#zoombar').classList.toggle('zoomed', z > 1.001);
+  }
 
   /** Nút khung ở ngăn Ảnh: hiện khung của ảnh đang chọn, nếu không thì khung cho ảnh mới. */
   function syncFrameChips() {
@@ -1070,6 +1089,12 @@ export function renderEditor(root, { go }) {
       }
       case 'slot-done':
         return canvas.endSlotEdit();
+      case 'zoom-in':
+        return canvas.zoomBy(ZOOM_STEP);
+      case 'zoom-out':
+        return canvas.zoomBy(1 / ZOOM_STEP);
+      case 'zoom-fit':
+        return canvas.resetView();
       case 'delete':
         return deleteSelected();
       case 'menu':
@@ -1160,6 +1185,15 @@ export function renderEditor(root, { go }) {
         e.preventDefault();
         deleteSelected();
       }
+    } else if (!mod && !e.altKey && (e.key === '+' || e.key === '=')) {
+      e.preventDefault();
+      canvas.zoomBy(ZOOM_STEP);
+    } else if (!mod && !e.altKey && (e.key === '-' || e.key === '_')) {
+      e.preventDefault();
+      canvas.zoomBy(1 / ZOOM_STEP);
+    } else if (!mod && !e.altKey && e.key === '0') {
+      e.preventDefault();
+      canvas.resetView();
     } else if (e.key === 'Escape') {
       toggleMenu(false);
       canvas.select(null);
@@ -1209,6 +1243,7 @@ export function renderEditor(root, { go }) {
   const onResize = () => placeMinibar();
   window.addEventListener('resize', onResize);
 
+  syncZoombar();
   drawDecoGrid();
   drawBoothThumbs();
   preloadBoothDecos().then(() => drawBoothThumbs()); // vẽ lại khi hình trang trí đã tải

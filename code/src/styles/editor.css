@@ -63,6 +63,26 @@
   .minibar .mb-icon { padding: 8px 6px; min-width: 32px; }
 }
 
+/* Cụm nút phóng to / vừa khung (góc dưới phải vùng làm việc) */
+.zoombar {
+  position: absolute; right: 10px; bottom: 10px; z-index: 14;
+  display: flex; align-items: center; gap: 1px; padding: 3px; border-radius: 999px;
+  background: rgba(255, 253, 250, 0.94); border: 1px solid var(--line);
+  box-shadow: 0 3px 10px rgba(91, 74, 79, 0.12);
+}
+.zoombar[hidden] { display: none; }
+.zoombar button {
+  position: relative; border: 0; background: none; color: var(--ink); border-radius: 999px;
+  min-width: 34px; height: 34px; display: grid; place-items: center; padding: 0 6px;
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.zoombar button::after { content: ''; position: absolute; inset: -5px -1px; } /* vùng chạm ~44px */
+.zoombar button:hover:not(:disabled) { background: var(--hover); }
+.zoombar button:disabled { opacity: 0.35; }
+.zoombar button:focus-visible { outline: 2px solid var(--pink); outline-offset: 1px; }
+.zoombar .zoom-fit { min-width: 50px; }
+.zoombar.zoomed .zoom-fit { background: #fbe4eb; color: var(--pink-dark); }
+
 /* Kéo ảnh từ máy vào bảng */
 .wallwrap.dropping::after {
   content: attr(data-drop); position: absolute; inset: 10px; z-index: 30; pointer-events: none;
@@ -297,6 +317,26 @@
 .toggle { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; min-height: 36px; }
 .toggle input { width: 20px; height: 20px; accent-color: var(--pink); }
 .export-dialog .dialog-actions .btn.busy { opacity: 0.7; }
+.export-dialog .dialog-actions { flex-wrap: wrap; }
+.export-dialog .dialog-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn.soft { background: #fbe4eb; color: var(--pink-dark); border: 1px solid #f4cfdc; }
+.btn.soft:hover { background: #f8d7e2; }
+.btn:disabled { cursor: default; }
+.safe-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
+.safe-modes { flex-wrap: wrap; gap: 6px; margin: 0; }
+.safe-modes .chip:disabled { opacity: 0.45; }
+.export-motion { display: flex; align-items: flex-start; gap: 6px; color: var(--pink-dark); }
+.export-motion[hidden] { display: none; }
+.export-motion .i { flex: none; margin-top: 1px; }
+/* Điện thoại hẹp: 3 nút xếp gọn – Tải PNG + Chia sẻ chia đều 1 hàng, Đóng xuống dưới */
+@media (max-width: 420px) {
+  .ratio-phone .export-frame { height: min(36vh, 380px); }
+  .export-preview { margin: 8px 0 4px; }
+  .export-dialog .dialog-actions { margin-top: 10px; }
+  .export-dialog .dialog-actions .btn[data-act=share],
+  .export-dialog .dialog-actions .btn[data-act=download] { flex: 1 1 0; padding-inline: 10px; }
+  .export-dialog .dialog-actions:has([data-act=share]) .btn[data-act=close] { order: 3; flex-basis: 100%; }
+}
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .export-loading { animation: none; } }
 
