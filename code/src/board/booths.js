@@ -502,7 +502,7 @@ export const BOOTHS = {
     w: 360, h: 340,
     slots: [{ x: 80, y: 120, w: 200, h: 170, shape: 'circle' }],
     // Mèo cam kem: đầu liền khối, tai bo tròn lòng hồng, sọc trán, ô ảnh viền kem như cửa sổ,
-    // mắt long lanh, má hồng, mũi + miệng "ω" dưới ảnh, ria mảnh, nơ hồng trên tai phải.
+    // không vẽ mắt (ảnh là gương mặt), má hồng, mũi + miệng "ω" dưới ảnh, 3 ria mỗi bên, nơ hồng trên tai phải.
     draw(g) {
       const FUR = '#f7c896', LINE = '#b9784a', EAR = '#f6a9bc', STRIPE = '#e8a066', DARK = '#4a3530';
       const ear = (c, d) => { // d = -1 trái, 1 phải (tâm đối xứng x = 180)
@@ -541,15 +541,9 @@ export const BOOTHS = {
         // viền kem quanh ô ảnh
         c.fillStyle = '#fff3e3';
         c.beginPath(); c.ellipse(180, 205, 109, 93, 0, 0, Math.PI * 2); c.fill();
-        // má hồng
+        // má hồng: nằm giữa dải lông giữa mép đầu và viền kem, 2 bên đều nhau
         c.fillStyle = 'rgba(246,140,166,0.55)';
-        for (const x of [48, 312]) { c.beginPath(); c.ellipse(x, 226, 21, 12, 0, 0, Math.PI * 2); c.fill(); }
-        // mắt long lanh
-        for (const x of [128, 232]) {
-          c.fillStyle = DARK; c.beginPath(); c.ellipse(x, 96, 10, 12, 0, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#fff'; c.beginPath(); c.arc(x + 3.5, 91, 3.6, 0, Math.PI * 2); c.fill();
-          c.beginPath(); c.arc(x - 3, 101, 1.6, 0, Math.PI * 2); c.fill();
-        }
+        for (const x of [43, 317]) { c.beginPath(); c.ellipse(x, 214, 18, 11, 0, 0, Math.PI * 2); c.fill(); }
         // mũi + miệng ω
         c.fillStyle = '#f08aa4'; c.strokeStyle = DARK; c.lineWidth = 2.6;
         c.beginPath(); c.moveTo(171, 303); c.quadraticCurveTo(180, 299, 189, 303); c.quadraticCurveTo(186, 311, 180, 313); c.quadraticCurveTo(174, 311, 171, 303); c.fill();
@@ -558,7 +552,7 @@ export const BOOTHS = {
         // ria
         c.strokeStyle = 'rgba(74,53,48,0.75)'; c.lineWidth = 2.4;
         for (const d of [-1, 1]) {
-          [[256, 10, 250], [268, 12, 274]].forEach(([y0, x1, y1]) => {
+          [[244, 14, 234], [255, 8, 256], [266, 14, 278]].forEach(([y0, x1, y1]) => {
             c.beginPath(); c.moveTo(X(d, 62), y0); c.quadraticCurveTo(X(d, 36), (y0 + y1) / 2 - 2, X(d, x1), y1); c.stroke();
           });
         }
