@@ -61,7 +61,7 @@ export async function boardHasMotion(board) {
 async function waitForAssets(board) {
   const waits = [];
   for (const item of board.items) {
-    const entries = item.type === 'sticker' ? [getStickerImage(item.assetId)] : itemImageIds(item).map(getImage);
+    const entries = item.type === 'sticker' ? [getStickerImage(item.assetId, item.tint)] : itemImageIds(item).map(getImage);
     for (const entry of entries) if (entry && !entry.el) waits.push(entry.ready.catch(() => {}));
   }
   if (board.items.some((i) => i.type === 'booth')) waits.push(preloadBoothDecos());

@@ -306,5 +306,12 @@
   "drape.awning": "Gingham awning",
   "drape.awning-plain": "Plain awning",
   "drape.color": "Curtain / awning colour",
-  "color.pick": "Color picker"
+  "color.pick": "Color picker",
+  "sel.pinColor": "Color",
+  "sel.pinColorHint": "Change pin color",
+  "pin.default": "Original",
+  "panel.text.quotes": "Ready-made quotes",
+  "panel.text.quotesHint": "Tap a quote to add it (replaces the selected text, if any)",
+  "quotes.vi": "Tiếng Việt",
+  "quotes.en": "English"
 }

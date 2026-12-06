@@ -306,5 +306,12 @@
   "drape.awning": "Mái caro",
   "drape.awning-plain": "Mái trơn",
   "drape.color": "Màu rèm / mái",
-  "color.pick": "Bảng màu"
+  "color.pick": "Bảng màu",
+  "sel.pinColor": "Màu",
+  "sel.pinColorHint": "Đổi màu ghim",
+  "pin.default": "Màu gốc",
+  "panel.text.quotes": "Câu có sẵn",
+  "panel.text.quotesHint": "Chạm một câu để thêm lên bảng (đang chọn chữ thì thay nội dung)",
+  "quotes.vi": "Tiếng Việt",
+  "quotes.en": "English"
 }

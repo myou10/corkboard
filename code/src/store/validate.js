@@ -3,7 +3,7 @@
 import { RATIOS, BOARD_STYLES, BACKGROUNDS } from '../board/styles.js';
 import { cleanSun } from '../board/sunlight.js';
 import { DRAPE_STYLES, LEGACY_DRAPES, drapeHasColor } from '../board/drape.js';
-import { getSticker } from '../board/stickers.js';
+import { getSticker, isTintable } from '../board/stickers.js';
 import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
 import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, isHexColor, BEND_DEFAULT, BEND_MIN, BEND_MAX, TEXT_PAPERS } from '../board/items.js';
 
@@ -43,7 +43,12 @@ function cleanItem(raw, size) {
         back: { note: str(raw.back?.note, 500), date: str(raw.back?.date, 20) },
       };
     case 'sticker':
-      return getSticker(raw.assetId) ? { ...base, type: 'sticker', assetId: raw.assetId } : null;
+      if (!getSticker(raw.assetId)) return null;
+      return {
+        ...base, type: 'sticker', assetId: raw.assetId,
+        // màu ghim do người dùng chọn (chỉ ghim / kẹp đổi màu được)
+        ...(isTintable(raw.assetId) && isHexColor(raw.tint) ? { tint: raw.tint.toLowerCase() } : {}),
+      };
     case 'text':
       return {
         ...base,

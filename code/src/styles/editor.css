@@ -63,6 +63,22 @@
   .minibar .mb-icon { padding: 8px 6px; min-width: 32px; }
 }
 
+/* Bảng màu ghim (dưới thanh nhỏ) */
+.pinpop {
+  position: absolute; left: 0; top: 0; z-index: 16; display: grid; grid-template-columns: repeat(6, 30px); gap: 8px;
+  padding: 10px; border-radius: 14px; background: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+.pinpop[hidden] { display: none; }
+.pinpop .swatch { width: 30px; height: 30px; }
+.swatch.pin-default { background: conic-gradient(#e5484d, #f6d26b, #8fd3b6, #7fb3e6, #b9a3ec, #f4a6c0, #e5484d); position: relative; }
+.swatch.pin-default::after { content: '↺'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; text-shadow: 0 0 3px #0008; }
+
+/* Câu có sẵn (ngăn Chữ) */
+.quote-box { max-height: 190px; overflow-y: auto; margin-bottom: 4px; padding-right: 2px; }
+.quote-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.quote { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 11px; font-size: 13px; color: var(--ink); text-align: left; }
+.quote:hover { border-color: var(--pink); background: #fff5f8; }
+
 /* Cụm nút phóng to / vừa khung (góc dưới phải vùng làm việc) */
 .zoombar {
   position: absolute; right: 10px; bottom: 10px; z-index: 14;

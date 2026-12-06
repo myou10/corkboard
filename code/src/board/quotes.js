@@ -1,0 +1,31 @@
+// Câu trích dẫn có sẵn cho ngăn Chữ (tự viết / câu nói quen thuộc, không lấy lời bài hát hay trích sách có bản quyền).
+export const QUOTES = {
+  vi: [
+    'Từng bước nhỏ, đi thật xa',
+    'Cứ chậm thôi, miễn là đừng dừng lại',
+    'Hôm nay cố gắng, mai sẽ tự hào',
+    'Mình làm được mà!',
+    'Tin vào bản thân nhé',
+    'Mỗi ngày một phiên bản tốt hơn',
+    'Năm nay là năm của mình',
+    'Ước mơ không có ngày hết hạn',
+    'Thương mình trước đã',
+    'Bình yên là đủ',
+    'Học hôm nay, giỏi ngày mai',
+    'Sống chậm lại, yêu thương nhiều hơn',
+  ],
+  en: [
+    'Dream big, start small',
+    'One step at a time',
+    "You've got this!",
+    'Good things take time',
+    'Believe in yourself',
+    'Progress, not perfection',
+    'This is my year',
+    'Make it happen',
+    'Be kind to yourself',
+    'Collect moments, not things',
+    'Stay soft, stay strong',
+    'Small steps every day',
+  ],
+};

@@ -209,6 +209,17 @@ const F3D = [
 for (const [id, file, cat, w = 110] of F3D) {
   LIST.push({ id, cat, w, url: `${BASE}assets/stickers/fluent3d/${file}.png`, ratio: 1 });
 }
+
+// ---- Đổi màu ghim / kẹp ----
+// tintMode: phần nào được tô màu mới – 'sat': điểm ảnh có màu (bỏ kim / thép xám);
+// 'dark': phần tối (kẹp bướm đen, chừa tay cầm thép); 'all': cả hình (kẹp giấy kim loại).
+const TINT_MODES = {
+  'pin-pink': 'sat', 'pin-mint': 'sat', 'pin-butter': 'all',
+  'clip-binder-pink': 'sat', 'clip-binder-black': 'dark', 'clip-bulldog-pink': 'sat',
+};
+for (const s of LIST) if (TINT_MODES[s.id]) s.tintMode = TINT_MODES[s.id];
+/** Bảng màu cho ghim (mục đầu = màu gốc). */
+export const PIN_COLORS = ['#f4a6c0', '#e5484d', '#f6a77d', '#f6d26b', '#8fd3b6', '#7fb3e6', '#b9a3ec', '#2f2a2d', '#f4f1ee', '#d4af37'];
 // bảng cũ có 'strawberry' / 'cloud' (tự vẽ) → dùng hình Fluent, không hiện trùng trong ngăn
 LIST.push({ id: 'strawberry', cat: 'food', w: 110, url: `${BASE}assets/stickers/fluent3d/strawberry.png`, ratio: 1, hidden: true });
 LIST.push({ id: 'cloud', cat: 'nature', w: 110, url: `${BASE}assets/stickers/fluent3d/cloud.png`, ratio: 1, hidden: true });
@@ -304,6 +315,8 @@ for (const s of LIST) s.tags = TAGS[s.id] || s.tags || s.id.replace(/-/g, ' ');
 
 export const STICKERS = LIST.filter((s) => !s.hidden);
 export const getSticker = (id) => byId.get(id);
+/** Ghim / kẹp này đổi màu được không. */
+export const isTintable = (id) => !!byId.get(id)?.tintMode;
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -314,9 +327,95 @@ function loadImage(url) {
   });
 }
 
+// ---------- Tô lại màu (giữ nguyên bóng sáng / tối của hình gốc) ----------
+function rgbToHsl(r, g, b) {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+function hslToRgb(h, s, l) {
+  if (s === 0) return [l, l, l];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const f = (t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  return [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+}
+const hexRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+
+/**
+ * Tô hình theo màu tint: điểm ảnh thuộc thân ghim (theo mode) lấy sắc độ của tint,
+ * độ sáng được kéo giãn sao cho độ sáng trung bình của thân = độ sáng của tint (giữ chỗ bóng / chỗ sáng).
+ */
+function tintImage(img, hex, mode) {
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  const data = ctx.getImageData(0, 0, w, h);
+  const px = data.data;
+  const isBody = (hs, a) => a > 8 && (mode === 'all' || (mode === 'sat' ? hs[1] > 0.22 : hs[2] < 0.36));
+  // độ sáng / độ đậm trung bình của thân (trọng số theo độ trong suốt)
+  let sumL = 0, sumS = 0, sumA = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const hs = rgbToHsl(px[i] / 255, px[i + 1] / 255, px[i + 2] / 255);
+    if (!isBody(hs, px[i + 3])) continue;
+    const a = px[i + 3] / 255;
+    sumL += hs[2] * a;
+    sumS += hs[1] * a;
+    sumA += a;
+  }
+  if (!sumA) return c;
+  const refL = Math.min(0.97, Math.max(0.03, sumL / sumA));
+  const refS = sumS / sumA;
+  const [H, S, L] = rgbToHsl(...hexRgb(hex));
+  for (let i = 0; i < px.length; i += 4) {
+    const hs = rgbToHsl(px[i] / 255, px[i + 1] / 255, px[i + 2] / 255);
+    if (!isBody(hs, px[i + 3])) continue;
+    const l = hs[2];
+    const nl = l <= refL ? (l / refL) * L : L + ((l - refL) / (1 - refL)) * (1 - L);
+    // ghim có màu sẵn: giữ độ đậm nhạt tương đối; thân xám / đen: dùng thẳng độ đậm của tint
+    const ns = mode === 'sat' && refS > 0.05 ? Math.min(1, S * (hs[1] / refS)) : S;
+    const [r, g, b] = hslToRgb(H, ns, Math.min(1, Math.max(0, nl)));
+    px[i] = Math.round(r * 255);
+    px[i + 1] = Math.round(g * 255);
+    px[i + 2] = Math.round(b * 255);
+  }
+  ctx.putImageData(data, 0, 0);
+  return c;
+}
+
 // Ảnh của sticker được tải một lần rồi dùng lại (sticker động: 1 canvas tự chuyển khung)
 const cache = new Map();
-export function getStickerImage(id) {
+export function getStickerImage(id, tint) {
+  const s0 = byId.get(id);
+  if (tint && s0?.tintMode) {
+    const key = `${id}|${tint}`;
+    if (!cache.has(key)) {
+      const base = getStickerImage(id);
+      const entry = { el: null, ready: null };
+      entry.ready = base.ready.then((img) => (entry.el = tintImage(img, tint, s0.tintMode)));
+      cache.set(key, entry);
+    }
+    return cache.get(key);
+  }
   if (!cache.has(id)) {
     const s = byId.get(id);
     const entry = { el: null, ready: null };

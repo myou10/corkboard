@@ -235,7 +235,7 @@ function buildSticker(group, item) {
     shadowColor: '#3d2f33', shadowBlur: s?.soft ? 3 : 6, shadowOffsetY: s?.soft ? 1 : 3, shadowOpacity: s?.soft ? 0.08 : 0.22,
   });
   group.add(pic);
-  attachImage(pic, getStickerImage(item.assetId));
+  attachImage(pic, getStickerImage(item.assetId, item.tint));
   return { w, h };
 }
 

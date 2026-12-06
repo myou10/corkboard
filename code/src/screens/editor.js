@@ -13,7 +13,8 @@ import { downloadBackup } from '../store/backup.js';
 import { prepareImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
 import { MAX_ZOOM } from '../board/stage.js';
-import { STICKERS, STICKER_CATS } from '../board/stickers.js';
+import { STICKERS, STICKER_CATS, PIN_COLORS, isTintable } from '../board/stickers.js';
+import { QUOTES } from '../board/quotes.js';
 import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, buildItemNode, BENDABLE, BEND_DEFAULT, BEND_MIN, BEND_MAX } from '../board/items.js';
 import { FONT_GROUPS } from '../board/fonts.js';
 import { BOOTHS, BOOTH_GROUPS, PLAIN_BOOTH_IDS, BOOTH_COLORS, preloadBoothDecos } from '../board/booths.js';
@@ -119,8 +120,13 @@ export function renderEditor(root, { go }) {
             <button type="button" data-action="frame" data-only="photo" aria-label="${t('sel.frame')}">${icon('frame', { size: 18 })}<span class="mb-t">${t('sel.frame')}</span></button>
             <button type="button" data-action="slot" data-only="booth" aria-label="${t('sel.slot')}">${icon('slot', { size: 18 })}<span class="mb-t">${t('sel.slot')}</span></button>
             <button type="button" data-action="slot-edit" data-only="booth photo" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">${icon('slot-edit', { size: 18 })}<span class="mb-t">${t('sel.slotEdit')}</span></button>
+            <button type="button" data-action="pin-color" data-only="pin" title="${t('sel.pinColorHint')}" aria-label="${t('sel.pinColorHint')}" aria-expanded="false">${icon('look', { size: 18 })}<span class="mb-t">${t('sel.pinColor')}</span></button>
             <button type="button" data-action="edit" data-only="text goal" aria-label="${t('sel.edit')}">${icon('edit', { size: 18 })}<span class="mb-t">${t('sel.edit')}</span></button>
             <button type="button" class="mb-icon" data-action="delete" title="${t('sel.delete')}" aria-label="${t('sel.delete')}">${icon('delete', { size: 18 })}</button>
+          </div>
+          <div class="pinpop" id="pinPop" role="group" aria-label="${t('sel.pinColorHint')}" hidden>
+            <button type="button" class="swatch pin-default" data-pintint="" title="${t('pin.default')}" aria-label="${t('pin.default')}"></button>
+            ${PIN_COLORS.map((c) => `<button type="button" class="swatch" data-pintint="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}
           </div>
           <div class="zoombar" id="zoombar" role="group" aria-label="${t('zoom.group')}">
             <button type="button" data-action="zoom-out" title="${t('zoom.out')} (−)" aria-label="${t('zoom.out')}">${icon('zoom-out', { size: 18 })}</button>
@@ -183,6 +189,12 @@ export function renderEditor(root, { go }) {
           <section class="panel" data-panel="text">
             <h3 id="textTitle">${t('panel.text.title')}</h3>
             <textarea id="textInput" class="text-input" rows="2" maxlength="300" placeholder="${t('text.placeholder')}"></textarea>
+            <p class="panel-label">${t('panel.text.quotes')}</p>
+            <div class="quote-box" title="${t('panel.text.quotesHint')}">
+              ${['vi', 'en'].map((l) => `<p class="font-group">${t(`quotes.${l}`)}</p>
+              <div class="quote-list">${QUOTES[l].map((q, i) => `<button type="button" class="quote" data-quote="${l}:${i}">${q}</button>`).join('')}</div>`).join('')}
+            </div>
+            <p class="panel-hint">${t('panel.text.quotesHint')}</p>
             <p class="panel-label">${t('panel.text.font')}</p>
             <div class="chips font-cats" data-chips="fontcat">
               ${['all', ...FONT_GROUPS]
@@ -277,6 +289,7 @@ export function renderEditor(root, { go }) {
   const wallwrap = $('#wallwrap');
   const minibar = $('#minibar');
   const slotbar = $('#slotbar');
+  const pinPop = $('#pinPop');
   const slotZoom = $('#slotZoom');
   let slotState = null; // đang chỉnh ảnh trong 1 ô khung photobooth
   slotZoom.addEventListener('input', () => canvas.setSlotZoom(Number(slotZoom.value)));
@@ -385,17 +398,22 @@ export function renderEditor(root, { go }) {
     const rect = !slotState && canvas.getSelectedId() && canvas.getSelectedScreenRect();
     if (!rect) {
       minibar.hidden = true;
+      pinPop.hidden = true;
       return;
     }
     const item = selectedItem();
     const type = item?.type;
+    const tintable = type === 'sticker' && isTintable(item.assetId);
     const hasPic = type === 'photo' || (type === 'booth' && item.slots.some(Boolean));
     const locked = !!item?.locked;
     minibar.querySelectorAll('button').forEach((b) => {
       // vật đã khóa: chỉ còn nút Mở khóa
       if (locked) b.hidden = !('lockedOnly' in b.dataset);
       else if ('lockedOnly' in b.dataset) b.hidden = true;
-      else if (b.dataset.only) b.hidden = !b.dataset.only.split(' ').includes(type) || ('needsPic' in b.dataset && !hasPic);
+      else if (b.dataset.only) {
+        const only = b.dataset.only.split(' ');
+        b.hidden = !(only.includes(type) || (tintable && only.includes('pin'))) || ('needsPic' in b.dataset && !hasPic);
+      }
       else b.hidden = false;
     });
     // Đặt trên / dưới rèm: chỉ khi bảng có rèm
@@ -417,6 +435,29 @@ export function renderEditor(root, { go }) {
     left = Math.max(6, Math.min(wrap.width - mw - 6, left));
     top = Math.max(6, Math.min(wrap.height - mh - 6, top));
     minibar.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+    placePinPop(item, tintable && !locked, { left, top, mw, mh, wrap });
+  }
+
+  // ---------- Bảng màu ghim (mở từ nút "Màu" trên thanh nhỏ) ----------
+  let pinPopFor = null; // id ghim đang mở bảng màu
+  function placePinPop(item, show, { left, top, mw, mh, wrap }) {
+    const btn = minibar.querySelector('[data-action=pin-color]');
+    const open = show && pinPopFor === item.id;
+    pinPop.hidden = !open;
+    btn.classList.toggle('on', open);
+    btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const cur = item.tint || '';
+    pinPop.querySelectorAll('[data-pintint]').forEach((b) => b.classList.toggle('on', b.dataset.pintint === cur));
+    const pw = pinPop.offsetWidth;
+    const ph = pinPop.offsetHeight;
+    let pl = left + mw / 2 - pw / 2;
+    // trên thanh nhỏ (không che ghim đang chỉnh); hết chỗ thì đặt dưới thanh
+    let pt = top - ph - 8;
+    if (pt < 6) pt = top + mh + 8;
+    pl = Math.max(6, Math.min(wrap.width - pw - 6, pl));
+    pt = Math.max(6, pt);
+    pinPop.style.transform = `translate(${Math.round(pl)}px, ${Math.round(pt)}px)`;
   }
 
   // ---------- Thêm vật ----------
@@ -667,6 +708,17 @@ export function renderEditor(root, { go }) {
     const text = (sel?.type === 'text' ? '' : textInput.value.trim()) || t('text.default');
     const style = sel?.type === 'text' ? { font: sel.font, color: sel.color, curve: sel.curve || 'none', bend: sel.bend } : textStyle;
     addAndSelect({ id: newId('i'), type: 'text', text, ...style, scale: 1, ...spawnPoint() });
+  }
+
+  /** Câu có sẵn: đang chọn chữ → thay nội dung; chưa chọn → thêm chữ mới với câu đó. */
+  function addQuote(key) {
+    const [lang, i] = key.split(':');
+    const text = QUOTES[lang]?.[Number(i)];
+    if (!text) return;
+    const sel = selectedItem();
+    textInput.value = text;
+    if (sel?.type === 'text') return commit(() => updateItem(sel.id, { text }));
+    addAndSelect({ id: newId('i'), type: 'text', text, ...textStyle, scale: 1, ...spawnPoint() });
   }
 
   // ---------- Thẻ mục tiêu ----------
@@ -957,6 +1009,18 @@ export function renderEditor(root, { go }) {
       return;
     }
 
+    const pinTint = e.target.closest('[data-pintint]');
+    if (pinTint) {
+      const item = selectedItem();
+      const tint = pinTint.dataset.pintint || undefined;
+      if (item?.type === 'sticker' && isTintable(item.assetId) && item.tint !== tint) {
+        commit(() => updateItem(item.id, { tint }));
+      }
+      return;
+    }
+    const quote = e.target.closest('[data-quote]');
+    if (quote) return addQuote(quote.dataset.quote);
+
     const bColor = e.target.closest('[data-boothcolor]');
     if (bColor) {
       boothColor = bColor.dataset.boothcolor;
@@ -1054,6 +1118,9 @@ export function renderEditor(root, { go }) {
         }
         return;
       }
+      case 'pin-color':
+        pinPopFor = pinPopFor === sel ? null : sel;
+        return placeMinibar();
       case 'edit':
       case 'note':
         return openEditorFor(selectedItem());
