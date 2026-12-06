@@ -319,5 +319,9 @@
   "start.mode.vision": "Vision board",
   "start.mode.visionHint": "Bảng ước mơ: mục tiêu, câu động lực và ảnh truyền cảm hứng",
   "start.tplVision": "Chọn mẫu vision board – thêm ảnh và mục tiêu của bạn",
-  "tpl.dream": "Ước mơ 2027"
+  "tpl.dream": "Ước mơ 2027",
+  "start.introTitle": "Góc bàn giấy của riêng bạn",
+  "start.blankTitle": "Tùy chỉnh bảng trống",
+  "start.blankHint": "Không dùng mẫu? Chọn kiểu bảng và nền rồi bắt đầu từ đầu.",
+  "start.goBlank": "Bắt đầu bảng trống"
 }

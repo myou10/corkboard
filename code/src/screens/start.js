@@ -14,12 +14,8 @@ import { renderBoardCanvas } from '../board/export.js';
 import { boardLabels } from './labels.js';
 
 const RATIO_KEYS = ['phone', 'desktop'];
-const FL = `${import.meta.env.BASE_URL}assets/stickers/fluent3d/`;
-/** Sticker trang trí bay quanh trang (chỉ để trang trí, không bấm được). */
-const FLOATERS = [
-  ['ribbon', 'f1'], ['sparkles', 'f2'], ['cherry_blossom', 'f3'], ['glowing_star', 'f4'], ['pink_heart', 'f5'], ['butterfly', 'f6'],
-];
-const MODES = [['deco', 'ribbon'], ['vision', 'glowing_star']];
+/** 2 cách dùng: [mode, icon nét mảnh] */
+const MODES = [['deco', 'scissors'], ['vision', 'sparkles']];
 
 export function renderStart(root, { go }) {
   const choice = { ...DEFAULT_SETUP };
@@ -40,70 +36,80 @@ export function renderStart(root, { go }) {
     const existing = getBoard();
     root.innerHTML = `
       <section class="screen start">
-        <div class="start-floaters" aria-hidden="true">
-          ${FLOATERS.map(([f, c]) => `<img class="floater ${c}" src="${FL}${f}.png" alt="" draggable="false">`).join('')}
-        </div>
-        <button type="button" class="btn ghost lang" data-action="lang" title="${t('lang.switchTitle')}">${t('lang.switch')}</button>
+        <div class="start-glow" aria-hidden="true"></div>
+        <header class="start-top">
+          <div class="brand"><span class="brand-name">corkboard</span><span class="brand-dot" aria-hidden="true"></span></div>
+          <div class="top-actions">
+            <button type="button" class="btn ghost top-restore" data-action="restore" title="${t('start.restore')}">${icon('restore', { size: 17 })}<span>${t('start.restore')}</span></button>
+            <button type="button" class="btn ghost lang" data-action="lang" title="${t('lang.switchTitle')}">${t('lang.switch')}</button>
+          </div>
+        </header>
         <div class="start-inner">
-          <header class="hero">
-            <h1 class="logo"><img class="logo-pin" src="${FL}round_pushpin.png" alt="" draggable="false"><span>corkboard</span><img class="logo-spark" src="${FL}sparkles.png" alt="" draggable="false"></h1>
-            <span class="logo-tape" aria-hidden="true"></span>
-            <p class="tag">${t('app.tagline')}</p>
-          </header>
-          ${
-            existing
-              ? `<div class="continue">
-                  <div class="thumb" aria-hidden="true"><i></i></div>
-                  <div class="continue-text"><b>${t('start.continue')}</b><span>${t('start.continueHint')}</span></div>
-                  <button type="button" class="btn primary" data-action="continue">${t('start.open')}</button>
-                </div>`
-              : ''
-          }
-          <p class="step"><i class="num">1</i>${t('start.mode.title')}</p>
-          <div class="uses">
-            ${MODES.map(([m, img]) => `<button type="button" class="use use-${m}${mode === m ? ' on' : ''}" data-mode="${m}" aria-pressed="${mode === m}">
-              <img src="${FL}${img}.png" alt="" draggable="false"><b>${t(`start.mode.${m}`)}</b><span>${t(`start.mode.${m}Hint`)}</span>
-            </button>`).join('')}
-          </div>
-          <p class="step"><i class="num">2</i>${t('start.step.ratio')}</p>
-          ${optionGroup('ratio', RATIO_KEYS, 'ratio', 'pv-ratio')}
-          <p class="step" id="tplTitle"><i class="num">3</i>${t(mode === 'vision' ? 'start.tplVision' : 'start.tpl')}</p>
-          <div id="tplHost">${templateGridHtml(choice.ratio, mode)}</div>
-          <p class="or"><span>${t('start.or')}</span></p>
-          <p class="step">${t('start.step.board')}</p>
-          ${optionGroup('boardStyle', BOARD_STYLES, 'board', 'pv-board')}
-          <div class="bg-colors frame-colors">
-            <p class="bg-colors-label">${t('start.frameColor')}</p>
-            <div class="swatches">
-              <button type="button" class="swatch frame-default${choice.frameColor ? '' : ' on'}" data-framecolor="" title="${t('start.frameDefault')}" aria-label="${t('start.frameDefault')}"></button>
-              ${FRAME_COLORS.map((c) => `<button type="button" class="swatch${c === choice.frameColor ? ' on' : ''}" style="--c:${c}" data-framecolor="${c}" aria-label="${c}"></button>`).join('')}
-              ${colorMoreHtml({ on: !!choice.frameColor && !FRAME_COLORS.includes(choice.frameColor), color: choice.frameColor, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
-                picker: `<input type="color" id="frameColorPick" value="${choice.frameColor || '#f4b8c8'}" aria-label="${t('panel.text.customColor')}">`,
-                hex: hexInputHtml('frameColorHex', choice.frameColor || '', t('color.hex')) })}
+          <div class="start-side">
+            <div class="intro">
+              <h1 class="intro-title">${t('start.introTitle')}</h1>
+              <p class="tag">${t('app.tagline')}</p>
             </div>
-          </div>
-          <p class="step">${t('start.step.bg')}</p>
-          ${optionGroup('background', BACKGROUNDS, 'bg', 'pv-bg')}
-          <div class="bg-colors plain-colors"${choice.background === 'plain' ? '' : ' hidden'}>
-            <p class="bg-colors-label">${t('start.bgColor')}</p>
-            <div class="swatches">
-              ${BG_COLORS.map((c) => `<button type="button" class="swatch${c === choice.bgColor ? ' on' : ''}" style="--c:${c}" data-bgcolor="${c}" aria-label="${c}"></button>`).join('')}
-              ${colorMoreHtml({ on: !BG_COLORS.includes(choice.bgColor), color: choice.bgColor, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
-                picker: `<input type="color" id="bgColorPick" value="${choice.bgColor}" aria-label="${t('panel.text.customColor')}">`,
-                hex: hexInputHtml('bgColorHex', choice.bgColor, t('color.hex')) })}
+            ${
+              existing
+                ? `<div class="continue">
+                    <div class="thumb" aria-hidden="true"><i></i></div>
+                    <div class="continue-text"><b>${t('start.continue')}</b><span>${t('start.continueHint')}</span></div>
+                    <button type="button" class="btn primary" data-action="continue">${t('start.open')}</button>
+                  </div>`
+                : ''
+            }
+            <p class="step"><i class="num">1</i>${t('start.mode.title')}</p>
+            <div class="uses">
+              ${MODES.map(([m, ic]) => `<button type="button" class="use use-${m}${mode === m ? ' on' : ''}" data-mode="${m}" aria-pressed="${mode === m}">
+                <span class="use-badge" aria-hidden="true">${icon(ic, { size: 22, stroke: 1.5 })}</span>
+                <span class="use-text"><b>${t(`start.mode.${m}`)}</b><span>${t(`start.mode.${m}Hint`)}</span></span>
+              </button>`).join('')}
             </div>
+            <p class="step"><i class="num">2</i>${t('start.step.ratio')}</p>
+            ${optionGroup('ratio', RATIO_KEYS, 'ratio', 'pv-ratio')}
           </div>
-          <div class="bg-colors check-colors"${choice.background === 'check-pastel' ? '' : ' hidden'}>
-            <p class="bg-colors-label">${t('start.checkColor')}</p>
-            <div class="swatches">
-              ${CHECK_COLORS.map((c) => `<button type="button" class="swatch${c === choice.checkColor ? ' on' : ''}" style="--c:${c}" data-checkcolor="${c}" aria-label="${c}"></button>`).join('')}
-              ${colorMoreHtml({ on: !CHECK_COLORS.includes(choice.checkColor), color: choice.checkColor, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
-                picker: `<input type="color" id="checkColorPick" value="${choice.checkColor}" aria-label="${t('panel.text.customColor')}">`,
-                hex: hexInputHtml('checkColorHex', choice.checkColor, t('color.hex')) })}
+          <section class="start-gallery" aria-labelledby="tplTitle">
+            <p class="step" id="tplTitle"><i class="num">3</i>${t(mode === 'vision' ? 'start.tplVision' : 'start.tpl')}</p>
+            <div id="tplHost">${templateGridHtml(choice.ratio, mode)}</div>
+          </section>
+          <section class="blank-card">
+            <h2 class="blank-title">${t('start.blankTitle')}</h2>
+            <p class="blank-hint">${t('start.blankHint')}</p>
+            <p class="sub">${t('start.step.board')}</p>
+            ${optionGroup('boardStyle', BOARD_STYLES, 'board', 'pv-board')}
+            <div class="bg-colors frame-colors">
+              <p class="bg-colors-label">${t('start.frameColor')}</p>
+              <div class="swatches">
+                <button type="button" class="swatch frame-default${choice.frameColor ? '' : ' on'}" data-framecolor="" title="${t('start.frameDefault')}" aria-label="${t('start.frameDefault')}"></button>
+                ${FRAME_COLORS.map((c) => `<button type="button" class="swatch${c === choice.frameColor ? ' on' : ''}" style="--c:${c}" data-framecolor="${c}" aria-label="${c}"></button>`).join('')}
+                ${colorMoreHtml({ on: !!choice.frameColor && !FRAME_COLORS.includes(choice.frameColor), color: choice.frameColor, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
+                  picker: `<input type="color" id="frameColorPick" value="${choice.frameColor || '#f4b8c8'}" aria-label="${t('panel.text.customColor')}">`,
+                  hex: hexInputHtml('frameColorHex', choice.frameColor || '', t('color.hex')) })}
+              </div>
             </div>
-          </div>
-          <button type="button" class="btn primary big" data-action="start">${t('start.go')}</button>
-          <button type="button" class="link-btn" data-action="restore">${icon('restore', { size: 18 })}${t('start.restore')}</button>
+            <p class="sub">${t('start.step.bg')}</p>
+            ${optionGroup('background', BACKGROUNDS, 'bg', 'pv-bg')}
+            <div class="bg-colors plain-colors"${choice.background === 'plain' ? '' : ' hidden'}>
+              <p class="bg-colors-label">${t('start.bgColor')}</p>
+              <div class="swatches">
+                ${BG_COLORS.map((c) => `<button type="button" class="swatch${c === choice.bgColor ? ' on' : ''}" style="--c:${c}" data-bgcolor="${c}" aria-label="${c}"></button>`).join('')}
+                ${colorMoreHtml({ on: !BG_COLORS.includes(choice.bgColor), color: choice.bgColor, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
+                  picker: `<input type="color" id="bgColorPick" value="${choice.bgColor}" aria-label="${t('panel.text.customColor')}">`,
+                  hex: hexInputHtml('bgColorHex', choice.bgColor, t('color.hex')) })}
+              </div>
+            </div>
+            <div class="bg-colors check-colors"${choice.background === 'check-pastel' ? '' : ' hidden'}>
+              <p class="bg-colors-label">${t('start.checkColor')}</p>
+              <div class="swatches">
+                ${CHECK_COLORS.map((c) => `<button type="button" class="swatch${c === choice.checkColor ? ' on' : ''}" style="--c:${c}" data-checkcolor="${c}" aria-label="${c}"></button>`).join('')}
+                ${colorMoreHtml({ on: !CHECK_COLORS.includes(choice.checkColor), color: choice.checkColor, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
+                  picker: `<input type="color" id="checkColorPick" value="${choice.checkColor}" aria-label="${t('panel.text.customColor')}">`,
+                  hex: hexInputHtml('checkColorHex', choice.checkColor, t('color.hex')) })}
+              </div>
+            </div>
+            <button type="button" class="btn primary big" data-action="start">${t('start.goBlank')}</button>
+          </section>
         </div>
       </section>`;
   };

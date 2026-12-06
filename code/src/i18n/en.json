@@ -319,5 +319,9 @@
   "start.mode.vision": "Vision board",
   "start.mode.visionHint": "A dream board: goals, motivating quotes and inspiring photos",
   "start.tplVision": "Pick a vision board – add your photos and goals",
-  "tpl.dream": "Dreams 2027"
+  "tpl.dream": "Dreams 2027",
+  "start.introTitle": "Your own little desk corner",
+  "start.blankTitle": "Customize a blank board",
+  "start.blankHint": "Prefer starting fresh? Pick a board style and backdrop.",
+  "start.goBlank": "Start a blank board"
 }
