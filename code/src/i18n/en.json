@@ -1,5 +1,5 @@
 {
-  "app.tagline": "Decorate your own cork board and turn it into a cute wallpaper",
+  "app.tagline": "Decorate a cork board your way or make a vision board, then save it as a cute wallpaper",
   "lang.switch": "VI",
   "lang.switchTitle": "Chuyển sang tiếng Việt",
   "start.continue": "Continue your board",
@@ -313,5 +313,12 @@
   "panel.text.quotes": "Ready-made quotes",
   "panel.text.quotesHint": "Tap a quote to add it (replaces the selected text, if any)",
   "quotes.vi": "Tiếng Việt",
-  "quotes.en": "English"
+  "quotes.en": "English",
+  "start.mode.title": "What would you like to make?",
+  "start.mode.deco": "Free decorating",
+  "start.mode.decoHint": "Stick photos, stickers and washi anywhere – make a cute wallpaper",
+  "start.mode.vision": "Vision board",
+  "start.mode.visionHint": "A dream board: goals, motivating quotes and inspiring photos",
+  "start.tplVision": "Pick a vision board – add your photos and goals",
+  "tpl.dream": "Dreams 2027"
 }

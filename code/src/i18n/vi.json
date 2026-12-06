@@ -1,5 +1,5 @@
 {
-  "app.tagline": "Trang trí bảng ghim của riêng bạn, làm hình nền xinh xắn",
+  "app.tagline": "Trang trí bảng ghim theo ý bạn hoặc làm vision board, rồi lưu thành hình nền xinh xắn",
   "lang.switch": "EN",
   "lang.switchTitle": "Switch to English",
   "start.continue": "Tiếp tục bảng của bạn",
@@ -313,5 +313,12 @@
   "panel.text.quotes": "Câu có sẵn",
   "panel.text.quotesHint": "Chạm một câu để thêm lên bảng (đang chọn chữ thì thay nội dung)",
   "quotes.vi": "Tiếng Việt",
-  "quotes.en": "English"
+  "quotes.en": "English",
+  "start.mode.title": "Bạn muốn làm gì?",
+  "start.mode.deco": "Trang trí tự do",
+  "start.mode.decoHint": "Dán ảnh, sticker, washi tùy thích – làm hình nền xinh xắn",
+  "start.mode.vision": "Vision board",
+  "start.mode.visionHint": "Bảng ước mơ: mục tiêu, câu động lực và ảnh truyền cảm hứng",
+  "start.tplVision": "Chọn mẫu vision board – thêm ảnh và mục tiêu của bạn",
+  "tpl.dream": "Ước mơ 2027"
 }

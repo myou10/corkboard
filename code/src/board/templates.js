@@ -24,7 +24,7 @@ const INK = '#5b4a4f';
 export const TEMPLATES = [
   {
     // Hồng pastel kiểu coquette: nền kem ấm, 2 cụm thoáng
-    id: 'pink',
+    id: 'pink', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#faf3f4', frameColor: '#f4b8c8' },
     items: [
       B('letter-pink', null, [0.285, 0.5, 4, 0.62], [0.47, 0.33, 4, 0.5]),
@@ -47,7 +47,7 @@ export const TEMPLATES = [
   },
   {
     // Scrapbook Y2K: lưới 2×2, hộp CD, polaroid + nhãn ngày, dải 4 ô, giấy kẻ ô
-    id: 'sweet',
+    id: 'sweet', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'check-pastel', checkColor: '#a9cdec', frameColor: '#ffffff' },
     items: [
       S('note-butter', [0.27, 0.22, 7, 0.45], [0.53, 0.17, 7, 0.4]),
@@ -72,7 +72,7 @@ export const TEMPLATES = [
   },
   {
     // Nắng mơ mộng: bóng lá trên mặt bần ấm, dải ảnh treo kẹp, thẻ nhạc, poster kẹp bướm, cụm polaroid
-    id: 'polaroid',
+    id: 'polaroid', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#e9ead9', sunlight: 'leaves' },
     items: [
       B('plain-strip3', '#f0eee9', [0.12, 0.43, -2, 0.7], [0.18, 0.3, -2, 0.6]),
@@ -92,7 +92,7 @@ export const TEMPLATES = [
   },
   {
     // Kỷ niệm tình yêu: khung đôi giữa, 2 polaroid chồng mép, thư + giấy kẻ ô gài góc
-    id: 'love',
+    id: 'love', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#e3f2fd' },
     items: [
       B('letter-yellow', null, [0.11, 0.7, -5, 0.5], [0.3, 0.78, -5, 0.45]),
@@ -113,7 +113,7 @@ export const TEMPLATES = [
   },
   {
     // Góc học tập: note vàng / xanh / kẻ ô chồng góc, ghim + kẹp giấy, 2 polaroid, thẻ mục tiêu
-    id: 'study',
+    id: 'study', kind: 'vision',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#eef1f4' },
     items: [
       S('note-yellow', [0.12, 0.25, -4, 0.55], [0.2, 0.14, -4, 0.5]),
@@ -140,7 +140,7 @@ export const TEMPLATES = [
   },
   {
     // Film hoài niệm: nắng cửa sổ, nền trầm ấm, dải 4 ô ngang, đĩa CD, polaroid, nhãn máy đánh chữ
-    id: 'retro',
+    id: 'retro', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#5a4a42', sunlight: 'window' },
     items: [
       B('plain-hstrip4', '#2b2326', [0.31, 0.22, -2, 0.7], [0.5, 0.13, -2, 0.7]),
@@ -158,6 +158,30 @@ export const TEMPLATES = [
       S('clip-binder-black', [0.82, 0.5, 5, 0.5], [0.28, 0.525, 5, 0.45]),
       S('fe-film_frames', [0.66, 0.8, 10, 0.6], [0.82, 0.86, 10, 0.5]),
       S('star', [0.6, 0.12, 12, 0.4], [0.9, 0.26, 12, 0.35]),
+    ],
+  },
+  {
+    // Ước mơ 2027 (vision board): nền tím lavender, tiêu đề lớn, thẻ mục tiêu giữa, 2 polaroid 2 bên, 2 note động lực
+    id: 'dream', kind: 'vision',
+    setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#f3edf9', frameColor: '#d9c8f0' },
+    items: [
+      B('plain-polaroid', '#ffffff', [0.17, 0.48, -5, 1], [0.27, 0.27, -5, 0.72]),
+      B('plain-polaroid', '#ffffff', [0.83, 0.48, 5, 1], [0.73, 0.31, 5, 0.72]),
+      G('my 2027 goals ✦', [['save for my dream trip'], ['learn something new'], ['sleep before 12'], ['be kind to myself']], [0.5, 0.5, -1, 1.15], [0.5, 0.6, -1, 0.88]),
+      S('note-pink', [0.27, 0.84, 5, 0.6], [0.25, 0.85, 5, 0.55]),
+      T('be the\nmain character\nof your life ♡', 'hand', INK, [0.27, 0.86, 5, 0.33], [0.25, 0.87, 5, 0.3]),
+      S('note-butter', [0.73, 0.84, -4, 0.6], [0.75, 0.86, -4, 0.55]),
+      T('health ✓\nhappiness ✓\nmore travel ✓', 'hand', INK, [0.73, 0.86, -4, 0.33], [0.75, 0.88, -4, 0.3]),
+      T('VISION BOARD 2027', 'chubby', '#9a72c4', [0.5, 0.1, -2, 0.62], [0.5, 0.07, -2, 0.5], { paper: 'label' }),
+      T('dream it · plan it · do it', 'hand', INK, [0.5, 0.2, 0, 0.45], [0.5, 0.445, 0, 0.4], { paper: 'label' }),
+      { ...S('clip-binder-pink', [0.17, 0.27, 0, 0.55], [0.27, 0.165, 0, 0.5]), tint: '#b9a3ec' },
+      S('pin-pink', [0.83, 0.29, 0, 0.75], [0.73, 0.21, 0, 0.65]),
+      S('pin-mint', [0.27, 0.68, 0, 0.65], [0.25, 0.745, 0, 0.6]),
+      S('tape-clear', [0.73, 0.69, 20, 0.5], [0.75, 0.755, 20, 0.45]),
+      S('fl-glowing-star', [0.9, 0.12, 12, 0.45], [0.88, 0.05, 12, 0.4]),
+      S('sparkle', [0.1, 0.13, -10, 0.4], [0.12, 0.05, -10, 0.35]),
+      S('fl-rainbow', [0.88, 0.78, 8, 0.45], [0.9, 0.47, 8, 0.4]),
+      S('fl-cherry-blossom', [0.08, 0.76, 0, 0.4], [0.08, 0.47, 0, 0.35]),
     ],
   },
 ];

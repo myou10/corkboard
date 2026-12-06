@@ -5,9 +5,10 @@ import { TEMPLATES, templateBoard } from '../board/templates.js';
 import { renderBoardCanvas } from '../board/export.js';
 import { boardLabels } from '../screens/labels.js';
 
-export const templateGridHtml = (ratio) => `
+/** kind: 'deco' | 'vision' → chỉ hiện mẫu nhóm đó; bỏ trống = tất cả. */
+export const templateGridHtml = (ratio, kind) => `
   <div class="tpl-grid ratio-${ratio}">
-    ${TEMPLATES.map((tp) => `<button type="button" class="tpl-pick" data-template="${tp.id}" title="${t(`tpl.${tp.id}`)}">
+    ${TEMPLATES.filter((tp) => !kind || tp.kind === kind).map((tp) => `<button type="button" class="tpl-pick" data-template="${tp.id}" title="${t(`tpl.${tp.id}`)}">
       <span class="tpl-thumb"><i>✿</i></span><span class="tpl-name">${t(`tpl.${tp.id}`)}</span>
     </button>`).join('')}
   </div>`;

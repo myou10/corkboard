@@ -1,13 +1,58 @@
-/* Màn Bắt đầu */
-.start { overflow: auto; padding: 22px 18px 28px; }
-.start-inner { width: 100%; max-width: 520px; margin: 0 auto; }
-.lang { position: absolute; top: 10px; right: 10px; min-height: 36px; padding: 6px 12px; font-size: 13px; }
-.logo { font-family: var(--hand); font-weight: 400; font-size: 40px; color: var(--pink); text-align: center; margin: 6px 0 0; }
-.tag { text-align: center; font-size: 14px; margin: 2px 0 18px; color: var(--ink-muted); }
+/* Màn Bắt đầu – phong cách cute: nền chấm bi pastel, sticker bay quanh, thẻ giấy viền nét đứt */
+.start {
+  overflow: auto; padding: 22px 18px 28px;
+  background:
+    radial-gradient(circle at 12px 12px, rgba(212, 120, 155, 0.13) 2.2px, transparent 2.6px) 0 0 / 26px 26px,
+    radial-gradient(circle at 25px 25px, rgba(166, 140, 214, 0.12) 2.2px, transparent 2.6px) 0 0 / 26px 26px,
+    linear-gradient(180deg, #fff5f8 0%, var(--cream) 45%, #f7f3fc 100%);
+}
+.start-inner { position: relative; z-index: 1; width: 100%; max-width: 560px; margin: 0 auto; }
+.lang { position: absolute; top: 10px; right: 10px; z-index: 2; min-height: 36px; padding: 6px 12px; font-size: 13px; }
+
+/* Sticker trang trí bay quanh (đứng yên khi người dùng chọn giảm chuyển động) */
+.start-floaters { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.floater { position: absolute; width: 54px; height: 54px; filter: drop-shadow(0 4px 6px rgba(91, 74, 79, 0.15)); animation: bob 5s ease-in-out infinite; }
+.floater.f1 { left: 6%; top: 70px; transform: rotate(-14deg); }
+.floater.f2 { right: 8%; top: 110px; width: 44px; height: 44px; animation-delay: -1.2s; }
+.floater.f3 { left: 4%; top: 46%; width: 46px; height: 46px; animation-delay: -2.4s; }
+.floater.f4 { right: 5%; top: 52%; width: 40px; height: 40px; animation-delay: -0.6s; }
+.floater.f5 { left: 9%; bottom: 8%; width: 42px; height: 42px; animation-delay: -3s; }
+.floater.f6 { right: 9%; bottom: 12%; animation-delay: -1.8s; }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@media (prefers-reduced-motion: reduce) { .floater { animation: none; } }
+/* màn hẹp: sticker lấn vào nội dung → chỉ giữ 2 cái ở góc trên, nhỏ lại */
+@media (max-width: 760px) {
+  .floater.f3, .floater.f4, .floater.f5, .floater.f6 { display: none; }
+  .floater.f1 { left: 10px; top: 14px; width: 38px; height: 38px; }
+  .floater.f2 { right: auto; left: 54px; top: 50px; width: 28px; height: 28px; }
+}
+
+.hero { position: relative; text-align: center; padding: 18px 0 4px; }
+.logo {
+  display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 0;
+  font-family: var(--hand); font-weight: 400; font-size: 52px; line-height: 1; color: var(--pink);
+  text-shadow: 0 2px 0 #fff, 0 4px 10px rgba(212, 120, 155, 0.22);
+}
+.logo span { letter-spacing: 0.5px; }
+.logo-pin { width: 40px; height: 40px; transform: rotate(-18deg) translateY(-8px); }
+.logo-spark { width: 30px; height: 30px; transform: translateY(-14px); }
+/* mẩu washi hồng chấm bi dưới chữ */
+.logo-tape {
+  display: block; width: 170px; height: 16px; margin: 4px auto 0; transform: rotate(-2deg); opacity: 0.85;
+  background: radial-gradient(circle, #fff 2px, transparent 2.5px) 0 0 / 12px 12px, #f6c5d2;
+  clip-path: polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%);
+}
+.tag { text-align: center; font-size: 14px; margin: 10px auto 22px; color: var(--ink-muted); max-width: 400px; line-height: 1.45; }
 
 .continue {
-  display: flex; gap: 12px; align-items: center;
-  background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 10px; margin-bottom: 18px;
+  position: relative; display: flex; gap: 12px; align-items: center;
+  background: #fff; border: 2px dashed #f0c6d4; border-radius: 22px; padding: 12px; margin-bottom: 22px;
+  box-shadow: 0 6px 18px rgba(212, 120, 155, 0.1);
+}
+/* ghim nhỏ cắm trên thẻ */
+.continue::before {
+  content: ''; position: absolute; top: -12px; left: 50%; width: 24px; height: 24px; transform: translateX(-50%) rotate(-10deg);
+  background: url('/assets/stickers/fluent3d/round_pushpin.png') center / contain no-repeat;
 }
 .continue .thumb { width: 44px; height: 70px; border-radius: 6px; display: grid; place-items: center; flex: none;
   background: repeating-linear-gradient(90deg, #fde9ee 0 6px, #e7f3ea 6px 12px); }
@@ -18,20 +63,45 @@
 .continue-text span { font-size: 12px; color: var(--ink-muted); }
 .continue .btn { flex: none; }
 
-.step { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.step { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; font-weight: 700; }
+.step .num {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%;
+  font-style: normal; font-size: 13px; color: #fff; background: var(--pink); box-shadow: 0 2px 6px rgba(212, 120, 155, 0.35);
+}
 
-.opts { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 8px; margin-bottom: 18px; }
+/* 2 cách dùng: trang trí tự do / vision board */
+.uses { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+.use {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+  padding: 16px 12px 14px; border-radius: 22px; border: 2px dashed var(--line); background: #fff;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.use img { width: 54px; height: 54px; margin-bottom: 4px; filter: drop-shadow(0 3px 4px rgba(91, 74, 79, 0.15)); transition: transform 0.2s; }
+.use b { font-size: 16px; }
+.use span { font-size: 12px; line-height: 1.4; color: var(--ink-muted); }
+.use:hover { transform: translateY(-2px); }
+.use:hover img { transform: rotate(-8deg) scale(1.06); }
+.use-deco.on { border: 2px solid #ee9fbb; background: linear-gradient(180deg, #fff 0%, #ffeef4 100%); box-shadow: 0 8px 20px rgba(212, 120, 155, 0.2); }
+.use-vision.on { border: 2px solid #c2aef0; background: linear-gradient(180deg, #fff 0%, #f3eefd 100%); box-shadow: 0 8px 20px rgba(154, 114, 196, 0.2); }
+/* thẻ đang chọn có ghim cắm ở góc */
+.use.on::after, .opt.on::after {
+  content: ''; position: absolute; top: -10px; right: 14px; width: 24px; height: 24px; transform: rotate(12deg);
+  background: url('/assets/stickers/fluent3d/round_pushpin.png') center / contain no-repeat;
+}
+@media (max-width: 420px) { .use { padding: 14px 8px 12px; } .use img { width: 44px; height: 44px; } .use b { font-size: 15px; } }
+
+.opts { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 10px; margin-bottom: 22px; }
 .opt {
-  border: 1.5px solid var(--line); background: var(--paper); border-radius: 16px; padding: 12px 6px; transition: background 0.15s, border-color 0.15s;
+  position: relative; border: 2px dashed var(--line); background: #fff; border-radius: 20px; padding: 12px 6px; transition: background 0.15s, border-color 0.15s, transform 0.15s;
   font-weight: 600; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 8px;
 }
-.opt:hover { background: var(--hover); }
-.opt.on { border-color: var(--pink); background: #fff4f7; }
+.opt:hover { background: var(--hover); transform: translateY(-1px); }
+.opt.on { border: 2px solid #ee9fbb; background: #fff4f7; }
 
 /* Hình xem trước nhỏ cho từng lựa chọn */
 .pv { display: block; border-radius: 5px; }
-.pv-ratio-phone { width: 26px; height: 50px; border: 3px solid var(--ink); border-radius: 6px; }
-.pv-ratio-desktop { width: 64px; height: 38px; border: 3px solid var(--ink); border-radius: 4px; margin: 6px 0; }
+.pv-ratio-phone { width: 26px; height: 50px; border: 3px solid var(--ink); border-radius: 7px; background: linear-gradient(#fde9ee, #efe8fb); }
+.pv-ratio-desktop { width: 64px; height: 38px; border: 3px solid var(--ink); border-radius: 5px; margin: 6px 0; background: linear-gradient(#fde9ee, #efe8fb); }
 .pv-board-wood-cork { width: 60px; height: 42px; background: var(--cork); border: 5px solid var(--wood); }
 .pv-board-white-grid { width: 60px; height: 42px; border: 5px solid #fff; box-shadow: 0 0 0 1px #ddd;
   background: linear-gradient(#e9e3f5 1px, transparent 1px) 0 0 / 7px 7px, linear-gradient(90deg, #e9e3f5 1px, transparent 1px) 0 0 / 7px 7px, #fffdf9; }
@@ -57,3 +127,15 @@
 /* "hoặc" giữa phần mẫu và phần tự trang trí */
 .or { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; font-size: 13px; font-weight: 500; color: var(--ink-muted); }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* Mẫu ở màn Bắt đầu: thẻ giấy, tên mẫu nằm trên mẩu washi */
+.start .tpl-pick { border: 0; background: #fff; border-radius: 18px; padding: 8px 8px 10px; box-shadow: 0 4px 14px rgba(91, 74, 79, 0.1); transition: transform 0.15s, box-shadow 0.15s; }
+.start .tpl-pick:hover, .start .tpl-pick:focus-visible { background: #fff; transform: translateY(-3px) rotate(-0.6deg); box-shadow: 0 10px 22px rgba(212, 120, 155, 0.22); }
+.start .tpl-thumb { border-radius: 12px; }
+.start .tpl-name {
+  align-self: center; margin-top: 2px; padding: 3px 12px; font-size: 12px; transform: rotate(-1.5deg);
+  background: rgba(246, 197, 210, 0.75); clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+}
+.start .tpl-pick:nth-child(3n + 2) .tpl-name { background: rgba(207, 230, 212, 0.85); transform: rotate(1deg); }
+.start .tpl-pick:nth-child(3n) .tpl-name { background: rgba(220, 211, 242, 0.85); }
+.start .btn.big { border-radius: 18px; }

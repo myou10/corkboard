@@ -14,9 +14,16 @@ import { renderBoardCanvas } from '../board/export.js';
 import { boardLabels } from './labels.js';
 
 const RATIO_KEYS = ['phone', 'desktop'];
+const FL = `${import.meta.env.BASE_URL}assets/stickers/fluent3d/`;
+/** Sticker trang trí bay quanh trang (chỉ để trang trí, không bấm được). */
+const FLOATERS = [
+  ['ribbon', 'f1'], ['sparkles', 'f2'], ['cherry_blossom', 'f3'], ['glowing_star', 'f4'], ['pink_heart', 'f5'], ['butterfly', 'f6'],
+];
+const MODES = [['deco', 'ribbon'], ['vision', 'glowing_star']];
 
 export function renderStart(root, { go }) {
   const choice = { ...DEFAULT_SETUP };
+  let mode = 'deco'; // 'deco' = trang trí tự do · 'vision' = vision board (lọc danh sách mẫu)
 
   const optionGroup = (group, keys, labelPrefix, previewClass) => `
     <div class="opts" style="--n:${keys.length}" data-group="${group}">
@@ -33,10 +40,16 @@ export function renderStart(root, { go }) {
     const existing = getBoard();
     root.innerHTML = `
       <section class="screen start">
+        <div class="start-floaters" aria-hidden="true">
+          ${FLOATERS.map(([f, c]) => `<img class="floater ${c}" src="${FL}${f}.png" alt="" draggable="false">`).join('')}
+        </div>
         <button type="button" class="btn ghost lang" data-action="lang" title="${t('lang.switchTitle')}">${t('lang.switch')}</button>
         <div class="start-inner">
-          <h1 class="logo">corkboard ✿</h1>
-          <p class="tag">${t('app.tagline')}</p>
+          <header class="hero">
+            <h1 class="logo"><img class="logo-pin" src="${FL}round_pushpin.png" alt="" draggable="false"><span>corkboard</span><img class="logo-spark" src="${FL}sparkles.png" alt="" draggable="false"></h1>
+            <span class="logo-tape" aria-hidden="true"></span>
+            <p class="tag">${t('app.tagline')}</p>
+          </header>
           ${
             existing
               ? `<div class="continue">
@@ -46,10 +59,16 @@ export function renderStart(root, { go }) {
                 </div>`
               : ''
           }
-          <p class="step">${t('start.step.ratio')}</p>
+          <p class="step"><i class="num">1</i>${t('start.mode.title')}</p>
+          <div class="uses">
+            ${MODES.map(([m, img]) => `<button type="button" class="use use-${m}${mode === m ? ' on' : ''}" data-mode="${m}" aria-pressed="${mode === m}">
+              <img src="${FL}${img}.png" alt="" draggable="false"><b>${t(`start.mode.${m}`)}</b><span>${t(`start.mode.${m}Hint`)}</span>
+            </button>`).join('')}
+          </div>
+          <p class="step"><i class="num">2</i>${t('start.step.ratio')}</p>
           ${optionGroup('ratio', RATIO_KEYS, 'ratio', 'pv-ratio')}
-          <p class="step">${t('start.tpl')}</p>
-          <div id="tplHost">${templateGridHtml(choice.ratio)}</div>
+          <p class="step" id="tplTitle"><i class="num">3</i>${t(mode === 'vision' ? 'start.tplVision' : 'start.tpl')}</p>
+          <div id="tplHost">${templateGridHtml(choice.ratio, mode)}</div>
           <p class="or"><span>${t('start.or')}</span></p>
           <p class="step">${t('start.step.board')}</p>
           ${optionGroup('boardStyle', BOARD_STYLES, 'board', 'pv-board')}
@@ -118,7 +137,7 @@ export function renderStart(root, { go }) {
   // Danh sách mẫu theo tỷ lệ đang chọn
   const drawTemplates = () => {
     const host = root.querySelector('#tplHost');
-    host.innerHTML = templateGridHtml(choice.ratio);
+    host.innerHTML = templateGridHtml(choice.ratio, mode);
     drawTemplateThumbs(host, choice.ratio);
   };
 
@@ -191,6 +210,17 @@ export function renderStart(root, { go }) {
       resetHistory();
       go('editor');
       toast(t('tpl.addPhotoHint'));
+      return;
+    }
+    const modeBtn = e.target.closest('[data-mode]');
+    if (modeBtn) {
+      mode = modeBtn.dataset.mode;
+      root.querySelectorAll('[data-mode]').forEach((b) => {
+        b.classList.toggle('on', b === modeBtn);
+        b.setAttribute('aria-pressed', String(b === modeBtn));
+      });
+      root.querySelector('#tplTitle').lastChild.textContent = t(mode === 'vision' ? 'start.tplVision' : 'start.tpl');
+      drawTemplates();
       return;
     }
     const fsw = e.target.closest('[data-framecolor]');
