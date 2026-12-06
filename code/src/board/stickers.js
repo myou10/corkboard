@@ -218,8 +218,8 @@ const TINT_MODES = {
   'clip-binder-pink': 'sat', 'clip-binder-black': 'dark', 'clip-bulldog-pink': 'sat',
 };
 for (const s of LIST) if (TINT_MODES[s.id]) s.tintMode = TINT_MODES[s.id];
-// kẹp bướm đen gộp vào kẹp bướm hồng (đổi màu được) → không hiện trong ngăn; bảng cũ vẫn vẽ được
-LIST.find((s) => s.id === 'clip-binder-black').hidden = true;
+// chỉ hiện 1 kẹp bướm (mặc định màu đen, đổi được 12 màu); kẹp hồng ẩn khỏi ngăn – bảng / mẫu cũ vẫn vẽ được
+LIST.find((s) => s.id === 'clip-binder-pink').hidden = true;
 /** 12 màu pastel cho ghim: hồng, đỏ, cam, vàng, xanh lá, xanh ngọc, xanh dương, tím, nâu, xám, đen dịu, trắng kem. */
 export const PIN_COLORS = ['#f6b6c8', '#f08a8a', '#f8b98a', '#f7dc8a', '#a8d8a0', '#96d8cf', '#9cc7ee', '#c3b1ec', '#d2b39a', '#c9c4c8', '#4a4347', '#f7f3ee'];
 // bảng cũ có 'strawberry' / 'cloud' (tự vẽ) → dùng hình Fluent, không hiện trùng trong ngăn
@@ -285,7 +285,7 @@ const TAGS = {
   cloud: 'may troi cloud', flower: 'hoa flower', bunny: 'tho bunny rabbit con vat animal', cherry: 'anh dao cherry trai cay fruit',
   sparkle: 'lap lanh sparkle', 'note-yellow': 'giay ghi chu note vang yellow', 'note-pink': 'giay ghi chu note hong pink',
   'note-grid': 'giay o vuong ke o so lo xo note grid notebook', 'note-butter': 'giay ghi chu note vang bo butter yellow', 'note-blue': 'giay ghi chu note xanh blue',
-  'tape-clear': 'bang keo trong suot clear tape', 'clip-binder-pink': 'kep buom hong den binder clip pink black', 'clip-binder-black': 'kep buom den binder clip black',
+  'tape-clear': 'bang keo trong suot clear tape', 'clip-binder-pink': 'kep buom hong binder clip pink', 'clip-binder-black': 'kep buom den hong binder clip black pink',
   'clip-bulldog-pink': 'kep tron hong bulldog clip pink',
   'clip-wood': 'kep go kep phoi wooden clip clothespin', envelope: 'phong bi thu letter envelope',
   'fl-books': 'sach books hoc study', 'fl-notebook': 'vo so tay notebook hoc', 'fl-pencil': 'but chi pencil viet hoc study', 'fl-laptop': 'may tinh laptop lam viec work hoc study',
