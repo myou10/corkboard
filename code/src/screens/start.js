@@ -17,8 +17,17 @@ const RATIO_KEYS = ['phone', 'desktop'];
 /** 2 cách dùng: [mode, icon nét mảnh] */
 const MODES = [['deco', 'scissors'], ['vision', 'sparkles']];
 
+/**
+ * Đoán khổ bảng theo thiết bị đang dùng: cạnh ngắn của màn hình < 600px → điện thoại,
+ * còn lại (máy tính, máy tính bảng) → máy tính. Người dùng vẫn đổi lại được.
+ */
+function guessRatio() {
+  const short = Math.min(window.screen?.width || window.innerWidth, window.screen?.height || window.innerHeight);
+  return short < 600 ? 'phone' : 'desktop';
+}
+
 export function renderStart(root, { go }) {
-  const choice = { ...DEFAULT_SETUP };
+  const choice = { ...DEFAULT_SETUP, ratio: guessRatio() };
   let mode = 'deco'; // 'deco' = trang trí tự do · 'vision' = vision board (lọc danh sách mẫu)
 
   const optionGroup = (group, keys, labelPrefix, previewClass) => `
