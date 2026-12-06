@@ -990,12 +990,12 @@ export function renderEditor(root, { go }) {
         record(snapshot());
         liveEditFor = null;
         canvas.select(null);
-        // rèm / bóng nắng: mẫu có sẵn thì dùng của mẫu, không thì giữ của bảng đang làm
-        const own = !!nb.drape;
+        // rèm: luôn theo mẫu mới (mẫu không có rèm thì bỏ rèm) – bố cục mẫu được canh theo rèm của nó
+        // bóng nắng: mẫu có sẵn thì dùng của mẫu, không thì giữ của bảng đang làm
         reshapeBoard({
           ...nb,
-          drape: own ? nb.drape : board.drape,
-          drapeColor: own ? nb.drapeColor : board.drapeColor,
+          drape: nb.drape,
+          drapeColor: nb.drapeColor,
           sunlight: nb.sunlight || board.sunlight,
           sunTime: nb.sunlight ? nb.sunTime : board.sunTime,
         }, nb.items);
