@@ -324,5 +324,11 @@
   "start.blankTitle": "Customize a blank board",
   "start.blankHint": "Prefer starting fresh? Pick a board style and backdrop.",
   "start.goBlank": "Start a blank board",
-  "start.heroLabel": "pinboard · vision board"
+  "start.heroLabel": "pinboard · vision board",
+  "tpl.vintage": "Vintage Lace",
+  "tpl.cafe": "Cozy Cafe",
+  "tpl.social": "Social Feed",
+  "tpl.glowup": "Soft Era & Self-care",
+  "tpl.travel": "Travel Bucket List",
+  "tpl.career": "Minimal Deep Work"
 }

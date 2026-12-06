@@ -324,5 +324,11 @@
   "start.blankTitle": "Tùy chỉnh bảng trống",
   "start.blankHint": "Không dùng mẫu? Chọn kiểu bảng và nền rồi bắt đầu từ đầu.",
   "start.goBlank": "Bắt đầu bảng trống",
-  "start.heroLabel": "bảng ghim · vision board"
+  "start.heroLabel": "bảng ghim · vision board",
+  "tpl.vintage": "Vintage ren & hoa",
+  "tpl.cafe": "Góc cà phê",
+  "tpl.social": "Nhật ký social",
+  "tpl.glowup": "Chăm sóc bản thân",
+  "tpl.travel": "Chuyến đi mơ ước",
+  "tpl.career": "Tập trung & mục tiêu"
 }
