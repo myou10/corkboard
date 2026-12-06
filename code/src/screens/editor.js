@@ -125,7 +125,6 @@ export function renderEditor(root, { go }) {
             <button type="button" class="mb-icon" data-action="delete" title="${t('sel.delete')}" aria-label="${t('sel.delete')}">${icon('delete', { size: 18 })}</button>
           </div>
           <div class="pinpop" id="pinPop" role="group" aria-label="${t('sel.pinColorHint')}" hidden>
-            <button type="button" class="swatch pin-default" data-pintint="" title="${t('pin.default')}" aria-label="${t('pin.default')}"></button>
             ${PIN_COLORS.map((c) => `<button type="button" class="swatch" data-pintint="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}
           </div>
           <div class="zoombar" id="zoombar" role="group" aria-label="${t('zoom.group')}">

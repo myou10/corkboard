@@ -70,8 +70,6 @@
 }
 .pinpop[hidden] { display: none; }
 .pinpop .swatch { width: 30px; height: 30px; }
-.swatch.pin-default { background: conic-gradient(#e5484d, #f6d26b, #8fd3b6, #7fb3e6, #b9a3ec, #f4a6c0, #e5484d); position: relative; }
-.swatch.pin-default::after { content: '↺'; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; text-shadow: 0 0 3px #0008; }
 
 /* Câu có sẵn (ngăn Chữ) */
 .quote-box { max-height: 190px; overflow-y: auto; margin-bottom: 4px; padding-right: 2px; }
