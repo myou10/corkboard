@@ -5,7 +5,7 @@ import { t, getLang } from '../i18n/index.js';
 import { icon } from '../ui/icons.js';
 import {
   CAL_PAPERS, CAL_INK, CAL_ACCENTS, CLOCK_FACES, CLOCK_HANDS, YEAR_MIN, YEAR_MAX,
-  daysIn, monthName, newCalendar, newClock,
+  daysIn, monthName, newCalendar, newClock, NOTE_MAX,
 } from '../board/calendar.js';
 
 const MARK_TOOLS = ['circle', 'heart', 'star', 'head'];
@@ -107,7 +107,8 @@ export function initCalendarPanel(ctx) {
     const src = calSrc();
     const days = daysIn(year, month);
     const marks = Object.fromEntries(Object.entries(src.marks || {}).filter(([d]) => Number(d) <= days));
-    change('calendar', { year, month, headerDay: Math.min(src.headerDay, days), marks, ...extra });
+    const notes = Object.fromEntries(Object.entries(src.notes || {}).filter(([d]) => marks[d]));
+    change('calendar', { year, month, headerDay: Math.min(src.headerDay, days), marks, notes, ...extra });
   }
 
   /** Dòng trạng thái + nút thêm: chưa chọn → nút chính dính đáy; đang chọn → báo đang sửa + nút phụ nhỏ. */
@@ -143,6 +144,19 @@ export function initCalendarPanel(ctx) {
     return `<div class="cal-grid paper-${c.paper}" style="--acc:${c.accent};--ink:${c.color}">${head}${blanks}${cells}</div>`;
   }
 
+  /** Ô ghi chú cho từng ngày đã đánh dấu (giá trị gán bằng JS sau khi vẽ → chữ người dùng không đi vào HTML). */
+  function notesHtml(c) {
+    const days = Object.keys(c.marks || {}).map(Number).sort((a, b) => a - b);
+    if (!days.length) return '';
+    return `<p class="panel-label cal-notes-label">${t('cal.notes')}</p>
+      <div class="cal-notes" style="--acc:${c.accent}">
+        ${days.map((d) => `<label class="cal-note">
+          <span class="cal-note-day">${icon(MARK_ICON[c.marks[d]], { size: 13 })}${d}</span>
+          <input class="field" type="text" maxlength="${NOTE_MAX}" data-cal-note="${d}" placeholder="${t('cal.notePh')}" aria-label="${t('cal.noteFor').replace('{d}', d)}">
+        </label>`).join('')}
+      </div>`;
+  }
+
   function drawCal() {
     const c = calSrc();
     const area = addArea('cal', !!selOf('calendar'));
@@ -176,6 +190,7 @@ export function initCalendarPanel(ctx) {
       </div>
       ${dayGridHtml(c)}
       <p class="panel-hint">${t('cal.marksHint')}</p>
+      ${notesHtml(c)}
       <details class="cal-more"${moreOpen ? ' open' : ''}>
         <summary>${icon('sliders', { size: 15 })}${t('cal.more')}</summary>
         <p class="panel-label">${t('cal.color')}</p>
@@ -188,6 +203,7 @@ export function initCalendarPanel(ctx) {
         <div class="chips look-chips">${['vi', 'en'].map((v) => chip('data-cal-lang', v, c.lang === v, v === 'vi' ? 'Tiếng Việt' : 'English')).join('')}</div>
       </details>
       ${area.bottom}`;
+    calPane.querySelectorAll('[data-cal-note]').forEach((el) => { el.value = c.notes?.[el.dataset.calNote] || ''; });
   }
 
   function drawClock() {
@@ -244,9 +260,10 @@ export function initCalendarPanel(ctx) {
     const c = calSrc();
     if (markTool === 'head') return change('calendar', { headerDay: d });
     const marks = { ...(c.marks || {}) };
-    if (marks[d] === markTool) delete marks[d]; // chạm lại ngày đã có đúng dấu này → bỏ dấu
+    const notes = { ...(c.notes || {}) };
+    if (marks[d] === markTool) { delete marks[d]; delete notes[d]; } // chạm lại ngày đã có đúng dấu này → bỏ dấu (và ghi chú)
     else marks[d] = markTool;
-    change('calendar', { marks });
+    change('calendar', { marks, notes });
   }
 
   section.addEventListener('click', (e) => {
@@ -264,7 +281,7 @@ export function initCalendarPanel(ctx) {
       const now = new Date();
       return setMonth(now.getFullYear(), now.getMonth() + 1, { headerDay: now.getDate() });
     }
-    if (d.cal === 'clear') return change('calendar', { marks: {} });
+    if (d.cal === 'clear') return change('calendar', { marks: {}, notes: {} });
     if (d.cal === 'add') {
       const src = selOf('calendar') ? newCalendar(getLang()) : calDraft;
       ctx.addAndSelect({ ...structuredClone(src), id: ctx.newId('i'), scale: 0.8, ...ctx.spawnPoint(), rotation: 0 });
@@ -325,6 +342,13 @@ export function initCalendarPanel(ctx) {
       if (Number.isInteger(y) && y >= YEAR_MIN && y <= YEAR_MAX) return setMonth(y, c.month);
       el.value = c.year; // năm không hợp lệ → trả về năm cũ
       return;
+    }
+    if (el.dataset.calNote) {
+      const notes = { ...(c.notes || {}) };
+      const v = el.value.trim().slice(0, NOTE_MAX);
+      if (v) notes[el.dataset.calNote] = v;
+      else delete notes[el.dataset.calNote];
+      return change('calendar', { notes });
     }
     if (el.dataset.calInput === 'header') return change('calendar', { header: el.checked });
     if (el.dataset.clockInput === 'time') {

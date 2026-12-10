@@ -5,7 +5,7 @@ import { cleanSun } from '../board/sunlight.js';
 import { DRAPE_STYLES, LEGACY_DRAPES, drapeHasColor } from '../board/drape.js';
 import { getSticker, isTintable } from '../board/stickers.js';
 import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
-import { CAL_PAPERS, CAL_MARKS, YEAR_MIN, YEAR_MAX, daysIn, CAL_INK, CAL_ACCENTS, CLOCK_FACES, CLOCK_HANDS } from '../board/calendar.js';
+import { CAL_PAPERS, CAL_MARKS, NOTE_MAX, YEAR_MIN, YEAR_MAX, daysIn, CAL_INK, CAL_ACCENTS, CLOCK_FACES, CLOCK_HANDS } from '../board/calendar.js';
 import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, isHexColor, BEND_DEFAULT, BEND_MIN, BEND_MAX, TEXT_PAPERS } from '../board/items.js';
 
 const num = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
@@ -104,6 +104,15 @@ function cleanItem(raw, size) {
           if (Number.isInteger(d) && d >= 1 && d <= days && CAL_MARKS.includes(v)) marks[d] = v;
         }
       }
+      // ghi chú chỉ giữ cho ngày còn dấu; chữ thường, cắt độ dài
+      const notes = {};
+      if (raw.notes && typeof raw.notes === 'object') {
+        for (const [k, v] of Object.entries(raw.notes)) {
+          const d = Number(k);
+          const s = str(v, NOTE_MAX).trim();
+          if (marks[d] && s) notes[d] = s;
+        }
+      }
       return {
         ...base, type: 'calendar', year, month,
         paper: CAL_PAPERS.includes(raw.paper) ? raw.paper : CAL_PAPERS[0],
@@ -114,6 +123,7 @@ function cleanItem(raw, size) {
         color: isHexColor(raw.color) ? raw.color.toLowerCase() : CAL_INK[0],
         accent: isHexColor(raw.accent) ? raw.accent.toLowerCase() : CAL_ACCENTS[0],
         marks,
+        notes,
       };
     }
     case 'clock':

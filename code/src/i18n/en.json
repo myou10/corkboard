@@ -53,7 +53,7 @@
   "cal.mark.circle": "Circle",
   "cal.mark.heart": "Heart",
   "cal.mark.star": "Star",
-  "cal.marksHint": "Pick a mark, then tap a day; tap again to remove it.",
+  "cal.marksHint": "Pick a mark, then tap a day; tap again to remove it. Marked days can get a note below.",
   "cal.weekStart": "Week starts on",
   "cal.ws.1": "Monday",
   "cal.ws.0": "Sunday",
@@ -389,5 +389,8 @@
   "clock.hour": "Hour",
   "clock.minute": "Min",
   "clock.presets": "Quick times",
-  "start.heroNote": "No sign-up needed · Everything stays on your device"
+  "start.heroNote": "No sign-up needed · Everything stays on your device",
+  "cal.notes": "Event notes",
+  "cal.notePh": "e.g. Mom's birthday",
+  "cal.noteFor": "Note for day {d}"
 }

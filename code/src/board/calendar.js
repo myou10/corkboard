@@ -11,6 +11,8 @@ export const CAL_INK = ['#5b4a4f', '#3b3a4a', '#8a5a3c', '#d4789b', '#2f5d9e', '
 export const CAL_ACCENTS = ['#e8879f', '#f4a6bd', '#e8507a', '#f6c453', '#f08a5d', '#6fbf95', '#5fa8d3', '#9a7fd1', '#c9b8a6', '#3b3a4a'];
 export const CLOCK_FACES = ['#efe6da', '#ffffff', '#fde2e4', '#fff8dc', '#e3f2fd', '#e8f5e9', '#ede7f6', '#3b3a4a'];
 export const CLOCK_HANDS = ['#5b4a4f', '#3b3a4a', '#8a5a3c', '#d4789b', '#e8507a', '#2f5d9e', '#ffffff', '#000000'];
+/** Ghi chú sự kiện cho ngày đã đánh dấu: tối đa bao nhiêu ký tự (1 dòng dưới lịch). */
+export const NOTE_MAX = 40;
 export const YEAR_MIN = 1900;
 export const YEAR_MAX = 2100;
 
@@ -28,7 +30,7 @@ export function newCalendar(lang) {
   return {
     type: 'calendar', year: d.getFullYear(), month: d.getMonth() + 1, paper: 'gingham', header: true,
     headerDay: d.getDate(), weekStart: lang === 'vi' ? 1 : 0, lang: lang === 'vi' ? 'vi' : 'en',
-    color: CAL_INK[0], accent: CAL_ACCENTS[0], marks: {},
+    color: CAL_INK[0], accent: CAL_ACCENTS[0], marks: {}, notes: {},
   };
 }
 export const newClock = () => ({ type: 'clock', hour: 10, minute: 10, face: CLOCK_FACES[0], hand: CLOCK_HANDS[0], numbers: true });
@@ -165,7 +167,34 @@ function drawCalendar(group, item) {
     }
     text({ x: cx - cw / 2, y: cy - 12, width: cw, align: 'center', text: String(day), fontFamily: fam(FONT_UI), fontStyle: sty(FONT_UI), fontSize: 24, fill });
   }
-  const h = y + rows * cellH + pad - 8;
+  // Ghi chú sự kiện: mỗi ngày đánh dấu có chữ → 1 dòng dưới lưới, mở đầu bằng dấu nhỏ cùng kiểu
+  let ny = y + rows * cellH;
+  const notes = Object.keys(item.marks || {})
+    .map(Number)
+    .filter((d) => d <= days && (item.notes?.[d] || '').trim())
+    .sort((a, b) => a - b);
+  if (notes.length) {
+    ny += 8;
+    group.add(new Konva.Line({ points: [pad, ny, w - pad, ny], stroke: alpha(ink, 0.18), strokeWidth: 1.5, dash: [4, 5], listening: false }));
+    ny += 16;
+    for (const d of notes) {
+      const gx = pad + 12;
+      const gy = ny + 13;
+      const m = item.marks[d];
+      if (m === 'circle') group.add(new Konva.Circle({ x: gx, y: gy, radius: 9, stroke: acc, strokeWidth: 2.5, listening: false }));
+      else if (m === 'heart') group.add(new Konva.Path({ data: heartPath(gx, gy + 1, 8), fill: acc, listening: false }));
+      else group.add(new Konva.Star({ x: gx, y: gy + 1, numPoints: 5, innerRadius: 5, outerRadius: 11, fill: acc, listening: false }));
+      const num = text({ x: pad + 32, y: ny + 1, text: String(d), fontFamily: fam(FONT_UI), fontStyle: sty(FONT_UI), fontSize: 22, fill: ink });
+      const nx = pad + 32 + Math.max(num.width(), 26) + 12;
+      text({
+        x: nx, y: ny + 1, width: w - pad - nx, text: item.notes[d].trim(), wrap: 'none', ellipsis: true,
+        fontFamily: fam(FONT_UI), fontStyle: sty(FONT_UI), fontSize: 22, fill: alpha(ink, 0.85),
+      });
+      ny += 34;
+    }
+    ny += 4;
+  }
+  const h = ny + pad - 8;
   card.height(h);
   if (card.getAttr('shadowTwin')) syncShadowTwin(card);
   grain?.height(h);

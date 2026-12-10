@@ -567,3 +567,11 @@
 /* Câu có sẵn: tab chọn ngôn ngữ, dính đầu ngăn khi lướt danh sách dài */
 .quote-tabs { position: sticky; top: -16px; z-index: 2; margin: 10px 0 6px; box-shadow: 0 -8px 0 var(--paper); }
 .quote-list[hidden] { display: none; }
+
+/* Ghi chú sự kiện cho ngày đánh dấu */
+.cal-notes-label { margin-top: 14px; }
+.cal-notes { display: grid; gap: 6px; }
+.cal-note { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 8px; }
+.cal-note-day { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.cal-note-day svg { color: var(--acc); flex: none; }
+.cal-note .field { min-height: 36px; padding: 6px 10px; font-size: 13px; }

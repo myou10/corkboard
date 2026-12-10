@@ -53,7 +53,7 @@
   "cal.mark.circle": "Khoanh tròn",
   "cal.mark.heart": "Tim",
   "cal.mark.star": "Sao",
-  "cal.marksHint": "Chọn kiểu dấu rồi chạm vào ngày; chạm lại để bỏ dấu.",
+  "cal.marksHint": "Chọn kiểu dấu rồi chạm vào ngày; chạm lại để bỏ dấu. Ngày có dấu có thể ghi chú bên dưới.",
   "cal.weekStart": "Tuần bắt đầu từ",
   "cal.ws.1": "Thứ 2",
   "cal.ws.0": "Chủ nhật",
@@ -389,5 +389,8 @@
   "clock.hour": "Giờ",
   "clock.minute": "Phút",
   "clock.presets": "Giờ đẹp",
-  "start.heroNote": "Không cần tài khoản · Ảnh chỉ lưu trên máy bạn"
+  "start.heroNote": "Không cần tài khoản · Ảnh chỉ lưu trên máy bạn",
+  "cal.notes": "Ghi chú sự kiện",
+  "cal.notePh": "Ví dụ: Sinh nhật mẹ",
+  "cal.noteFor": "Ghi chú ngày {d}"
 }
