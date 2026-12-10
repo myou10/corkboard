@@ -8,6 +8,7 @@ import { getImage } from '../store/images.js';
 import { getStickerImage, getSticker } from './stickers.js';
 import { preloadBoothDecos } from './booths.js';
 import { loadFontsFor } from './fonts.js';
+import { boardRects, RATIOS } from './styles.js';
 
 /** Kích thước hình nền cho từng tỷ lệ (PRD mục "Kích thước xuất"). */
 export const EXPORT_SIZES = {
@@ -69,11 +70,47 @@ async function waitForAssets(board) {
   await Promise.all(waits);
 }
 
+/** Kiểu ảnh xuất: cả hình nền · chỉ bảng (gồm khung) · chỉ mặt bảng bên trong khung. */
+export const EXPORT_CROPS = ['full', 'board', 'surface'];
+
+/** Vùng cắt (tọa độ chuẩn của bảng) theo kiểu ảnh; 'full' → null (lấy cả hình nền). */
+export function cropRect(board, crop) {
+  if (crop === 'board') return boardRects(board).outer;
+  if (crop === 'surface') return boardRects(board).surface;
+  return null;
+}
+
 /**
- * Vẽ bảng ra canvas kích thước target {w,h}.
- * preview: true → ảnh xem trước, không cần đúng từng điểm ảnh.
+ * Kích thước ảnh thật sẽ xuất: 'full' = đúng cỡ hình nền đã chọn; còn lại = vùng bảng
+ * phóng theo cùng tỉ lệ (để chi tiết sắc nét như khi xuất cả hình nền).
  */
-export async function renderBoardCanvas(board, target, { labels, preview = false } = {}) {
+export function exportDims(board, size, crop) {
+  const r = cropRect(board, crop);
+  if (!r) return { w: size.w, h: size.h };
+  const k = size.w / RATIOS[board.ratio].width;
+  return { w: Math.round(r.width * k), h: Math.round(r.height * k) };
+}
+
+/**
+ * Vẽ bảng ra canvas kích thước target {w,h} (target là cỡ cả hình nền).
+ * preview: true → ảnh xem trước, không cần đúng từng điểm ảnh.
+ * crop: 'board' / 'surface' → chỉ trả phần bảng (đồ thò ra ngoài vùng cắt bị cắt bỏ).
+ */
+export async function renderBoardCanvas(board, target, { labels, preview = false, crop = 'full' } = {}) {
+  const r = cropRect(board, crop);
+  // Cắt vùng bảng: lấy ảnh gốc chưa cắt mép (không cần khớp đúng tỷ lệ hình nền)
+  const full = await renderFull(board, target, { labels, preview: preview || !!r });
+  if (!r) return full;
+  const k = full.width / RATIOS[board.ratio].width;
+  const out = document.createElement('canvas');
+  out.width = Math.round(r.width * k);
+  out.height = Math.round(r.height * k);
+  out.getContext('2d').drawImage(full, Math.round(r.x * k), Math.round(r.y * k), out.width, out.height, 0, 0, out.width, out.height);
+  full.width = full.height = 0;
+  return out;
+}
+
+async function renderFull(board, target, { labels, preview }) {
   await waitForAssets(board);
   const host = document.createElement('div'); // không gắn vào trang → không bị co lại
   const view = createBoardStage(host, board, { animate: false });

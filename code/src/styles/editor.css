@@ -319,7 +319,13 @@
 }
 .ratio-phone .export-frame { height: min(46vh, 380px); }
 .ratio-desktop .export-frame { width: 100%; }
+/* Chỉ lưu bảng: khung xem trước theo tỷ lệ vùng bảng, rộng hết hộp thoại */
+.ratio-phone .export-frame.cropped, .export-frame.cropped { width: 100%; height: auto; max-height: 46vh; }
+.export-crops { flex-wrap: wrap; gap: 6px; }
+.export-dims { margin: 0 0 4px; text-align: center; font-weight: 600; }
+.export-dims:empty { display: none; }
 .export-frame img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.export-frame img[hidden] { display: none; }
 .export-loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; color: var(--pink); animation: spin 1.2s linear infinite; }
 .safe-zones { position: absolute; inset: 0; pointer-events: none; }
 .export-frame.hide-safe .safe-zones { display: none; }
@@ -336,6 +342,7 @@
 .btn.soft { background: #fbe4eb; color: var(--pink-dark); border: 1px solid #f4cfdc; }
 .btn.soft:hover { background: #f8d7e2; }
 .btn:disabled { cursor: default; }
+.safe-row[hidden], .safe-zones[hidden] { display: none; }
 .safe-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
 .safe-modes { flex-wrap: wrap; gap: 6px; margin: 0; }
 .safe-modes .chip:disabled { opacity: 0.45; }
@@ -420,3 +427,53 @@
 .confirm-dialog form { text-align: left; }
 .confirm-msg { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-muted); }
 .btn.danger { background: #c75d7e; color: #fff; box-shadow: 0 4px 14px rgba(199, 93, 126, 0.25); }
+
+/* ---------- Ngăn Lịch & giờ ---------- */
+.cal-nav { display: grid; grid-template-columns: 36px 1fr 36px; gap: 6px; align-items: center; margin-bottom: 8px; }
+.cal-nav .icon-btn { width: 36px; height: 36px; font-size: 22px; line-height: 1; border-radius: 50%; border: 1px solid var(--line); background: #fff; }
+.cal-nav .field, .clock-time { margin: 0; padding: 7px 8px; min-height: 36px; }
+.cal-year-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.cal-year-row label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+.cal-year { width: 78px; margin: 0; padding: 6px 8px; min-height: 34px; }
+.cal-today { margin: 0; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 6px 0 4px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--ink-muted); padding-bottom: 2px; }
+.cal-day { position: relative; aspect-ratio: 1; border: 0; background: none; border-radius: 50%; font-size: 13px; font-weight: 600; color: var(--ink); display: grid; place-items: center; padding: 0; isolation: isolate; }
+.cal-day:hover { background: var(--hover); }
+.cal-day.m-head { background: var(--ink); color: #fff; }
+.cal-day.m-circle { box-shadow: inset 0 0 0 2px var(--acc); }
+.cal-day.m-heart::before, .cal-day.m-star::before { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; color: var(--acc); opacity: 0.8; z-index: -1; }
+.cal-day.m-heart::before { content: '♥'; }
+.cal-day.m-star::before { content: '★'; }
+.cal-sep { border: 0; border-top: 1px dashed var(--line); margin: 18px 0 6px; }
+.clock-time { width: 140px; display: block; margin-bottom: 6px; }
+
+/* ---------- Xuất ảnh: xem thử trên máy (laptop / điện thoại) ---------- */
+.export-views { gap: 6px; margin: 4px 0 0; }
+.mock[hidden], .export-preview[hidden] { display: none; }
+.mock { margin: 12px auto 8px; user-select: none; }
+.mock-screen { position: relative; overflow: hidden; background: #222; }
+.mock-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Laptop: nắp viền đen mỏng, màn 16:10, đế nhôm có rãnh mở nắp */
+.mock-laptop { width: 100%; max-width: 400px; }
+.mock-lid { position: relative; background: #1d1d22; border-radius: 14px 14px 4px 4px; padding: 14px 12px 12px; box-shadow: 0 0 0 1px #3a3a42 inset; }
+.mock-cam { position: absolute; top: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #3d4450; }
+.mock-laptop .mock-screen { aspect-ratio: 16 / 10; border-radius: 2px; }
+.mock-base { height: 12px; margin: 0 -6%; background: linear-gradient(#e4e2e6, #b9b7bd); border-radius: 0 0 14px 14px; position: relative; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18); }
+.mock-base span { position: absolute; top: 0; left: 50%; width: 16%; height: 5px; margin-left: -8%; background: #a9a7ad; border-radius: 0 0 6px 6px; }
+.mock-icons { position: absolute; top: 6%; left: 2%; display: grid; gap: 5px; }
+.mock-icons span { width: 22px; height: 22px; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, 0.22); border-radius: 5px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4)); }
+.mock-taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; display: flex; align-items: center; justify-content: center; background: rgba(240, 240, 245, 0.72); backdrop-filter: blur(8px); }
+.mock-apps { display: flex; gap: 7px; color: #333; }
+.mock-clock { position: absolute; right: 6px; display: grid; text-align: right; font-size: 7.5px; line-height: 1.2; color: #222; }
+/* Điện thoại: khung bo tròn dày, đảo camera, màn hình khóa */
+.mock-phone { width: min(200px, 60vw); padding: 7px; background: #1d1d22; border-radius: 34px; box-shadow: 0 0 0 1px #3a3a42 inset, 0 10px 24px rgba(0, 0, 0, 0.2); }
+.mock-phone .mock-screen { aspect-ratio: 9 / 19.5; border-radius: 27px; }
+.mock-island { position: absolute; top: 2.2%; left: 50%; width: 30%; height: 3.4%; margin-left: -15%; background: #000; border-radius: 99px; }
+.mock-status { position: absolute; top: 2.3%; left: 9%; right: 9%; display: flex; justify-content: space-between; font-size: 8px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.mock-lock { position: absolute; top: 9%; left: 0; right: 0; display: grid; text-align: center; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); }
+.mock-date { font-size: 9.5px; font-weight: 600; }
+.mock-time { font-size: 44px; font-weight: 700; line-height: 1.05; letter-spacing: -1px; }
+.mock-lockbtns { position: absolute; bottom: 6%; left: 11%; right: 11%; display: flex; justify-content: space-between; }
+.mock-lockbtns span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(40, 40, 50, 0.45); backdrop-filter: blur(6px); }
+.mock-home { position: absolute; bottom: 1.6%; left: 50%; width: 34%; height: 4px; margin-left: -17%; border-radius: 99px; background: rgba(255, 255, 255, 0.9); }

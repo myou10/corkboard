@@ -24,6 +24,7 @@ import { hexInputHtml, showHex, bindHexInput, colorMoreHtml } from '../ui/hex.js
 import { pickAndRestore } from '../ui/restore.js';
 import { MAX_GOAL_ROWS } from '../store/validate.js';
 import { boardLabels } from './labels.js';
+import { calendarPanelHtml, initCalendarPanel } from './calendarPanel.js';
 import { openExportDialog } from '../ui/exportDialog.js';
 import { renderBoardCanvas } from '../board/export.js';
 import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
@@ -38,7 +39,7 @@ import { resetHistory } from '../store/history.js';
 import { BOARD_STYLES, BACKGROUNDS, BG_COLORS, FRAME_COLORS, DEFAULT_BG_COLOR, CHECK_COLORS, DEFAULT_CHECK_COLOR, checkPreviewCss } from '../board/styles.js';
 import { parseHex } from '../ui/hex.js';
 
-const TOOLS = ['photo', 'booth', 'deco', 'text', 'quote', 'goal', 'look', 'tpl'];
+const TOOLS = ['photo', 'booth', 'deco', 'text', 'quote', 'goal', 'cal', 'look', 'tpl'];
 let reopenPanel = null; // giữ ngăn đang mở khi vẽ lại màn (vd. sau khi đổi cỡ bảng)
 const WEEK = 7 * 24 * 3600 * 1000;
 const ZOOM_STEP = 1.25; // mỗi lần bấm + / − trên cụm nút phóng to
@@ -121,7 +122,7 @@ export function renderEditor(root, { go }) {
             <button type="button" data-action="slot" data-only="booth" aria-label="${t('sel.slot')}">${icon('slot', { size: 18 })}<span class="mb-t">${t('sel.slot')}</span></button>
             <button type="button" data-action="slot-edit" data-only="booth photo" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">${icon('slot-edit', { size: 18 })}<span class="mb-t">${t('sel.slotEdit')}</span></button>
             <button type="button" data-action="pin-color" data-only="pin" title="${t('sel.pinColorHint')}" aria-label="${t('sel.pinColorHint')}" aria-expanded="false">${icon('look', { size: 18 })}<span class="mb-t">${t('sel.pinColor')}</span></button>
-            <button type="button" data-action="edit" data-only="text goal" aria-label="${t('sel.edit')}">${icon('edit', { size: 18 })}<span class="mb-t">${t('sel.edit')}</span></button>
+            <button type="button" data-action="edit" data-only="text goal calendar clock" aria-label="${t('sel.edit')}">${icon('edit', { size: 18 })}<span class="mb-t">${t('sel.edit')}</span></button>
             <button type="button" class="mb-icon" data-action="delete" title="${t('sel.delete')}" aria-label="${t('sel.delete')}">${icon('delete', { size: 18 })}</button>
           </div>
           <div class="pinpop" id="pinPop" role="group" aria-label="${t('sel.pinColorHint')}" hidden>
@@ -230,6 +231,7 @@ export function renderEditor(root, { go }) {
             ${['vi', 'en'].map((l) => `<p class="font-group">${t(`quotes.${l}`)}</p>
             <div class="quote-list">${QUOTES[l].map((q, i) => `<button type="button" class="quote" data-quote="${l}:${i}">${q}</button>`).join('')}</div>`).join('')}
           </section>
+          ${calendarPanelHtml()}
           <section class="panel" data-panel="look">
             <h3>${t('panel.look.title')}</h3>
             ${lookPanelHtml(board)}
@@ -312,11 +314,13 @@ export function renderEditor(root, { go }) {
   // ---------- Bảng ----------
   // Khai báo trước: bảng gọi lại onSelect ngay trong lúc đang được tạo
   let canvas = null;
+  let calPanel = null; // ngăn Lịch & giờ (tạo sau khi bảng sẵn sàng)
   canvas = createEditorCanvas($('#stageHost'), board, {
     onSelect: () => {
       placeMinibar();
       syncTextPanel();
       syncGoalPanel();
+      calPanel?.sync();
       syncFrameChips();
     },
     onMove: () => placeMinibar(),
@@ -347,6 +351,12 @@ export function renderEditor(root, { go }) {
       placeMinibar();
     },
     labels: boardLabels(),
+  });
+
+  calPanel = initCalendarPanel({
+    root, selectedItem, commit, updateItem,
+    addAndSelect: (item) => addAndSelect(item),
+    newId, spawnPoint: () => spawnPoint(),
   });
 
   /** Cụm nút phóng to: số % hiện tại, tắt nút khi đã tới giới hạn. */
@@ -807,6 +817,8 @@ export function renderEditor(root, { go }) {
     } else if (item?.type === 'goal') {
       setPanel('goal');
       if (isDesktop()) goalName.focus();
+    } else if (item?.type === 'calendar' || item?.type === 'clock') {
+      setPanel('cal');
     } else if (item?.type === 'photo') {
       openNoteDialog(item);
     }

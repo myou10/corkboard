@@ -7,6 +7,7 @@ import { getSticker, getStickerImage } from './stickers.js';
 import { BOOTHS, slotPath, slotShape, addFrameImage } from './booths.js';
 import { addPaperGrain, shadowedRect, syncShadowTwin, addSlotDepth, rectShape } from './material.js';
 import { FONTS, fontReady, loadFont } from './fonts.js';
+import { buildCalendarLike } from './calendar.js';
 
 export const PHOTO = {
   polaroidW: 360,
@@ -476,6 +477,7 @@ export function buildItemNode(item, { labels = DEFAULT_LABELS, draggable = true 
   else if (item.type === 'text') size = buildText(group, item);
   else if (item.type === 'goal') size = buildGoal(group, item, labels);
   else if (item.type === 'booth') size = buildBooth(group, item, draggable);
+  else if (item.type === 'calendar' || item.type === 'clock') size = buildCalendarLike(group, item);
   else size = { w: 100, h: 100 };
 
   group.offset({ x: size.w / 2, y: size.h / 2 });

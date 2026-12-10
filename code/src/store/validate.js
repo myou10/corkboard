@@ -5,6 +5,7 @@ import { cleanSun } from '../board/sunlight.js';
 import { DRAPE_STYLES, LEGACY_DRAPES, drapeHasColor } from '../board/drape.js';
 import { getSticker, isTintable } from '../board/stickers.js';
 import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
+import { CAL_PAPERS, CAL_MARKS, YEAR_MIN, YEAR_MAX, daysIn, CAL_INK, CAL_ACCENTS, CLOCK_FACES, CLOCK_HANDS } from '../board/calendar.js';
 import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, isHexColor, BEND_DEFAULT, BEND_MIN, BEND_MAX, TEXT_PAPERS } from '../board/items.js';
 
 const num = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
@@ -91,6 +92,38 @@ function cleanItem(raw, size) {
         checklist: Array.isArray(raw.checklist)
           ? raw.checklist.slice(0, MAX_GOAL_ROWS).map((r) => ({ text: str(r?.text, 120), done: r?.done === true }))
           : [],
+      };
+    case 'calendar': {
+      const year = Math.round(num(raw.year, YEAR_MIN, YEAR_MAX, new Date().getFullYear()));
+      const month = Math.round(num(raw.month, 1, 12, 1));
+      const days = daysIn(year, month);
+      const marks = {};
+      if (raw.marks && typeof raw.marks === 'object') {
+        for (const [k, v] of Object.entries(raw.marks)) {
+          const d = Number(k);
+          if (Number.isInteger(d) && d >= 1 && d <= days && CAL_MARKS.includes(v)) marks[d] = v;
+        }
+      }
+      return {
+        ...base, type: 'calendar', year, month,
+        paper: CAL_PAPERS.includes(raw.paper) ? raw.paper : CAL_PAPERS[0],
+        header: raw.header !== false,
+        headerDay: Math.round(num(raw.headerDay, 1, days, 1)),
+        weekStart: raw.weekStart === 0 ? 0 : 1,
+        lang: raw.lang === 'en' ? 'en' : 'vi',
+        color: isHexColor(raw.color) ? raw.color.toLowerCase() : CAL_INK[0],
+        accent: isHexColor(raw.accent) ? raw.accent.toLowerCase() : CAL_ACCENTS[0],
+        marks,
+      };
+    }
+    case 'clock':
+      return {
+        ...base, type: 'clock',
+        hour: Math.round(num(raw.hour, 0, 23, 10)),
+        minute: Math.round(num(raw.minute, 0, 59, 10)),
+        face: isHexColor(raw.face) ? raw.face.toLowerCase() : CLOCK_FACES[0],
+        hand: isHexColor(raw.hand) ? raw.hand.toLowerCase() : CLOCK_HANDS[0],
+        numbers: raw.numbers !== false,
       };
     default:
       return null; // loại vật chưa biết (vd. từ phiên bản mới hơn) → bỏ qua

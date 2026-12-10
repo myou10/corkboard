@@ -116,5 +116,7 @@ export function loadFont(key) {
 /** Tải các font mà bảng đang dùng (chỉ những font cần, không tải cả 44 font). */
 export function loadFontsFor(items = []) {
   const keys = new Set(items.filter((i) => i.type === 'text').map((i) => i.font));
+  // Lịch / đồng hồ dùng Quicksand (round) + Playfair (số ngày to)
+  if (items.some((i) => i.type === 'calendar' || i.type === 'clock')) ['round', 'playfair'].forEach((k) => keys.add(k));
   return Promise.all([...keys].map(loadFont));
 }
