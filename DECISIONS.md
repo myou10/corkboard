@@ -1,0 +1,44 @@
+# DECISIONS – CorkBoard
+
+> Các quyết định quan trọng của dự án: **quyết định gì · vì sao · ngày**.
+> Mỗi quyết định 1–2 dòng. Chi tiết cách làm xem `MEMORY.md` (nhật ký) và `docs/` (PRD, kiến trúc, giao diện).
+> Khi đổi một quyết định cũ: không xóa dòng cũ, ghi dòng mới và đánh dấu dòng cũ là *(đã thay – xem ngày …)*.
+
+## Sản phẩm & phạm vi
+- **2026-12-02 · Không đăng nhập, không máy chủ:** bảng lưu ngay trên máy người dùng, sao lưu bằng file tải về. Vì sao: ngân sách tối đa 100k/năm (làm thử 0đ), không phải giữ dữ liệu cá nhân.
+- **2026-12-02 · Không làm trong MVP:** hóa đơn receipt, 2 người cùng sửa, AI. Vì sao: giữ MVP gọn trong ~1 tuần (PRD v0.3 đã duyệt).
+- **2026-12-02 · Song ngữ Việt/Anh:** tự chọn theo ngôn ngữ trình duyệt, đổi được. Vì sao: người dùng chính là Gen Z Việt, nhưng mở cho người nước ngoài.
+- **2026-12-02 · 2 khổ bảng: điện thoại / máy tính.** Vì sao: hình nền xuất ra phải đúng tỷ lệ màn hình thật.
+
+## Kiến trúc & công nghệ
+- **2026-12-02 · Web tĩnh: JS thuần + Vite + Konva.js.** Vì sao: đơn giản, rẻ, chạy hoàn toàn trên trình duyệt. Vẽ bằng canvas để ảnh xuất ra giống hệt màn hình (xếp khối HTML rồi chụp lại hay lỗi font, bóng, kích thước).
+- **2026-12-02 · Lưu bằng IndexedDB (idb-keyval):** dữ liệu bảng là JSON có trường `version`, ảnh nén lưu riêng. Vì sao: lưu được ảnh lớn hơn localStorage và đọc được dữ liệu cũ khi đổi phiên bản.
+- **2026-12-02 · Ảnh nén ngay trên máy** (cạnh dài ≤1600px, JPEG 0.85). Vì sao: tiết kiệm bộ nhớ trình duyệt, ảnh không rời khỏi máy.
+- **2026-12-02 · Mọi dữ liệu đọc vào đều qua `store/validate.js`.** Vì sao: file sao lưu có thể bị sửa tay hoặc hỏng, nên chỉ giữ trường hợp lệ và bỏ vật lạ.
+- **2026-12-02 · Đăng web bằng GitHub Pages + GitHub Actions** (repo công khai `myou10/corkboard`, `base './'`). Vì sao: miễn phí, tự build và đăng mỗi lần đẩy code lên nhánh main.
+
+## Tài nguyên & giấy phép
+- **2026-12-02 · Chỉ dùng tài nguyên tự vẽ, CC0, hoặc giấy phép cho dùng thương mại (font: SIL OFL); ghi đủ trong `code/CREDITS.md`.** Không đưa hình nhân vật có bản quyền. Vì sao: web công khai, tránh rủi ro pháp lý.
+- **2026-12-04 · Thêm thư viện sticker Fluent Emoji 3D (MIT) + Noto Animated Emoji (CC BY 4.0).** Vì sao: có sẵn hàng nghìn sticker hợp pháp, chỉ cần ghi nguồn.
+- **2026-12-04 · Cánh thiên thần lấy từ Flaticon nhưng chưa có tên tác giả:** người dùng đã được báo rủi ro (giấy phép miễn phí của Flaticon bắt buộc ghi tên tác giả) và chấp nhận. *Việc tồn: bổ sung tên tác giả nếu tìm được.*
+- **2026-12-04 · Giao diện dùng icon Lucide; emoji chỉ dùng cho đồ trang trí trên bảng.** Vì sao: emoji hiển thị khác nhau trên mỗi máy, trông thiếu đồng bộ.
+
+## Giao diện
+- **2026-12-02 · Font giao diện Quicksand + Patrick Hand.** *(đã thay – xem 2026-12-10)*
+- **2026-12-06 · Trang đầu phong cách Cozy Vintage** (bảng vải lanh viền ren treo dây thừng, thẻ giấy thư). Thiết kế theo brief người dùng gửi.
+- **2026-12-06 · Khổ bảng mặc định tự chọn theo thiết bị:** cạnh ngắn màn hình < 600px thì chọn Điện thoại, còn lại chọn Máy tính.
+- **2026-12-06 · Đổi mẫu trong trình chỉnh sửa thì rèm luôn theo mẫu mới**, còn bóng nắng chỉ đổi khi mẫu mới có nắng. Vì sao: bố cục mẫu được canh theo rèm của mẫu, giữ rèm cũ sẽ lệch so với ảnh mẫu.
+- **2026-12-10 · Giao diện chỉ dùng 2 font: Be Vietnam Pro (mọi chữ) + Lora (chỉ tiêu đề lớn).** Vì sao: 4 font trộn lẫn trông rườm rà; Quicksand quá mảnh ở cỡ nhỏ làm dấu tiếng Việt rối. 44 font trang trí trên bảng giữ nguyên để bảng cũ không bị hỏng.
+- **2026-12-10 · Chữ giao diện tối thiểu 12px, khoảng cách dòng 1.45–1.55.** Vì sao: dấu tiếng Việt cần khoảng thoáng trên dưới để dễ đọc trên điện thoại.
+- **2026-12-10 · "Câu có sẵn" là một mục riêng trên thanh công cụ** (không nằm trong ngăn Chữ). Theo yêu cầu người dùng.
+
+## Tính năng
+- **2026-12-10 · Lịch và đồng hồ là món kéo thả trên bảng** (không phải dải lịch cố định). Vì sao: người dùng chọn, cho phép đặt ở bất kỳ đâu.
+- **2026-12-10 · Lịch chọn được mọi tháng/năm (1900–2100), mặc định tháng hiện tại;** ngôn ngữ chữ trên lịch lưu theo từng lịch, không theo ngôn ngữ giao diện. Vì sao: hình nền là ảnh tĩnh, đổi ngôn ngữ giao diện không được làm đổi ảnh.
+- **2026-12-10 · Đồng hồ kim có giờ cố định do người dùng đặt.** Vì sao: hình nền là ảnh tĩnh, kim không chạy được.
+- **2026-12-10 · Xuất ảnh 3 kiểu: cả hình nền / chỉ bảng (có khung) / chỉ phần trong khung;** đồ thò ra ngoài vùng chọn bị cắt. Vì sao: người dùng chọn cắt theo khung thay vì làm nền trong suốt.
+- **2026-12-10 · Có bước xem thử trên khung laptop / điện thoại trước khi tải.** Vì sao: giúp người dùng hình dung thực tế và thấy trước chỗ bị giờ hoặc biểu tượng che.
+
+## Quy trình
+- **2026-12-02 · Chỉ đăng lên web thật khi người dùng đồng ý;** sau khi đăng phải kiểm tra lại web thật (đúng bản build, không ảnh lỗi, không lỗi console).
+- **2026-12-10 · Xóa dữ liệu thử trên trình duyệt sau khi đã rời trang** (hoặc xóa từng kho thay vì xóa cả cơ sở dữ liệu). Vì sao: xóa khi trang còn mở bị chặn và làm kẹt lần mở sau.
