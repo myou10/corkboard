@@ -228,8 +228,10 @@ export function renderEditor(root, { go }) {
           <section class="panel" data-panel="quote">
             <h3>${t('panel.text.quotes')}</h3>
             <p class="panel-hint">${t('panel.text.quotesHint')}</p>
-            ${['vi', 'en'].map((l) => `<p class="font-group">${t(`quotes.${l}`)}</p>
-            <div class="quote-list">${QUOTES[l].map((q, i) => `<button type="button" class="quote" data-quote="${l}:${i}">${q}</button>`).join('')}</div>`).join('')}
+            <div class="seg quote-tabs" role="tablist">
+              ${['vi', 'en'].map((l) => `<button type="button" role="tab" data-quote-lang="${l}" aria-selected="${l === getLang()}">${t(`quotes.${l}`)}</button>`).join('')}
+            </div>
+            ${['vi', 'en'].map((l) => `<div class="quote-list" role="tabpanel" data-quote-list="${l}"${l === getLang() ? '' : ' hidden'}>${QUOTES[l].map((q, i) => `<button type="button" class="quote" data-quote="${l}:${i}">${q}</button>`).join('')}</div>`).join('')}
           </section>
           ${calendarPanelHtml()}
           <section class="panel" data-panel="look">
@@ -1043,6 +1045,14 @@ export function renderEditor(root, { go }) {
       if (item?.type === 'sticker' && isTintable(item.assetId) && item.tint !== tint) {
         commit(() => updateItem(item.id, { tint }));
       }
+      return;
+    }
+    // Câu có sẵn: đổi tab Tiếng Việt / English – chỉ hiện 1 danh sách cho dễ lướt
+    const qLang = e.target.closest('[data-quote-lang]');
+    if (qLang) {
+      const l = qLang.dataset.quoteLang;
+      root.querySelectorAll('[data-quote-lang]').forEach((b) => b.setAttribute('aria-selected', String(b === qLang)));
+      root.querySelectorAll('[data-quote-list]').forEach((el) => (el.hidden = el.dataset.quoteList !== l));
       return;
     }
     const quote = e.target.closest('[data-quote]');

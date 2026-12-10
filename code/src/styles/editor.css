@@ -564,3 +564,6 @@
 .sun-hint { margin-top: 8px; }
 .sun-size { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13px; }
 .sun-size input { flex: 1; accent-color: var(--accent, #c96b8a); }
+/* Câu có sẵn: tab chọn ngôn ngữ, dính đầu ngăn khi lướt danh sách dài */
+.quote-tabs { position: sticky; top: -16px; z-index: 2; margin: 10px 0 6px; box-shadow: 0 -8px 0 var(--paper); }
+.quote-list[hidden] { display: none; }
