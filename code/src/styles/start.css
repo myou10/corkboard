@@ -32,26 +32,59 @@
   mask-image: linear-gradient(180deg, #000 40%, transparent);
 }
 
-/* ---------- Đầu trang: tiêu đề + câu giới thiệu (trái), nút khôi phục + ngôn ngữ (phải) – gọn, không khung ---------- */
+/* ---------- Thanh trên: chỉ nút khôi phục + ngôn ngữ ---------- */
 .start .start-top {
-  position: relative; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
-  width: 100%; max-width: 1120px; margin: 0 auto 26px; padding: 26px 0 0;
+  position: relative; z-index: 2; display: flex; justify-content: flex-end;
+  width: 100%; max-width: 1120px; margin: 0 auto; padding: 14px 0 0;
 }
-.start .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.start .top-actions { display: flex; align-items: center; gap: 8px; }
 .start .top-actions .btn {
-  min-height: 40px; padding: 8px 12px; font-size: 13px; border-radius: 8px; color: var(--v-ink);
+  min-height: 40px; padding: 8px 12px; font-size: 13px; border-radius: 10px; color: var(--v-ink);
   background: rgba(252, 248, 240, 0.85); border: 1px solid var(--v-edge);
 }
 .start .top-actions .btn:hover { background: var(--v-paper); border-color: #cdbca6; }
 .start .lang { position: static; min-width: 44px; }
-.start .hero { min-width: 0; max-width: 560px; }
-/* tiêu đề Lora + gạch chân mảnh hồng đất (chi tiết duy nhất) */
-.start .hero-title {
-  display: inline-block; margin: 0; padding-bottom: 6px; font-family: var(--v-serif); font-weight: 600; font-size: 40px; line-height: 1.1; color: var(--v-ink);
-  background: linear-gradient(var(--v-rose), var(--v-rose)) left bottom / 44px 2px no-repeat;
+
+/* ---------- Hero: bảng vải lanh viền ren treo dây thừng ---------- */
+.start .hero { position: relative; z-index: 1; width: 100%; max-width: 560px; margin: 0 auto 30px; padding-top: 6px; }
+.start .hero-hang { display: block; width: 100%; height: 58px; margin: 0 auto -8px; overflow: visible; }
+.start .hero-nail {
+  position: absolute; left: 50%; top: 10px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f3e6d2, #b9946c 55%, #7a5c41);
+  box-shadow: 0 2px 3px rgba(74, 56, 50, 0.35);
 }
-.start .hero-tag { margin: 12px 0 0; font-family: var(--ui); font-size: 15px; line-height: 1.55; color: var(--v-ink); }
-.start .hero-note { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--v-ink-soft); }
+/* viền ren: dải móc ren tròn kem lặp đều, mép ngoài vỏ sò */
+.start .hero-board {
+  position: relative; padding: 13px; border-radius: 14px;
+  background:
+    radial-gradient(circle at 8px 8px, rgba(216, 199, 178, 0.9) 1.6px, transparent 2px) 0 0 / 16px 16px,
+    radial-gradient(circle at 8px 8px, #fbf5ea 6.4px, transparent 7px) 0 0 / 16px 16px,
+    radial-gradient(circle at 0 0, #f6eee1 3px, transparent 3.5px) 0 0 / 16px 16px;
+  filter: drop-shadow(0 8px 18px rgba(74, 56, 50, 0.16)) drop-shadow(0 1px 1px rgba(74, 56, 50, 0.12));
+}
+.start .hero-linen {
+  border-radius: 10px; padding: 26px 22px 28px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(110, 82, 58, 0.07) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 30% 20%, #e2d3c0, #d8c7b2 60%, #cdbaa2);
+  box-shadow: inset 0 0 0 1px rgba(255, 250, 240, 0.55), inset 0 2px 10px rgba(74, 56, 50, 0.12);
+}
+.start .hero-card {
+  position: relative; max-width: 420px; margin: 0 auto; padding: 24px 22px 20px; text-align: center;
+  background: var(--v-paper); border: 1px solid #e6dac8; border-radius: 4px; transform: rotate(-1deg);
+  background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(181, 110, 121, 0.07) 27px 28px);
+  box-shadow: 0 1px 2px rgba(74, 56, 50, 0.1), 0 8px 18px rgba(74, 56, 50, 0.14);
+}
+/* mẩu băng keo giấy mờ dán mép trên */
+.start .hero-tape {
+  position: absolute; top: -11px; left: 50%; width: 96px; height: 22px; margin-left: -48px; transform: rotate(2deg);
+  background: rgba(240, 228, 206, 0.82); border-left: 1px dashed rgba(160, 130, 100, 0.25); border-right: 1px dashed rgba(160, 130, 100, 0.25);
+  box-shadow: 0 1px 2px rgba(74, 56, 50, 0.08);
+}
+.start .hero-title { margin: 2px 0 0; font-family: var(--v-serif); font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: 0; color: var(--v-ink); }
+.start .hero-tag { margin: 10px auto 14px; max-width: 360px; font-family: var(--ui); font-size: 14.5px; line-height: 1.55; color: var(--v-ink-soft); }
+.start .hero-note { margin: -6px auto 2px; font-size: 12.5px; line-height: 1.5; color: var(--v-ink-soft); }
 
 /* ---------- Bố cục ---------- */
 .start .start-inner {
@@ -193,12 +226,14 @@
   .start { padding: 0 14px 28px; }
   .start .top-restore span { display: none; } /* chỉ còn icon; tên nút vẫn có qua title */
   .start .top-restore { min-width: 44px; }
-  .start .start-top { padding-top: 16px; margin-bottom: 18px; gap: 10px; }
-  /* nút góc phải nằm đè lên hàng tiêu đề → câu giới thiệu dùng hết bề ngang */
-  .start .top-actions { position: absolute; top: 16px; right: 0; }
-  .start .hero { max-width: none; }
-  .start .hero-title { font-size: 34px; }
-  .start .hero-tag { font-size: 14px; margin-top: 10px; }
+  .start .hero { margin-bottom: 22px; }
+  .start .hero-hang { height: 34px; }
+  .start .hero-nail { top: 8px; width: 10px; height: 10px; margin-left: -5px; }
+  .start .hero-board { padding: 10px; background-size: 13px 13px; }
+  .start .hero-linen { padding: 18px 12px 20px; }
+  .start .hero-card { padding: 20px 14px 16px; }
+  .start .hero-title { font-size: 36px; }
+  .start .hero-tag { font-size: 13.5px; margin: 8px auto 12px; }
   .start .uses { gap: 10px; }
   .start .use { padding: 14px 12px 12px; }
   .start .use-text span { font-size: 12px; }
