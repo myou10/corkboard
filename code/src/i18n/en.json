@@ -399,5 +399,9 @@
   "goalIcon.star": "Star",
   "goalIcon.sparkle": "Sparkle",
   "goalIcon.flower": "Flower",
-  "goalIcon.none": "No icon"
+  "goalIcon.none": "No icon",
+  "export.view.laptopLock": "Lock screen",
+  "export.mockUser": "User",
+  "export.mockCropWarn": "This image doesn't match the screen shape, so as a wallpaper it gets zoomed to fill and its edges are cut off, as shown. To keep the whole board, save the Full wallpaper.",
+  "export.useFull": "Use Full wallpaper"
 }

@@ -580,3 +580,18 @@
 .goal-icons { margin-bottom: 4px; }
 .goal-icons button { min-height: 38px; display: grid; place-items: center; color: #d4789b; }
 .goal-icons button[data-goal-icon="none"] { color: var(--ink-muted); }
+
+/* Laptop: màn hình khóa (trước khi đăng nhập) – giờ to ở trên, tài khoản + ô mật khẩu ở dưới */
+.mock-lockscreen { display: none; }
+.mock-laptop.is-lock .mock-icons, .mock-laptop.is-lock .mock-taskbar { display: none; }
+.mock-laptop.is-lock .mock-lockscreen { display: block; position: absolute; inset: 0; color: #fff; text-align: center; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); }
+.mock-ltime { position: absolute; top: 12%; left: 0; right: 0; font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.5px; }
+.mock-ldate { position: absolute; top: 31%; left: 0; right: 0; font-size: 9.5px; font-weight: 600; }
+.mock-user { position: absolute; bottom: 12%; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 3px; }
+.mock-user i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(6px); }
+.mock-user b { font-size: 8px; font-weight: 700; }
+.mock-user em { width: 70px; height: 11px; border-radius: 4px; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.2); }
+.mock-ltray { position: absolute; right: 3%; bottom: 3%; display: flex; gap: 5px; }
+.mock-warn { display: flex; gap: 6px; align-items: flex-start; color: var(--ink); }
+.mock-warn[hidden] { display: none; }
+.mock-warn svg { flex: none; margin-top: 2px; color: #d4789b; }

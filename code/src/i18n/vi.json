@@ -399,5 +399,9 @@
   "goalIcon.star": "Sao",
   "goalIcon.sparkle": "Lấp lánh",
   "goalIcon.flower": "Hoa",
-  "goalIcon.none": "Không icon"
+  "goalIcon.none": "Không icon",
+  "export.view.laptopLock": "Màn hình khóa",
+  "export.mockUser": "Người dùng",
+  "export.mockCropWarn": "Ảnh này khác tỷ lệ màn hình nên khi đặt làm hình nền, máy sẽ phóng cho kín màn và cắt mất mép như trên. Muốn giữ trọn bảng, hãy lưu Cả hình nền.",
+  "export.useFull": "Dùng Cả hình nền"
 }

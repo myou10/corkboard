@@ -6,7 +6,7 @@ import {
   BringToFront, SendToBack, Copy, Ribbon, Lock, LockOpen, NotebookPen, Frame, ImagePlus, Crop, Pencil, Trash2,
   Minus, Plus, RefreshCw, Check, Search, X, Languages, ZoomIn, ZoomOut, Share2, Info, Scissors, Sparkles,
   Flashlight, Camera, Folder, FileText, Globe, Mail, LayoutGrid, Move, RotateCcw,
-  Clock, Circle, Heart, Star, CalendarCheck, SlidersHorizontal, Target, Sparkle, Flower2, Ban,
+  Clock, Circle, Heart, Star, CalendarCheck, SlidersHorizontal, Target, Sparkle, Flower2, Ban, User, BatteryFull,
 } from 'lucide';
 
 const ICONS = {
@@ -23,7 +23,7 @@ const ICONS = {
   // icon đầu thẻ mục tiêu
   'g-target': Target, 'g-heart': Heart, 'g-star': Star, 'g-sparkle': Sparkle, 'g-flower': Flower2, 'g-none': Ban,
   // khung máy giả lập ở hộp Xuất ảnh
-  'm-flash': Flashlight, 'm-camera': Camera, 'm-folder': Folder, 'm-file': FileText, 'm-web': Globe, 'm-mail': Mail, 'm-start': LayoutGrid,
+  'm-flash': Flashlight, 'm-camera': Camera, 'm-folder': Folder, 'm-file': FileText, 'm-web': Globe, 'm-mail': Mail, 'm-start': LayoutGrid, 'm-user': User, 'm-battery': BatteryFull,
 };
 
 const attrs = (o) => Object.entries(o).map(([k, v]) => `${k}="${v}"`).join(' ');

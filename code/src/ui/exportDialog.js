@@ -48,6 +48,12 @@ function mockupHtml(ratio) {
       <div class="mock-cam"></div>
       <div class="mock-screen">
         <img class="mock-wall" alt="">
+        <div class="mock-lockscreen">
+          <span class="mock-ltime" data-mock="hm"></span>
+          <span class="mock-ldate" data-mock="date"></span>
+          <span class="mock-user"><i>${icon('m-user', { size: 16 })}</i><b>${esc(t('export.mockUser'))}</b><em></em></span>
+          <span class="mock-ltray">${icon('m-web', { size: 9 })}${icon('m-battery', { size: 10 })}</span>
+        </div>
         <div class="mock-icons">${['m-folder', 'delete', 'm-file', 'photo'].map((i) => `<span>${icon(i, { size: 13 })}</span>`).join('')}</div>
         <div class="mock-taskbar">
           <span class="mock-apps">${['m-start', 'search', 'm-folder', 'm-web', 'm-mail'].map((i) => `<span>${icon(i, { size: 10 })}</span>`).join('')}</span>
@@ -97,8 +103,10 @@ export function openExportDialog(board, { labels }) {
     <div class="chips export-views" role="group" aria-label="${esc(t('export.view'))}">
       <button type="button" class="chip on" data-view="image" aria-pressed="true">${t('export.view.image')}</button>
       <button type="button" class="chip" data-view="device" aria-pressed="false">${t(`export.view.${board.ratio === 'phone' ? 'phone' : 'laptop'}`)}</button>
+      ${board.ratio === 'phone' ? '' : `<button type="button" class="chip" data-view="lock" aria-pressed="false">${t('export.view.laptopLock')}</button>`}
     </div>
     ${mockupHtml(board.ratio)}
+    <p class="panel-hint mock-warn" hidden>${icon('info', { size: 15 })}<span>${t('export.mockCropWarn')} <button type="button" class="link-btn" data-act="use-full">${t('export.useFull')}</button></span></p>
     <div class="export-preview">
       <div class="export-frame">
         <div class="export-loading">✿</div>
@@ -158,8 +166,18 @@ export function openExportDialog(board, { labels }) {
       .catch(() => {});
   }
 
+  /**
+   * Máy giả lập: màn hình đúng tỷ lệ kích thước đang chọn; ảnh phủ kín màn như máy thật (Windows "Lấp đầy").
+   * Kiểu lưu đã cắt (chỉ bảng / phần trong khung) khác tỷ lệ màn → máy thật cũng xén mép → báo + gợi ý Cả hình nền.
+   */
+  function syncMock() {
+    if (board.ratio !== 'phone') mock.querySelector('.mock-screen').style.aspectRatio = `${size.w} / ${size.h}`;
+    dlg.querySelector('.mock-warn').hidden = mock.hidden || crop === 'full';
+  }
+
   /** Hiện cỡ ảnh thật sẽ tải về; vùng an toàn chỉ có nghĩa khi lưu cả hình nền. */
   function syncCrop() {
+    syncMock();
     const d = exportDims(board, size, crop);
     dimsEl.textContent = t('export.dims').replace('{w}', d.w).replace('{h}', d.h);
     const full = crop === 'full';
@@ -263,9 +281,11 @@ export function openExportDialog(board, { labels }) {
     }
     const viewChip = e.target.closest('[data-view]');
     if (viewChip) {
-      const device = viewChip.dataset.view === 'device';
+      const device = viewChip.dataset.view !== 'image';
       if (device) tickMock(mock);
       mock.hidden = !device;
+      mock.classList.toggle('is-lock', viewChip.dataset.view === 'lock');
+      syncMock();
       dlg.querySelector('.export-preview').hidden = device;
       dlg.querySelectorAll('[data-view]').forEach((c) => {
         c.classList.toggle('on', c === viewChip);
@@ -297,6 +317,7 @@ export function openExportDialog(board, { labels }) {
     const btn = e.target.closest('[data-act]');
     const act = btn?.dataset.act;
     if (act === 'close') dlg.close();
+    if (act === 'use-full') return dlg.querySelector('[data-crop="full"]').click();
     if (act === 'download') download(btn);
     if (act === 'share') share(btn);
   });
