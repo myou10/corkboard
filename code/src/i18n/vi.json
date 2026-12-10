@@ -1,5 +1,5 @@
 {
-  "app.tagline": "Trang trí bảng ghim theo ý bạn hoặc làm vision board, rồi lưu thành hình nền xinh xắn",
+  "app.tagline": "Xếp ảnh, sticker và mục tiêu thành bảng ghim hoặc vision board, rồi tải về làm hình nền.",
   "lang.switch": "EN",
   "lang.switchTitle": "Switch to English",
   "start.continue": "Tiếp tục bảng của bạn",
@@ -368,7 +368,6 @@
   "start.blankTitle": "Tùy chỉnh bảng trống",
   "start.blankHint": "Không dùng mẫu? Chọn kiểu bảng và nền rồi bắt đầu từ đầu.",
   "start.goBlank": "Bắt đầu bảng trống",
-  "start.heroLabel": "bảng ghim · vision board",
   "tpl.vintage": "Vintage ren & hoa",
   "tpl.cafe": "Góc cà phê",
   "tpl.social": "Nhật ký social",
@@ -389,5 +388,6 @@
   "clock.editing": "Đang sửa đồng hồ này",
   "clock.hour": "Giờ",
   "clock.minute": "Phút",
-  "clock.presets": "Giờ đẹp"
+  "clock.presets": "Giờ đẹp",
+  "start.heroNote": "Không cần tài khoản · Ảnh chỉ lưu trên máy bạn"
 }

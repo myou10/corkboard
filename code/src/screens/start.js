@@ -47,28 +47,16 @@ export function renderStart(root, { go }) {
       <section class="screen start">
         <div class="start-sun" aria-hidden="true"></div>
         <header class="start-top">
+          <div class="hero">
+            <h1 class="hero-title">corkboard</h1>
+            <p class="hero-tag">${t('app.tagline')}</p>
+            <p class="hero-note">${t('start.heroNote')}</p>
+          </div>
           <div class="top-actions">
             <button type="button" class="btn ghost top-restore" data-action="restore" title="${t('start.restore')}">${icon('restore', { size: 17 })}<span>${t('start.restore')}</span></button>
             <button type="button" class="btn ghost lang" data-action="lang" title="${t('lang.switchTitle')}">${t('lang.switch')}</button>
           </div>
         </header>
-        <div class="hero">
-          <svg class="hero-hang" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M200 10 L14 64 M200 10 L386 64" fill="none" stroke="#9e8266" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M200 10 L14 64 M200 10 L386 64" fill="none" stroke="#c9b294" stroke-width="1" stroke-dasharray="2 3" stroke-linecap="round"/>
-          </svg>
-          <span class="hero-nail" aria-hidden="true"></span>
-          <div class="hero-board">
-            <div class="hero-linen">
-              <div class="hero-card">
-                <span class="hero-tape" aria-hidden="true"></span>
-                <h1 class="hero-title">corkboard</h1>
-                <p class="hero-tag">${t('app.tagline')}</p>
-                <span class="hero-label">${t('start.heroLabel')}</span>
-              </div>
-            </div>
-          </div>
-        </div>
         <div class="start-inner">
           <div class="start-side">
             ${

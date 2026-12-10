@@ -1,5 +1,5 @@
 {
-  "app.tagline": "Decorate a cork board your way or make a vision board, then save it as a cute wallpaper",
+  "app.tagline": "Arrange photos, stickers, and goals on your own board, then save it as wallpaper.",
   "lang.switch": "VI",
   "lang.switchTitle": "Chuyển sang tiếng Việt",
   "start.continue": "Continue your board",
@@ -368,7 +368,6 @@
   "start.blankTitle": "Customize a blank board",
   "start.blankHint": "Prefer starting fresh? Pick a board style and backdrop.",
   "start.goBlank": "Start a blank board",
-  "start.heroLabel": "pinboard · vision board",
   "tpl.vintage": "Vintage Lace",
   "tpl.cafe": "Cozy Cafe",
   "tpl.social": "Social Feed",
@@ -389,5 +388,6 @@
   "clock.editing": "Editing this clock",
   "clock.hour": "Hour",
   "clock.minute": "Min",
-  "clock.presets": "Quick times"
+  "clock.presets": "Quick times",
+  "start.heroNote": "No sign-up needed · Everything stays on your device"
 }
