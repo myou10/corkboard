@@ -1,7 +1,11 @@
 // Khởi động app: tải font, mở lại bảng đã lưu trên máy, rồi hiện màn Bắt đầu.
-import '@fontsource/quicksand/500.css';
-import '@fontsource/quicksand/600.css';
-import '@fontsource/quicksand/700.css';
+// Chữ giao diện: Be Vietnam Pro (đủ các độ đậm UI dùng, tránh trình duyệt tự giả đậm) + Lora cho tiêu đề lớn
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/lora/600.css';
+import '@fontsource/lora/700.css';
 import './styles/base.css';
 import './styles/start.css';
 import './styles/editor.css';
@@ -34,7 +38,9 @@ function go(name) {
 async function preloadFonts(items) {
   const loads = [
     loadFont('hand'),
-    document.fonts.load('700 40px "Quicksand"', 'Tiếng Việt ✨'), // chữ giao diện
+    // chữ giao diện (tải trước khi vẽ màn đầu → không nháy font)
+    ...['400', '500', '600', '700'].map((w) => document.fonts.load(`${w} 16px "Be Vietnam Pro"`, 'Tiếng Việt')),
+    document.fonts.load('600 40px "Lora"', 'corkboard'),
     loadFontsFor(items),
   ];
   const timeout = new Promise((r) => setTimeout(r, 2500));

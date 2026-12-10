@@ -18,8 +18,9 @@
 | Viền nhẹ | | `#EADBD3` |
 
 **Font** (đều miễn phí, giấy phép OFL, có tiếng Việt):
-- **Quicksand:** chữ trên giao diện, tròn mềm, dễ đọc.
-- **Patrick Hand:** chữ viết tay, dùng cho ghi chú, tiêu đề và chữ trên bảng.
+- **Be Vietnam Pro** (400/500/600/700): toàn bộ chữ giao diện – nút, menu, thanh công cụ, nhãn, mô tả. Thiết kế cho dấu tiếng Việt, rõ ở cỡ nhỏ (tối thiểu 12px, line-height 1.45–1.55).
+- **Lora** (600): chỉ cho tiêu đề lớn mang tính nhận diện (chữ 'corkboard', tiêu đề khối bảng trống).
+- Giao diện chỉ dùng 2 font này (đổi 10/12/2026, trước đây trộn Quicksand + Patrick Hand + Lora + Cormorant). Patrick Hand / Quicksand vẫn dùng cho chữ VẼ TRÊN BẢNG (chữ mặc định, tiêu đề thẻ mục tiêu, khung photobooth) – nằm trong 44 font trang trí.
 
 **Hình khối:** bo góc 14–20px; bóng đổ mềm như giấy dán; nút to tối thiểu 44px để bấm vừa ngón tay.
 

@@ -37,7 +37,7 @@
 }
 .toolbar::-webkit-scrollbar { display: none; }
 .tool { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1 0 auto;
-  font-size: 11px; font-weight: 500; color: var(--ink-muted); padding: 6px 4px; border-radius: 12px; min-width: 46px; min-height: 44px; white-space: nowrap; }
+  font-size: 12px; line-height: 1.3; font-weight: 500; color: var(--ink-muted); padding: 6px 4px; border-radius: 12px; min-width: 46px; min-height: 44px; white-space: nowrap; }
 /* nhãn ngắn trên điện thoại, nhãn đầy đủ trên máy tính */
 .tool .lbl { display: none; }
 .tool .ic { display: grid; place-items: center; height: 24px; }
@@ -198,7 +198,7 @@
 
 /* ---------- Ngày 3: chữ, menu, đã lưu, hộp thoại ---------- */
 .topbar { position: relative; z-index: 30; }
-.saved { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; margin-left: 8px; font-size: 11px; font-weight: 600; color: #6ea882; opacity: 0; transition: opacity 0.4s; }
+.saved { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; margin-left: 8px; font-size: 12px; font-weight: 600; color: #6ea882; opacity: 0; transition: opacity 0.4s; }
 .saved.show { opacity: 1; }
 
 .menu {
@@ -208,14 +208,14 @@
 }
 .menu[hidden] { display: none; }
 .menu { width: min(300px, calc(100vw - 24px)); padding: 8px; max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
-.menu-head { margin: 8px 12px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); }
+.menu-head { margin: 8px 12px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); }
 .menu > button { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: none;
   padding: 10px 12px; border-radius: 12px; font-size: 14px; min-height: 44px; }
 .menu > button:hover, .menu > button:focus-visible { background: var(--hover); }
 .menu .mi { width: 22px; flex: none; display: grid; place-items: center; padding-top: 1px; color: var(--ink-muted); }
 .menu .mt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .menu .mt b { font-weight: 600; }
-.menu .mt small { font-size: 12px; font-weight: 500; color: var(--ink-muted); line-height: 1.35; }
+.menu .mt small { font-size: 12.5px; font-weight: 400; color: var(--ink-muted); line-height: 1.45; }
 .menu-lang { display: flex; gap: 4px; margin: 2px 8px 6px; padding: 4px; background: var(--cream); border-radius: 99px; }
 .menu-lang button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: none; border-radius: 99px; padding: 8px 10px; font-weight: 600; font-size: 13px; min-height: 36px; }
 .menu-lang button.on { background: var(--ink); color: #fff; }
@@ -224,7 +224,7 @@
 
 .text-input {
   width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
-  font-family: var(--hand); font-size: 20px; color: var(--ink); background: #fff;
+  font-family: var(--ui); font-size: 18px; line-height: 1.45; color: var(--ink); background: #fff; /* JS đổi theo font chữ đang chọn */
 }
 .text-input:focus { outline: 2px solid var(--pink); border-color: transparent; }
 .font-box {
@@ -236,7 +236,7 @@
 .bend-row { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; font-size: 12.5px; font-weight: 600; }
 .bend-row[hidden] { display: none; }
 .bend-row input { flex: 1; min-width: 0; accent-color: var(--pink); }
-.bend-hint { font-weight: 500; color: var(--ink-muted); font-size: 11.5px; }
+.bend-hint { font-weight: 500; color: var(--ink-muted); font-size: 12px; }
 .font-cats .chip { flex: none; padding: 5px 10px; font-size: 12.5px; min-height: 0; }
 [data-fgroup][hidden] { display: none; }
 .font-group { margin: 8px 4px 4px; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
@@ -289,7 +289,7 @@
   font: inherit; font-size: 15px; color: var(--ink); background: #fff;
 }
 .field:focus { outline: 2px solid var(--pink); border-color: transparent; }
-.panel-hint { font-size: 12px; color: var(--ink-muted); margin: 10px 0 0; line-height: 1.5; }
+.panel-hint { font-size: 12.5px; color: var(--ink-muted); margin: 10px 0 0; line-height: 1.55; }
 .goal-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .goal-row { display: flex; align-items: center; gap: 8px; }
 .goal-row .goal-check { width: 22px; height: 22px; flex: none; accent-color: var(--pink); }
@@ -437,7 +437,7 @@
 .cal-year { width: 78px; margin: 0; padding: 6px 8px; min-height: 34px; }
 .cal-today { margin: 0; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 6px 0 4px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
-.cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--ink-muted); padding-bottom: 2px; }
+.cal-dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-muted); padding-bottom: 2px; }
 .cal-day { position: relative; aspect-ratio: 1; border: 0; background: none; border-radius: 50%; font-size: 13px; font-weight: 600; color: var(--ink); display: grid; place-items: center; padding: 0; isolation: isolate; }
 .cal-day:hover { background: var(--hover); }
 .cal-day.m-head { background: var(--ink); color: #fff; }

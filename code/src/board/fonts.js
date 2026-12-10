@@ -118,5 +118,7 @@ export function loadFontsFor(items = []) {
   const keys = new Set(items.filter((i) => i.type === 'text').map((i) => i.font));
   // Lịch / đồng hồ dùng Quicksand (round) + Playfair (số ngày to)
   if (items.some((i) => i.type === 'calendar' || i.type === 'clock')) ['round', 'playfair'].forEach((k) => keys.add(k));
+  // Thẻ mục tiêu: tiêu đề viết tay (hand), dòng việc Be Vietnam Pro (beviet), tem DONE Quicksand (round)
+  if (items.some((i) => i.type === 'goal')) ['hand', 'beviet', 'round'].forEach((k) => keys.add(k));
   return Promise.all([...keys].map(loadFont));
 }

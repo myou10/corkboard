@@ -415,7 +415,7 @@ function buildGoal(group, item, labels) {
     const label = new Konva.Text({
       x: pad + box + 16, width: w - pad * 2 - box - 16,
       text: row.text || '…',
-      fontFamily: 'Quicksand', fontStyle: 'bold', fontSize: 30, lineHeight: 1.2,
+      fontFamily: 'Be Vietnam Pro', fontStyle: '600', fontSize: 28, lineHeight: 1.3, // rõ dấu tiếng Việt ở cỡ nhỏ
       fill: INK, opacity: row.done ? 0.5 : 1, textDecoration: row.done ? 'line-through' : '', wrap: 'word',
     });
     const rowH = Math.max(box, label.height());
@@ -433,7 +433,7 @@ function buildGoal(group, item, labels) {
     y += rowH + rowGap;
   });
   if (!item.checklist?.length) {
-    const hint = new Konva.Text({ x: pad, y, width: w - pad * 2, text: labels.goalEmpty, fontFamily: 'Quicksand', fontSize: 26, fill: '#b9a9ae', wrap: 'word' });
+    const hint = new Konva.Text({ x: pad, y, width: w - pad * 2, text: labels.goalEmpty, fontFamily: 'Be Vietnam Pro', fontStyle: '600', fontSize: 24, fill: '#b9a9ae', wrap: 'word' });
     group.add(hint);
     y += hint.height() + rowGap;
   }

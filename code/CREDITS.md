@@ -5,7 +5,7 @@ Chỉ dùng: tự vẽ, CC0, hoặc giấy phép cho phép dùng thương mại 
 
 | Tài nguyên | Loại | Nguồn | Tác giả | Giấy phép |
 |---|---|---|---|---|
-| 44 font chữ (xem danh sách bên dưới) + Quicksand cho chữ giao diện | Font | Google Fonts, cài qua gói npm @fontsource/* | Tác giả từng font (ghi trong file LICENSE của từng gói) | SIL OFL 1.1 |
+| 44 font chữ (xem danh sách bên dưới); chữ giao diện dùng Be Vietnam Pro (chữ thường) + Lora (tiêu đề lớn) – cả 2 nằm trong 44 font | Font | Google Fonts, cài qua gói npm @fontsource/* | Tác giả từng font (ghi trong file LICENSE của từng gói) | SIL OFL 1.1 |
 | Hoa văn bần, giấy kẻ ô, sọc, caro | Nền | Tự vẽ bằng code (src/board/patterns.js) | Dự án CorkBoard | Thuộc dự án |
 | 23 vật trang trí (21 mẫu băng washi, 2 giấy note) | Sticker SVG | Tự vẽ bằng code (src/board/stickers.js). Các sticker tự vẽ khác (ghim, nơ, tim, sao, thỏ…) đã được thay bằng Fluent Emoji 3D từ 03/12/2026 | Dự án CorkBoard | Thuộc dự án |
 | 14 khung photobooth (dải chấm bi, dải pastel, lưới 2×2 "Photo studio", dải trái tim, 4 khung lá thư, 2 khung cánh thiên thần, thẻ nghe nhạc, thẻ bài đăng, mặt mèo, donut) + 4 khung màu trơn | Khung vẽ bằng code | Tự vẽ bằng code (src/board/booths.js), lấy cảm hứng phong cách từ ảnh người dùng gửi, KHÔNG sao chép hình, nhân vật (vd. nhân vật Sanrio), tên tài khoản hay logo nào. Cánh thiên thần trên 2 khung thiên thần: icon cánh từ Flaticon (https://www.flaticon.com), do chủ dự án chọn và duyệt dùng; đã đổi sang màu hồng, làm mỏng nét: public/assets/stickers/wings/angel_wing_pink.png. Chưa xác định tên tác giả (giấy phép Flaticon miễn phí yêu cầu ghi tên tác giả – cần bổ sung khi biết). Hình trang trí nhỏ khác (nơ, tim, gấu, thỏ, máy ảnh…) là Fluent Emoji 3D – xem bên dưới | Dự án CorkBoard | Thuộc dự án |

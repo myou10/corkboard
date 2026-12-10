@@ -14,7 +14,8 @@
   --hover: #fdf0f3; /* nền hồng siêu nhạt khi trỏ chuột */
   --cork: #c9a27a;
   --wood: #d9b48a;
-  --ui: 'Quicksand', system-ui, sans-serif;
+  /* Chữ giao diện: Be Vietnam Pro – thiết kế cho dấu tiếng Việt, rõ ở cỡ nhỏ */
+  --ui: 'Be Vietnam Pro', system-ui, sans-serif;
   --hand: 'Patrick Hand', cursive;
 }
 
@@ -22,7 +23,8 @@
 html, body { margin: 0; height: 100%; }
 body {
   font-family: var(--ui);
-  font-weight: 500;
+  font-weight: 400;
+  line-height: 1.5;
   color: var(--ink);
   background: var(--cream);
   -webkit-tap-highlight-color: transparent;

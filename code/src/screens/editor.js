@@ -274,9 +274,9 @@ export function renderEditor(root, { go }) {
         <h3>${t('menu.credits')}</h3>
         <p>${t('credits.body')}</p>
         <ul>
-          <li>Quicksand – Andrew Paglinawan (SIL OFL 1.1)</li>
-          <li>Patrick Hand – Patrick Wagesreiter (SIL OFL 1.1)</li>
-          <li>Mali, Baloo 2, Space Mono, Pacifico – Google Fonts (SIL OFL 1.1)</li>
+          <li>Be Vietnam Pro – The Be Vietnam Pro Project Authors (SIL OFL 1.1)</li>
+          <li>Lora – The Lora Project Authors (SIL OFL 1.1)</li>
+          <li>Quicksand, Patrick Hand, Mali, Baloo 2, Space Mono, Pacifico – Google Fonts (SIL OFL 1.1)</li>
           <li><a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener noreferrer">Fluent Emoji</a> © Microsoft Corporation (MIT) – ${t('credits.fluent')}</li>
           <li><a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener noreferrer">Noto Animated Emoji</a> © Google, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> – ${t('credits.noto')}</li>
           <li>${t('credits.own')}</li>
