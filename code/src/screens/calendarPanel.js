@@ -148,7 +148,12 @@ export function initCalendarPanel(ctx) {
   function notesHtml(c) {
     const days = Object.keys(c.marks || {}).map(Number).sort((a, b) => a - b);
     if (!days.length) return '';
+    const back = c.notesAt === 'back';
     return `<p class="panel-label cal-notes-label">${t('cal.notes')}</p>
+      <div class="seg notes-at" role="group" aria-label="${t('cal.notesAt')}">
+        ${['board', 'back'].map((v) => `<button type="button" data-cal-notesat="${v}" aria-pressed="${back === (v === 'back')}">${icon(v === 'back' ? 'flip' : 'cal', { size: 15 })}<span>${t(`cal.notesAt.${v}`)}</span></button>`).join('')}
+      </div>
+      ${back ? `<p class="panel-hint">${t('cal.notesAt.backHint')}</p>` : ''}
       <div class="cal-notes" style="--acc:${c.accent}">
         ${days.map((d) => `<label class="cal-note">
           <span class="cal-note-day">${icon(MARK_ICON[c.marks[d]], { size: 13 })}${d}</span>
@@ -304,6 +309,7 @@ export function initCalendarPanel(ctx) {
     }
     if (d.calPaper) return d.calPaper === c.paper ? undefined : change('calendar', { paper: d.calPaper, paperColor: undefined });
     if (d.calPcolor) return change('calendar', { paperColor: d.calPcolor });
+    if (d.calNotesat) return change('calendar', { notesAt: d.calNotesat === 'back' ? 'back' : undefined });
     if (d.calWs) return change('calendar', { weekStart: Number(d.calWs) });
     if (d.calLang) return change('calendar', { lang: d.calLang });
     if (d.calColor) return change('calendar', { color: d.calColor });

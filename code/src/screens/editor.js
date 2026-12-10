@@ -15,8 +15,8 @@ import { createEditorCanvas } from '../board/editorCanvas.js';
 import { MAX_ZOOM } from '../board/stage.js';
 import { STICKERS, STICKER_CATS, PIN_COLORS, isTintable } from '../board/stickers.js';
 import { QUOTES } from '../board/quotes.js';
-import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, GOAL_ICONS, buildItemNode, BENDABLE, BEND_DEFAULT, BEND_MIN, BEND_MAX } from '../board/items.js';
-import { FONT_GROUPS } from '../board/fonts.js';
+import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, GOAL_ICONS, GOAL_FONT_DEFAULT, buildItemNode, BENDABLE, BEND_DEFAULT, BEND_MIN, BEND_MAX } from '../board/items.js';
+import { FONT_GROUPS, loadFont } from '../board/fonts.js';
 import { BOOTHS, BOOTH_GROUPS, PLAIN_BOOTH_IDS, BOOTH_COLORS, preloadBoothDecos } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
 import { VI_WORDS } from '../board/viWords.js';
@@ -258,6 +258,13 @@ export function renderEditor(root, { go }) {
             <p class="panel-label">${t('panel.goal.icon')}</p>
             <div class="seg goal-icons" id="goalIcons">
               ${GOAL_ICONS.map((k) => `<button type="button" data-goal-icon="${k}" aria-pressed="false" title="${t(`goalIcon.${k}`)}" aria-label="${t(`goalIcon.${k}`)}">${icon(`g-${k}`, { size: 18 })}</button>`).join('')}
+            </div>
+            <div class="goal-fonts">
+              ${['title', 'row'].map((k) => `<label class="goal-font"><span class="panel-label">${t(`panel.goal.font.${k}`)}</span>
+                <select class="field" data-goal-font="${k}">
+                  ${FONT_GROUPS.map((g) => `<optgroup label="${t(`fontg.${g}`)}">${Object.entries(FONTS).filter(([, f]) => f.group === g)
+                    .map(([key, f]) => `<option value="${key}" style="font-family:'${f.family}'">${f.family}</option>`).join('')}</optgroup>`).join('')}
+                </select></label>`).join('')}
             </div>
             <p class="panel-label">${t('panel.goal.rows')}</p>
             <div class="goal-rows" id="goalRows"></div>
@@ -781,6 +788,8 @@ export function renderEditor(root, { go }) {
       )
       .join('');
     root.querySelector('[data-action=goal-add-row]').disabled = src.checklist.length >= MAX_GOAL_ROWS;
+    root.querySelector('[data-goal-font=title]').value = src.titleFont || GOAL_FONT_DEFAULT.title;
+    root.querySelector('[data-goal-font=row]').value = src.rowFont || GOAL_FONT_DEFAULT.row;
     const cur = src.icon || 'target';
     root.querySelectorAll('[data-goal-icon]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.goalIcon === cur)));
   }
@@ -805,7 +814,7 @@ export function renderEditor(root, { go }) {
         record(snapshot());
         liveEditFor = null;
       }
-      const next = { title: item.title, icon: item.icon, checklist: item.checklist.map((r) => ({ ...r })) };
+      const next = { title: item.title, icon: item.icon, titleFont: item.titleFont, rowFont: item.rowFont, checklist: item.checklist.map((r) => ({ ...r })) };
       mutate(next);
       updateItem(item.id, next);
       canvas.render();
@@ -820,6 +829,12 @@ export function renderEditor(root, { go }) {
     const b = e.target.closest('[data-goal-icon]');
     if (b) changeGoal((g) => (g.icon = b.dataset.goalIcon), { redrawRows: true });
   });
+  root.querySelectorAll('[data-goal-font]').forEach((sel) => sel.addEventListener('change', async () => {
+    const k = sel.dataset.goalFont === 'title' ? 'titleFont' : 'rowFont';
+    const v = sel.value === GOAL_FONT_DEFAULT[sel.dataset.goalFont] ? undefined : sel.value;
+    await loadFont(sel.value); // tải font trước để thẻ vẽ đúng ngay lần đầu
+    changeGoal((g) => (g[k] = v));
+  }));
   goalName.addEventListener('input', () => changeGoal((g) => (g.title = goalName.value), { live: true }));
   goalRowsEl.addEventListener('input', (e) => {
     const row = e.target.closest('[data-row]');
@@ -841,6 +856,8 @@ export function renderEditor(root, { go }) {
     addAndSelect({
       id: newId('i'), type: 'goal', title: src.title.trim(), checklist,
       ...(src.icon && src.icon !== 'target' ? { icon: src.icon } : {}),
+      ...(src.titleFont ? { titleFont: src.titleFont } : {}),
+      ...(src.rowFont ? { rowFont: src.rowFont } : {}),
       scale: 1, ...spawnPoint(), rotation: Math.round((Math.random() - 0.5) * 6),
     });
     goalDraft = newGoalDraft();

@@ -100,8 +100,24 @@ function heartPath(cx, cy, s) {
 
 export const CAL = { w: 480, pad: 32, cellH: 52 };
 
-/** Vẽ lịch vào nhóm; trả về kích thước. */
-function drawCalendar(group, item) {
+/** Dấu nhỏ đầu dòng ghi chú, cùng kiểu với dấu trên ngày. */
+function markGlyph(group, m, gx, gy, acc) {
+  if (m === 'circle') group.add(new Konva.Circle({ x: gx, y: gy, radius: 9, stroke: acc, strokeWidth: 2.5, listening: false }));
+  else if (m === 'heart') group.add(new Konva.Path({ data: heartPath(gx, gy + 1, 8), fill: acc, listening: false }));
+  else group.add(new Konva.Star({ x: gx, y: gy + 1, numPoints: 5, innerRadius: 5, outerRadius: 11, fill: acc, listening: false }));
+}
+
+/** Các ngày đánh dấu có ghi chú, theo thứ tự ngày. */
+function noteDays(item) {
+  const days = daysIn(item.year, item.month);
+  return Object.keys(item.marks || {})
+    .map(Number)
+    .filter((d) => d <= days && (item.notes?.[d] || '').trim())
+    .sort((a, b) => a - b);
+}
+
+/** Vẽ lịch vào nhóm; trả về kích thước. withNotes = false: ghi chú nằm ở mặt sau (không in dưới lưới). */
+function drawCalendar(group, item, withNotes = true) {
   const { w, pad, cellH } = CAL;
   const ink = item.color;
   const acc = item.accent;
@@ -174,10 +190,7 @@ function drawCalendar(group, item) {
   }
   // Ghi chú sự kiện: mỗi ngày đánh dấu có chữ → 1 dòng dưới lưới, mở đầu bằng dấu nhỏ cùng kiểu
   let ny = y + rows * cellH;
-  const notes = Object.keys(item.marks || {})
-    .map(Number)
-    .filter((d) => d <= days && (item.notes?.[d] || '').trim())
-    .sort((a, b) => a - b);
+  const notes = withNotes ? noteDays(item) : [];
   if (notes.length) {
     ny += 8;
     group.add(new Konva.Line({ points: [pad, ny, w - pad, ny], stroke: alpha(ink, 0.18), strokeWidth: 1.5, dash: [4, 5], listening: false }));
@@ -185,10 +198,7 @@ function drawCalendar(group, item) {
     for (const d of notes) {
       const gx = pad + 12;
       const gy = ny + 13;
-      const m = item.marks[d];
-      if (m === 'circle') group.add(new Konva.Circle({ x: gx, y: gy, radius: 9, stroke: acc, strokeWidth: 2.5, listening: false }));
-      else if (m === 'heart') group.add(new Konva.Path({ data: heartPath(gx, gy + 1, 8), fill: acc, listening: false }));
-      else group.add(new Konva.Star({ x: gx, y: gy + 1, numPoints: 5, innerRadius: 5, outerRadius: 11, fill: acc, listening: false }));
+      markGlyph(group, item.marks[d], gx, gy, acc);
       const num = text({ x: pad + 32, y: ny + 1, text: String(d), fontFamily: fam(FONT_UI), fontStyle: sty(FONT_UI), fontSize: 22, fill: ink });
       const nx = pad + 32 + Math.max(num.width(), 26) + 12;
       text({
@@ -253,16 +263,75 @@ function drawClock(group, item) {
   return { w: S, h: S };
 }
 
+/**
+ * Mặt sau lịch (ghi chú để ở mặt sau): giấy kẻ dòng, tiêu đề tháng, từng dòng "dấu + ngày + ghi chú".
+ * Cùng kích thước mặt trước; nhiều ghi chú quá thì dòng cuối báo "+N".
+ */
+function drawCalendarBack(group, item, { w, h }) {
+  const pad = 30;
+  const ink = item.color === '#ffffff' ? CAL_INK[0] : item.color; // giấy sáng → chữ trắng sẽ không đọc được
+  const acc = item.accent;
+  shadowedRect(group, { width: w, height: h, fill: '#fffdf6', cornerRadius: 6 });
+  addPaperGrain(group, { w, h, cornerRadius: 6 });
+  const text = (attrs) => {
+    const n = new Konva.Text({ listening: false, fontFamily: fam(FONT_UI), fontStyle: sty(FONT_UI), ...attrs });
+    group.add(n);
+    return n;
+  };
+  const title = item.lang === 'vi' ? 'Sự kiện' : 'Events';
+  text({ x: pad, y: pad, width: w - pad * 2, text: title, fontSize: 34, fill: ink });
+  text({ x: pad, y: pad + 6, width: w - pad * 2, align: 'right', text: `${monthName(item.lang, item.month)} · ${item.year}`.toUpperCase(), fontSize: 20, letterSpacing: 2, fill: alpha(ink, 0.6) });
+  const top = pad + 58;
+  const lineGap = 44;
+  for (let y = top + lineGap; y < h - 16; y += lineGap) {
+    group.add(new Konva.Line({ points: [18, y, w - 18, y], stroke: alpha(acc, 0.28), strokeWidth: 1.5, listening: false }));
+  }
+  const days = noteDays(item);
+  if (!days.length) {
+    text({ x: pad, y: top + 8, width: w - pad * 2, text: item.lang === 'vi' ? '(chưa có ghi chú)' : '(no notes yet)', fontSize: 24, fill: alpha(ink, 0.45) });
+    return;
+  }
+  const fit = Math.max(1, Math.floor((h - top - 16) / lineGap));
+  const shown = days.length > fit ? days.slice(0, fit - 1) : days;
+  shown.forEach((d, i) => {
+    const y = top + i * lineGap + 8; // chữ ngồi trên dòng kẻ
+    markGlyph(group, item.marks[d], pad + 12, y + 14, acc);
+    const num = text({ x: pad + 32, y, text: String(d), fontSize: 24, fill: ink });
+    const nx = pad + 32 + Math.max(num.width(), 28) + 12;
+    text({ x: nx, y, width: w - pad - nx, text: item.notes[d].trim(), wrap: 'none', ellipsis: true, fontSize: 24, fill: alpha(ink, 0.88) });
+  });
+  if (shown.length < days.length) {
+    text({ x: pad + 32, y: top + shown.length * lineGap + 8, text: `+${days.length - shown.length}…`, fontSize: 24, fill: alpha(ink, 0.55) });
+  }
+}
+
+/** Vẽ một lịch / đồng hồ vào nhóm. Lịch để ghi chú ở mặt sau → nhóm 'front' + 'back' (chế độ Xem lật được như ảnh). */
+function paint(group, item) {
+  if (item.type === 'clock') return drawClock(group, item);
+  if (item.notesAt !== 'back') return drawCalendar(group, item);
+  const front = new Konva.Group({ name: 'front' });
+  group.add(front);
+  const size = drawCalendar(front, item, false);
+  const back = new Konva.Group({ name: 'back', visible: false });
+  group.add(back);
+  drawCalendarBack(back, item, size);
+  return size;
+}
+
 /** Dựng lịch / đồng hồ; font chưa tải thì vẽ lại khi xong (kích thước cố định nên chỉ cần vẽ lại). */
 export function buildCalendarLike(group, item) {
-  const draw = item.type === 'clock' ? drawClock : drawCalendar;
-  const size = draw(group, item);
+  const size = paint(group, item);
   const need = [FONT_UI, ...(item.type === 'calendar' && item.header ? [FONT_BIG] : [])];
   if (!need.every((k) => fontReady(FONTS[k]))) {
     Promise.all(need.map(loadFont)).then(() => {
       if (!group.getParent()) return;
+      const showBack = !!group.findOne('.back')?.visible(); // đang lật ở chế độ Xem → giữ mặt đang xem
       group.destroyChildren();
-      draw(group, item);
+      paint(group, item);
+      if (showBack) {
+        group.findOne('.back').visible(true);
+        group.findOne('.front').visible(false);
+      }
       group.getLayer()?.batchDraw();
     });
   }

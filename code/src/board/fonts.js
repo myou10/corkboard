@@ -120,5 +120,6 @@ export function loadFontsFor(items = []) {
   if (items.some((i) => i.type === 'calendar' || i.type === 'clock')) ['round', 'playfair'].forEach((k) => keys.add(k));
   // Thẻ mục tiêu: tiêu đề viết tay (hand), dòng việc Be Vietnam Pro (beviet), tem DONE Quicksand (round)
   if (items.some((i) => i.type === 'goal')) ['hand', 'beviet', 'round'].forEach((k) => keys.add(k));
+  items.filter((i) => i.type === 'goal').forEach((i) => [i.titleFont, i.rowFont].forEach((k) => FONTS[k] && keys.add(k)));
   return Promise.all([...keys].map(loadFont));
 }

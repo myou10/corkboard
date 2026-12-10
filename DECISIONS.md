@@ -47,3 +47,5 @@
 - 2026-12-10 · Giao diện Trang trí chuyển sang phong cách phẳng kiểu giấy văn phòng phẩm: bo góc 6–8px (chỉ ô màu và ngày trong lịch còn tròn), bỏ viền hộp ở nút icon / chip, hàng danh mục thành tab gạch chân.
 - 2026-12-10 · Mẫu bảng chỉ xếp theo tông màu, không hiện nhãn nhóm tông (người dùng thấy nhãn thừa). Ngăn Photobooth chia tab theo loại thay vì một danh sách dài.
 - 2026-12-10 · Chữ người dùng tự điền trên khung photobooth (to/from) lưu trong item.names, vẽ bằng Konva.Text (chữ thuần, không HTML) → không có nguy cơ chèn mã.
+- 2026-12-10 · Ghi chú sự kiện của lịch có 2 chỗ hiện: in dưới lịch (mặc định) hoặc mặt sau (lật ở chế độ Xem) – người dùng tự chọn, lưu `notesAt: 'back'`.
+- 2026-12-10 · Thẻ mục tiêu chọn font riêng cho tiêu đề và dòng việc (`titleFont`, `rowFont`), dùng chung bộ 44 font của Chữ; mặc định giữ Patrick Hand + Be Vietnam Pro.

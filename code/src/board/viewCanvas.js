@@ -1,4 +1,4 @@
-// Bảng ở chế độ Xem: không kéo được vật; chạm ảnh để lật, chạm việc trong thẻ mục tiêu để đánh dấu xong.
+// Bảng ở chế độ Xem: không kéo được vật; chạm ảnh (hoặc lịch có ghi chú mặt sau) để lật, chạm việc trong thẻ mục tiêu để đánh dấu xong.
 // Không tự sửa dữ liệu: báo ra ngoài qua onToggleRow(id, rowIndex) để màn hình ghi lịch sử + lưu.
 import Konva from 'konva';
 import { createBoardStage } from './stage.js';
@@ -39,7 +39,8 @@ export function createViewCanvas(host, board, { labels, onToggleRow }) {
   }
 
   function wire(node, item) {
-    if (item.type === 'photo' || item.type === 'booth') {
+    // lật được: ảnh, khung photobooth, lịch để ghi chú ở mặt sau
+    if (item.type === 'photo' || item.type === 'booth' || (item.type === 'calendar' && item.notesAt === 'back')) {
       node.on('click tap', () => flip(node));
       node.on('mouseenter', () => (stage.container().style.cursor = 'pointer'));
       node.on('mouseleave', () => (stage.container().style.cursor = ''));
@@ -48,11 +49,14 @@ export function createViewCanvas(host, board, { labels, onToggleRow }) {
         node.findOne('.front').visible(false);
       }
     } else if (item.type === 'goal') {
-      node.find('.goal-row').forEach((row) => {
-        row.on('click tap', () => onToggleRow(item.id, row.getAttr('rowIndex')));
-        row.on('mouseenter', () => (stage.container().style.cursor = 'pointer'));
-        row.on('mouseleave', () => (stage.container().style.cursor = ''));
+      // gắn ở cả thẻ (không gắn từng dòng) → thẻ vẽ lại khi font tải xong vẫn bấm được
+      const rowOf = (e) => e.target.findAncestor('.goal-row', true);
+      node.on('click tap', (e) => {
+        const row = rowOf(e);
+        if (row) onToggleRow(item.id, row.getAttr('rowIndex'));
       });
+      node.on('mouseover', (e) => (stage.container().style.cursor = rowOf(e) ? 'pointer' : ''));
+      node.on('mouseleave', () => (stage.container().style.cursor = ''));
     }
   }
 

@@ -414,5 +414,11 @@
   "panel.booth.g.plain": "Plain",
   "sun.offBtn": "Sun off",
   "sun.offHint": "Turn off the sunlight on the board (turn it back on in Background)",
-  "sun.offDone": "Sunlight off – tap Undo to bring it back"
+  "sun.offDone": "Sunlight off – tap Undo to bring it back",
+  "cal.notesAt": "Where to show notes",
+  "cal.notesAt.board": "On calendar",
+  "cal.notesAt.back": "On the back",
+  "cal.notesAt.backHint": "In View mode, tap the calendar to flip it and read the notes.",
+  "panel.goal.font.title": "Title font",
+  "panel.goal.font.row": "Task font"
 }

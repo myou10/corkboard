@@ -609,3 +609,7 @@
 .mock-warn svg { flex: none; margin-top: 2px; color: #d4789b; }
 
 /* Danh sách mẫu gom theo tông màu */
+.goal-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.goal-font { display: flex; flex-direction: column; min-width: 0; }
+.goal-font .field { width: 100%; box-sizing: border-box; }
+.notes-at { margin-bottom: 8px; }

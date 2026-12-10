@@ -96,6 +96,9 @@ function cleanItem(raw, size) {
         type: 'goal',
         title: str(raw.title, 120),
         ...(GOAL_ICONS.includes(raw.icon) && raw.icon !== 'target' ? { icon: raw.icon } : {}),
+        // font tiêu đề / dòng việc – chỉ lưu khi khác mặc định
+        ...(FONTS[raw.titleFont] && raw.titleFont !== 'hand' ? { titleFont: raw.titleFont } : {}),
+        ...(FONTS[raw.rowFont] && raw.rowFont !== 'beviet' ? { rowFont: raw.rowFont } : {}),
         checklist: Array.isArray(raw.checklist)
           ? raw.checklist.slice(0, MAX_GOAL_ROWS).map((r) => ({ text: str(r?.text, 120), done: r?.done === true }))
           : [],
@@ -132,6 +135,8 @@ function cleanItem(raw, size) {
         accent: isHexColor(raw.accent) ? raw.accent.toLowerCase() : CAL_ACCENTS[0],
         marks,
         notes,
+        // ghi chú in dưới lịch (mặc định) hay để ở mặt sau (lật ở chế độ Xem)
+        ...(raw.notesAt === 'back' ? { notesAt: 'back' } : {}),
       };
     }
     case 'clock':

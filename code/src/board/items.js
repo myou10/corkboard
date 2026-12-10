@@ -430,8 +430,42 @@ function makeStamp(w, label) {
   return stamp;
 }
 
+/** Font thẻ mục tiêu: tiêu đề mặc định viết tay (hand), dòng việc Be Vietnam Pro (beviet) – đổi được trong ngăn Mục tiêu. */
+export const GOAL_FONT_DEFAULT = { title: 'hand', row: 'beviet' };
+const goalFonts = (item) => ({
+  title: FONTS[item.titleFont] ? item.titleFont : GOAL_FONT_DEFAULT.title,
+  row: FONTS[item.rowFont] ? item.rowFont : GOAL_FONT_DEFAULT.row,
+});
+
 function buildGoal(group, item, labels) {
+  const size = drawGoal(group, item, labels);
+  const fk = goalFonts(item);
+  if (![fk.title, fk.row].every((k) => fontReady(FONTS[k]))) {
+    // Font chưa tải → vẽ lại khi xong (chiều cao thẻ đổi theo font thật)
+    Promise.all([loadFont(fk.title), loadFont(fk.row)]).then(() => {
+      if (!group.getParent()) return;
+      const stampOn = group.findOne('.stamp')?.visible();
+      group.destroyChildren();
+      const s = drawGoal(group, item, labels);
+      group.findOne('.stamp')?.visible(!!stampOn);
+      group.offset({ x: s.w / 2, y: s.h / 2 });
+      group.setAttr('baseW', s.w);
+      group.setAttr('baseH', s.h);
+      group.getStage()?.find('Transformer').forEach((tr) => tr.forceUpdate());
+      group.getLayer()?.batchDraw();
+    });
+  }
+  return size;
+}
+
+function drawGoal(group, item, labels) {
   const { w, pad, box, rowGap } = GOAL;
+  const fk = goalFonts(item);
+  const tf = FONTS[fk.title];
+  const rf = FONTS[fk.row];
+  // cỡ chữ theo cỡ gốc của font (font nét nhỏ → to hơn), giữ đúng cỡ cũ với font mặc định
+  const titleSize = Math.round((48 * tf.size) / FONTS.hand.size);
+  const rowSize = Math.round((28 * rf.size) / FONTS.beviet.size);
   const card = shadowedRect(group, { width: w, height: 100, fill: '#fffefb', cornerRadius: 22 });
   const grain = addPaperGrain(group, { w, h: 100, cornerRadius: 22 });
 
@@ -441,7 +475,7 @@ function buildGoal(group, item, labels) {
   const title = new Konva.Text({
     x: pad + iw, y: pad, width: w - pad * 2 - iw,
     text: item.title || labels.goalUntitled,
-    fontFamily: 'Patrick Hand', fontSize: 48, lineHeight: 1.1, fill: '#a86b80', wrap: 'word',
+    fontFamily: tf.family, fontStyle: tf.style, fontSize: titleSize, lineHeight: 1.1, fill: '#a86b80', wrap: 'word',
   });
   group.add(title);
 
@@ -452,7 +486,7 @@ function buildGoal(group, item, labels) {
     const label = new Konva.Text({
       x: pad + box + 16, width: w - pad * 2 - box - 16,
       text: row.text || '…',
-      fontFamily: 'Be Vietnam Pro', fontStyle: '600', fontSize: 28, lineHeight: 1.3, // rõ dấu tiếng Việt ở cỡ nhỏ
+      fontFamily: rf.family, fontStyle: rf.style, fontSize: rowSize, lineHeight: 1.3,
       fill: INK, opacity: row.done ? 0.5 : 1, textDecoration: row.done ? 'line-through' : '', wrap: 'word',
     });
     const rowH = Math.max(box, label.height());

@@ -414,5 +414,11 @@
   "panel.booth.g.plain": "Khung trơn",
   "sun.offBtn": "Tắt nắng",
   "sun.offHint": "Tắt bóng nắng trên bảng (bật lại ở ngăn Nền)",
-  "sun.offDone": "Đã tắt bóng nắng – bấm Hoàn tác để bật lại"
+  "sun.offDone": "Đã tắt bóng nắng – bấm Hoàn tác để bật lại",
+  "cal.notesAt": "Hiện ghi chú ở đâu",
+  "cal.notesAt.board": "Trên lịch",
+  "cal.notesAt.back": "Mặt sau",
+  "cal.notesAt.backHint": "Ở chế độ Xem, chạm vào lịch để lật và đọc ghi chú.",
+  "panel.goal.font.title": "Font tiêu đề",
+  "panel.goal.font.row": "Font dòng việc"
 }
