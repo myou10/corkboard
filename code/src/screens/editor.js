@@ -31,7 +31,7 @@ import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard, boardPhotos } from '../board/templates.js';
 import { convertItems } from '../board/layout.js';
 import { reshapeBoard, lookOf, setLook } from '../store/boardState.js';
-import { SUNLIGHT_STYLES, SUN_TIMES } from '../board/sunlight.js';
+import { SUNLIGHT_STYLES, SUN_TIMES, SUN_SCALE_MIN, SUN_SCALE_MAX } from '../board/sunlight.js';
 import { confirmDialog } from '../ui/confirmDialog.js';
 import { icon } from '../ui/icons.js';
 import { DRAPE_STYLES, DRAPE_COLORS, drapeHasColor, drapeColorOf } from '../board/drape.js';
@@ -851,15 +851,26 @@ export function renderEditor(root, { go }) {
   fillDrapePreviews(lookPanel, board); // ảnh minh họa rèm cho ngăn vẽ sẵn lúc mở màn hình
   function drawLookPanel() {
     const scroll = sheet.scrollTop;
-    lookPanel.innerHTML = `<h3>${t('panel.look.title')}</h3>${lookPanelHtml(board)}`;
+    lookPanel.innerHTML = `<h3>${t('panel.look.title')}</h3>${lookPanelHtml(board, sunEditing)}`;
     sheet.scrollTop = scroll;
     fillDrapePreviews(lookPanel, board);
   }
   /** Áp diện mạo mới lên bảng đang mở (không dựng lại màn hình). */
   function showLook() {
+    if (sunEditing && !board.sunlight) setSunEditing(false);
     canvas.restyle(board);
     drawLookPanel();
     refresh();
+  }
+  /** Chế độ dời / phóng bóng nắng trực tiếp trên bảng. */
+  let sunEditing = false;
+  function setSunEditing(on) {
+    sunEditing = on;
+    root.classList.toggle('sun-editing', on);
+    canvas.setSunEdit(on, {
+      get: () => ({ sunX: board.sunX, sunY: board.sunY, sunScale: board.sunScale }),
+      commit: (v) => applyLook({ sunX: v.sunX, sunY: v.sunY, sunScale: v.sunScale === 1 ? 0 : v.sunScale }),
+    });
   }
   function applyLook(patch) {
     const cur = lookOf(board);
@@ -876,6 +887,10 @@ export function renderEditor(root, { go }) {
   }
   // màu chọn tự do / gõ mã: áp dụng khi đóng bảng màu hoặc gõ xong (không vẽ lại liên tục khi đang kéo)
   lookPanel.addEventListener('change', (e) => {
+    if (e.target.matches('[data-sun-scale]')) {
+      const v = Number(e.target.value);
+      return applyLook({ sunScale: Number.isFinite(v) && v !== 1 ? v : 0 });
+    }
     const k = e.target.dataset.lookColor;
     if (!k) return;
     const c = parseHex(e.target.value);
@@ -885,6 +900,7 @@ export function renderEditor(root, { go }) {
 
   // ---------- Ngăn kéo công cụ ----------
   function setPanel(name) {
+    if (sunEditing && name !== 'look') setSunEditing(false);
     openPanel = name;
     sheet.classList.toggle('open', !!name);
     sheet.setAttribute('aria-hidden', String(!name));
@@ -1002,14 +1018,14 @@ export function renderEditor(root, { go }) {
         record(snapshot());
         liveEditFor = null;
         canvas.select(null);
-        // rèm: luôn theo mẫu mới (mẫu không có rèm thì bỏ rèm) – bố cục mẫu được canh theo rèm của nó
-        // bóng nắng: mẫu có sẵn thì dùng của mẫu, không thì giữ của bảng đang làm
+        // rèm và bóng nắng: luôn theo mẫu mới – mẫu không có thì tắt (không giữ của bảng cũ),
+        // vị trí / cỡ bóng đã chỉnh cũng bỏ (bố cục mẫu được canh theo rèm, nắng của chính nó)
         reshapeBoard({
           ...nb,
           drape: nb.drape,
           drapeColor: nb.drapeColor,
-          sunlight: nb.sunlight || board.sunlight,
-          sunTime: nb.sunlight ? nb.sunTime : board.sunTime,
+          sunlight: nb.sunlight,
+          sunTime: nb.sunlight ? nb.sunTime : undefined,
         }, nb.items);
         canvas.restyle(board);
         canvas.render();
@@ -1208,6 +1224,11 @@ export function renderEditor(root, { go }) {
         const b = e.target.closest('[data-look]');
         return applyLook({ [b.dataset.look]: b.dataset.v });
       }
+      case 'sun-edit':
+        setSunEditing(!sunEditing);
+        return drawLookPanel();
+      case 'sun-reset':
+        return applyLook({ sunX: 0, sunY: 0, sunScale: 1 });
       case 'ratio': {
         // Đổi cỡ bảng: dời vật theo tỉ lệ mặt bảng; lịch sử hoàn tác cũ không còn đúng → xóa
         const r = e.target.closest('[data-ratio]')?.dataset.ratio;
@@ -1383,7 +1404,7 @@ function fillDrapePreviews(root, board) {
 }
 
 /** Ngăn "Nền": kiểu bảng, màu viền khung, nền xung quanh (+ màu), rèm & mái, bóng nắng. */
-function lookPanelHtml(board) {
+function lookPanelHtml(board, sunEditing = false) {
   const opts = (key, list, prefix) => `
     <div class="opts" style="--n:${list.length}">
       ${list.map((v) => `<button type="button" class="opt${board[key] === v ? ' on' : ''}" data-action="look" data-look="${key}" data-v="${v}" aria-pressed="${board[key] === v}">
@@ -1421,6 +1442,15 @@ function lookPanelHtml(board) {
     ${board.sunlight ? `<p class="panel-label">${t('sunTime.label')}</p>
     <div class="chips look-chips">
       ${['', ...SUN_TIMES].map((v) => `<button type="button" class="chip${(board.sunTime || '') === v ? ' on' : ''}" data-action="look" data-look="sunTime" data-v="${v}" aria-pressed="${(board.sunTime || '') === v}">${t(`sunTime.${v || 'afternoon'}`)}</button>`).join('')}
-    </div>` : ''}
+    </div>
+    <p class="panel-label">${t('sunPos.label')}</p>
+    <div class="sun-pos">
+      <button type="button" class="chip sun-move${sunEditing ? ' on' : ''}" data-action="sun-edit" aria-pressed="${sunEditing}">${icon('move', { size: 16 })}${t(sunEditing ? 'sunPos.done' : 'sunPos.move')}</button>
+      <button type="button" class="chip" data-action="sun-reset"${board.sunX || board.sunY || board.sunScale ? '' : ' disabled'}>${icon('reset', { size: 16 })}${t('sunPos.reset')}</button>
+    </div>
+    ${sunEditing ? `<p class="panel-hint sun-hint">${t('sunPos.hint')}</p>` : ''}
+    <label class="sun-size"><span>${t('sunPos.size')}</span>
+      <input type="range" data-sun-scale min="${SUN_SCALE_MIN}" max="${SUN_SCALE_MAX}" step="0.05" value="${board.sunScale || 1}" aria-label="${t('sunPos.size')}">
+    </label>` : ''}
     <p class="panel-hint">${t('panel.look.hint')}</p>`;
 }

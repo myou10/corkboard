@@ -25,7 +25,7 @@ const effectsOf = ({ drape, drapeColor, sunlight, sunTime }) => ({
   ...(sunlight ? { sunlight } : {}),
   ...(sunlight && sunTime ? { sunTime } : {}),
 });
-const EFFECT_KEYS = ['drape', 'drapeColor', 'sunlight', 'sunTime'];
+const EFFECT_KEYS = ['drape', 'drapeColor', 'sunlight', 'sunTime', 'sunX', 'sunY', 'sunScale'];
 
 /** Bảng mới; items: vật có sẵn (bảng tạo từ mẫu – giữ cả rèm / bóng nắng của mẫu). */
 export function newBoard(setup, items = []) {
@@ -63,7 +63,7 @@ export function setBoard(board) {
 export const getBoard = () => current;
 
 // "Diện mạo" bảng: những gì đổi được ở ngăn Nền (không gồm tỷ lệ và vật trang trí)
-const LOOK_KEYS = ['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor', 'drape', 'drapeColor', 'sunlight', 'sunTime'];
+const LOOK_KEYS = ['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor', 'drape', 'drapeColor', 'sunlight', 'sunTime', 'sunX', 'sunY', 'sunScale'];
 
 /** Bản sao diện mạo bảng (chỉ các khoá đang có). */
 export function lookOf(board = current) {
@@ -81,6 +81,8 @@ export function setLook(look) {
   if (look.drape && look.drapeColor && drapeHasColor(look.drape)) current.drapeColor = look.drapeColor; // màu rèm / mái caro
   if (look.sunlight) current.sunlight = look.sunlight;
   if (look.sunlight && look.sunTime) current.sunTime = look.sunTime; // thời điểm chỉ có nghĩa khi đang bật bóng
+  // vị trí + cỡ vùng nắng (người dùng kéo / chỉnh) – cũng chỉ có nghĩa khi đang bật bóng
+  if (look.sunlight) for (const k of ['sunX', 'sunY', 'sunScale']) if (Number.isFinite(look[k])) current[k] = look[k];
   changed();
 }
 
@@ -90,6 +92,9 @@ export function setSunlight(style) {
   else {
     delete current.sunlight;
     delete current.sunTime;
+    delete current.sunX;
+    delete current.sunY;
+    delete current.sunScale;
   }
   changed();
 }

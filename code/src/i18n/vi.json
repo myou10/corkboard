@@ -379,5 +379,11 @@
   "tpl.social": "Nhật ký social",
   "tpl.glowup": "Chăm sóc bản thân",
   "tpl.travel": "Chuyến đi mơ ước",
-  "tpl.career": "Tập trung & mục tiêu"
+  "tpl.career": "Tập trung & mục tiêu",
+  "sunPos.label": "Vị trí & cỡ bóng",
+  "sunPos.move": "Dời bóng trên bảng",
+  "sunPos.done": "Xong",
+  "sunPos.reset": "Về chỗ cũ",
+  "sunPos.size": "Cỡ bóng",
+  "sunPos.hint": "Kéo trên bảng để dời bóng nắng. Lăn chuột hoặc chụm 2 ngón để phóng to / thu nhỏ."
 }

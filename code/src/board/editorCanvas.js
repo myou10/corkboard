@@ -4,6 +4,7 @@ import Konva from 'konva';
 import { createBoardStage } from './stage.js';
 import { buildItemNode, placeSlotPic, placeStretchedPic, readSlotView, SLOT_ZOOM_MAX } from './items.js';
 import { BOOTHS, slotPath } from './booths.js';
+import { SUN_SHIFT, SUN_SCALE_MIN, SUN_SCALE_MAX } from './sunlight.js';
 
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
@@ -499,6 +500,110 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
   itemLayer.add(tr);
   render();
 
+  // ---------- Dời / phóng bóng nắng ----------
+  // Bật chế độ này: lớp phủ trong suốt che khung canvas, nhận kéo (dời bóng), lăn chuột / chụm 2 ngón (phóng bóng).
+  // Trong lúc kéo chỉ dời / phóng các lớp nắng đã vẽ (rất nhẹ); thả tay mới ghi vào bảng và vẽ lại cho đúng.
+  let sunOverlay = null;
+  /** opts: get() → {sunX, sunY, sunScale} hiện tại; commit(patch) khi thả tay. */
+  function setSunEdit(on, opts) {
+    if (sunOverlay) {
+      sunOverlay.remove();
+      sunOverlay = null;
+    }
+    if (!on) return;
+    select(null);
+    const { width: W, height: H } = size;
+    const el = document.createElement('div');
+    el.className = 'sun-edit';
+    el.style.touchAction = 'none';
+    content.appendChild(el);
+    sunOverlay = el;
+    const fxLayers = () => stage.getLayers().filter((l) => l.getAttr('blend'));
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    let base = null; // thông số lúc bắt đầu thao tác
+    let cur = null;
+    const pts = new Map();
+    let pinch = null;
+    /** Dời / phóng lớp nắng đã vẽ (theo base) cho khớp cur: A_cur · A_base⁻¹. */
+    const preview = () => {
+      const r = cur.sunScale / base.sunScale;
+      const x = W / 2 + cur.sunX * W - r * (W / 2 + base.sunX * W);
+      const y = H / 2 + cur.sunY * H - r * (H / 2 + base.sunY * H);
+      fxLayers().forEach((l) => { l.position({ x, y }); l.scale({ x: r, y: r }); l.batchDraw(); });
+    };
+    const start = () => {
+      if (base) return;
+      const g = opts.get();
+      base = { sunX: g.sunX || 0, sunY: g.sunY || 0, sunScale: g.sunScale || 1 };
+      cur = { ...base };
+    };
+    let wheelTimer = 0;
+    const finish = () => {
+      if (!base) return;
+      const changed = cur.sunX !== base.sunX || cur.sunY !== base.sunY || cur.sunScale !== base.sunScale;
+      fxLayers().forEach((l) => { l.position({ x: 0, y: 0 }); l.scale({ x: 1, y: 1 }); });
+      const out = cur;
+      base = cur = null;
+      if (changed) opts.commit(out);
+      else stage.batchDraw();
+    };
+    const setScale = (sc) => { cur.sunScale = clamp(sc, SUN_SCALE_MIN, SUN_SCALE_MAX); };
+    const k = () => stage.scaleX(); // pixel màn hình / đơn vị bảng
+    el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      start();
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: cur.sunScale };
+      }
+      el.classList.add('dragging');
+    });
+    el.addEventListener('pointermove', (e) => {
+      e.stopPropagation();
+      const p = pts.get(e.pointerId);
+      if (!p || !base) return;
+      const dx = e.clientX - p.x;
+      const dy = e.clientY - p.y;
+      p.x = e.clientX;
+      p.y = e.clientY;
+      if (pts.size >= 2 && pinch) {
+        const [a, b] = [...pts.values()];
+        setScale(pinch.s * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.d));
+        // 2 ngón cùng dời: dời theo trung điểm (mỗi ngón góp một nửa)
+        cur.sunX = clamp(cur.sunX + dx / 2 / k() / W, -SUN_SHIFT, SUN_SHIFT);
+        cur.sunY = clamp(cur.sunY + dy / 2 / k() / H, -SUN_SHIFT, SUN_SHIFT);
+      } else {
+        cur.sunX = clamp(cur.sunX + dx / k() / W, -SUN_SHIFT, SUN_SHIFT);
+        cur.sunY = clamp(cur.sunY + dy / k() / H, -SUN_SHIFT, SUN_SHIFT);
+      }
+      preview();
+    });
+    const up = (e) => {
+      e.stopPropagation();
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch = null;
+      if (!pts.size) {
+        el.classList.remove('dragging');
+        finish();
+      }
+    };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('wheel', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (pts.size) return;
+      start();
+      setScale(cur.sunScale * Math.exp(-e.deltaY * 0.0015));
+      preview();
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(finish, 250); // ngừng lăn một chút mới ghi (1 bước hoàn tác)
+    }, { passive: false });
+  }
+
   return {
     render,
     select,
@@ -535,7 +640,9 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     /** Phóng theo hệ số k quanh giữa khung (nút +/−). */
     zoomBy: (k) => view.setZoom(view.getZoom() * k),
     resetView: () => view.resetView(),
+    setSunEdit,
     destroy() {
+      setSunEdit(false);
       offView();
       window.removeEventListener('pointermove', onPointerMove, capture);
       window.removeEventListener('pointerup', onPointerUp, capture);

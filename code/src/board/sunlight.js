@@ -20,8 +20,47 @@ export function cleanSun(raw) {
   const sunlight = legacy ? legacy[0] : raw?.sunlight;
   if (!SUNLIGHT_STYLES.includes(sunlight)) return {};
   const sunTime = legacy ? legacy[1] : raw.sunTime;
-  return { sunlight, ...(SUN_TIMES.includes(sunTime) ? { sunTime } : {}) };
+  const fin = (v, a, b) => (Number.isFinite(v) ? Math.round(Math.min(b, Math.max(a, v)) * 1000) / 1000 : null);
+  const sunX = fin(raw.sunX, -SUN_SHIFT, SUN_SHIFT);
+  const sunY = fin(raw.sunY, -SUN_SHIFT, SUN_SHIFT);
+  const sunScale = fin(raw.sunScale, SUN_SCALE_MIN, SUN_SCALE_MAX);
+  return {
+    sunlight,
+    ...(SUN_TIMES.includes(sunTime) ? { sunTime } : {}),
+    // vị trí + cỡ vùng nắng do người dùng chỉnh (không có = mặc định của kiểu bóng)
+    ...(sunX ? { sunX } : {}),
+    ...(sunY ? { sunY } : {}),
+    ...(sunScale && sunScale !== 1 ? { sunScale } : {}),
+  };
 }
+
+/** Giới hạn dời (tỉ lệ bề ngang / bề cao bảng) và phóng vùng nắng. */
+export const SUN_SHIFT = 0.6;
+export const SUN_SCALE_MIN = 0.4;
+export const SUN_SCALE_MAX = 2.5;
+
+/** Phép dời + phóng vùng nắng của bảng (đơn vị bảng). */
+function sunT(board, W, H) {
+  const { sunX = 0, sunY = 0, sunScale = 1 } = cleanSun(board);
+  return { x: sunX * W, y: sunY * H, s: sunScale };
+}
+
+/**
+ * Vẽ phần "hình nắng" (ô cửa, đốm lá, tia, dải rèm, quầng sáng) theo vị trí + cỡ người dùng chọn:
+ * phóng quanh giữa bảng rồi dời. Lớp ám màu toàn cảnh và góc tối KHÔNG đi theo (vẽ ngoài hàm này).
+ * fn nhận k = tỉ lệ vẽ thật (gồm cả phép phóng) – softFill cần k đúng để mép mềm rơi đúng chỗ.
+ */
+function inSun(c, T, W, H, fn) {
+  c.save();
+  c.translate(W / 2 + T.x, H / 2 + T.y);
+  c.scale(T.s, T.s);
+  c.translate(-W / 2, -H / 2);
+  const t = c.getTransform();
+  fn(Math.hypot(t.a, t.b));
+  c.restore();
+}
+/** Tô kín vùng rất rộng (để còn phủ kín khung khi vùng nắng bị thu nhỏ / dời đi). */
+const fillBig = (c, W, H) => c.fillRect(-5 * W, -5 * H, 11 * W, 11 * H);
 
 const WARM = '#f2dcc4'; // ám ấm cả cảnh (giờ vàng)
 const SHADOW = '#8a5a44'; // màu vùng bóng (nâu đỏ ấm, không xám)
@@ -58,7 +97,7 @@ function panes(style, W, H) {
 function tracePanes(c, list, W, H, withOuter) {
   c.beginPath();
   if (withOuter) {
-    c.moveTo(-W, -H); c.lineTo(2 * W, -H); c.lineTo(2 * W, 2 * H); c.lineTo(-W, 2 * H); c.closePath();
+    c.moveTo(-5 * W, -5 * H); c.lineTo(6 * W, -5 * H); c.lineTo(6 * W, 6 * H); c.lineTo(-5 * W, 6 * H); c.closePath();
   }
   for (const q of list) {
     c.moveTo(...q[0]); c.lineTo(...q[3]); c.lineTo(...q[2]); c.lineTo(...q[1]); c.closePath();
@@ -170,7 +209,7 @@ function drawBranches(c, W, H) {
   }
 }
 
-function addLeafLayers(stage, W, H, scaleOf) {
+function addLeafLayers(stage, W, H, scaleOf, T) {
   const m = Math.min(W, H);
   const spots = leafSpots(W, H);
   const traceSpots = (c) => {
@@ -197,19 +236,21 @@ function addLeafLayers(stage, W, H, scaleOf) {
       o.setTransform(k, 0, 0, k, 0, 0);
       o.fillStyle = '#b8aea5';
       o.fillRect(0, 0, W, H);
-      o.globalCompositeOperation = 'destination-out';
-      softFill(o, k, 'rgba(0, 0, 0, 0.92)', m * 0.045, () => traceSpots(o));
-      // bóng cành lá (mép hơi mờ như bóng thật)
-      o.globalCompositeOperation = 'source-over';
-      o.save();
-      o.shadowColor = '#8c8178';
-      o.shadowBlur = m * 0.006 * k;
-      o.shadowOffsetX = 100000 * k;
-      o.translate(-100000, 0);
-      o.fillStyle = '#000';
-      o.strokeStyle = '#000';
-      drawBranches(o, W, H);
-      o.restore();
+      inSun(o, T, W, H, (kk) => {
+        o.globalCompositeOperation = 'destination-out';
+        softFill(o, kk, 'rgba(0, 0, 0, 0.92)', m * 0.045, () => traceSpots(o));
+        // bóng cành lá (mép hơi mờ như bóng thật)
+        o.globalCompositeOperation = 'source-over';
+        o.save();
+        o.shadowColor = '#8c8178';
+        o.shadowBlur = m * 0.006 * kk;
+        o.shadowOffsetX = 100000 * kk;
+        o.translate(-100000, 0);
+        o.fillStyle = '#000';
+        o.strokeStyle = '#000';
+        drawBranches(o, W, H);
+        o.restore();
+      });
       c.save();
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.drawImage(off, 0, 0);
@@ -230,7 +271,7 @@ function addLeafLayers(stage, W, H, scaleOf) {
     listening: false,
     sceneFunc(ctx) {
       const c = ctx._context;
-      softFill(c, scaleOf(c), 'rgba(255, 246, 226, 0.85)', m * 0.05, () => traceSpots(c));
+      inSun(c, T, W, H, (k) => softFill(c, k, 'rgba(255, 246, 226, 0.85)', m * 0.05, () => traceSpots(c)));
     },
   }));
   stage.add(shade, sun);
@@ -265,7 +306,7 @@ function inBeam(x, y, src, beams) {
   return best;
 }
 
-function addRayLayers(stage, W, H, scaleOf) {
+function addRayLayers(stage, W, H, scaleOf, T) {
   const m = Math.min(W, H);
   const { src, beams } = rayGeometry(W, H);
   const L = Math.hypot(W - src[0], H - src[1]) * 1.1;
@@ -278,11 +319,13 @@ function addRayLayers(stage, W, H, scaleOf) {
       const c = ctx._context;
       c.fillStyle = '#f1dfcb';
       c.fillRect(-W, -H, 3 * W, 3 * H);
-      const g = c.createRadialGradient(src[0], src[1], L * 0.25, src[0], src[1], L);
-      g.addColorStop(0, 'rgba(95, 60, 40, 0)');
-      g.addColorStop(1, 'rgba(95, 60, 40, 0.5)');
-      c.fillStyle = g;
-      c.fillRect(0, 0, W, H);
+      inSun(c, T, W, H, () => {
+        const g = c.createRadialGradient(src[0], src[1], L * 0.25, src[0], src[1], L);
+        g.addColorStop(0, 'rgba(95, 60, 40, 0)');
+        g.addColorStop(1, 'rgba(95, 60, 40, 0.5)');
+        c.fillStyle = g;
+        fillBig(c, W, H);
+      });
       const r = Math.hypot(W, H) / 2;
       const v = c.createRadialGradient(W / 2, H / 2, r * 0.5, W / 2, H / 2, r * 1.05);
       v.addColorStop(0, 'rgba(70, 40, 25, 0)');
@@ -305,35 +348,41 @@ function addRayLayers(stage, W, H, scaleOf) {
       off.height = Math.ceil(H * k);
       const o = off.getContext('2d');
       o.setTransform(k, 0, 0, k, 0, 0);
-      for (const [a, w, s] of beams) {
-        softFill(o, k, `rgba(255, 210, 155, ${0.62 * s})`, m * 0.028, () => {
-          o.beginPath();
-          o.moveTo(src[0], src[1]);
-          o.lineTo(src[0] + Math.cos(a - w) * L, src[1] + Math.sin(a - w) * L);
-          o.lineTo(src[0] + Math.cos(a + w) * L, src[1] + Math.sin(a + w) * L);
-          o.closePath();
-        });
-      }
-      o.globalCompositeOperation = 'destination-in';
-      const fade = o.createRadialGradient(src[0], src[1], 0, src[0], src[1], L);
-      fade.addColorStop(0, 'rgba(0,0,0,1)');
-      fade.addColorStop(0.45, 'rgba(0,0,0,0.85)');
-      fade.addColorStop(1, 'rgba(0,0,0,0.1)');
-      o.fillStyle = fade;
-      o.fillRect(0, 0, W, H);
+      inSun(o, T, W, H, (kk) => {
+        for (const [a, w, s] of beams) {
+          softFill(o, kk, `rgba(255, 210, 155, ${0.62 * s})`, m * 0.028, () => {
+            o.beginPath();
+            o.moveTo(src[0], src[1]);
+            o.lineTo(src[0] + Math.cos(a - w) * L, src[1] + Math.sin(a - w) * L);
+            o.lineTo(src[0] + Math.cos(a + w) * L, src[1] + Math.sin(a + w) * L);
+            o.closePath();
+          });
+        }
+        o.globalCompositeOperation = 'destination-in';
+        const fade = o.createRadialGradient(src[0], src[1], 0, src[0], src[1], L);
+        fade.addColorStop(0, 'rgba(0,0,0,1)');
+        fade.addColorStop(0.45, 'rgba(0,0,0,0.85)');
+        fade.addColorStop(1, 'rgba(0,0,0,0.1)');
+        o.fillStyle = fade;
+        fillBig(o, W, H);
+      });
       c.save();
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.drawImage(off, 0, 0);
       c.restore();
       off.width = off.height = 0;
 
+      c.save();
+      c.translate(W / 2 + T.x, H / 2 + T.y);
+      c.scale(T.s, T.s);
+      c.translate(-W / 2, -H / 2);
       // quầng sáng gần nguồn
       const near = [src[0] + Math.cos(beams[3][0]) * L * 0.3, src[1] + Math.sin(beams[3][0]) * L * 0.3];
       const glow = c.createRadialGradient(near[0], near[1], 0, near[0], near[1], m * 0.8);
       glow.addColorStop(0, 'rgba(255, 190, 120, 0.4)');
       glow.addColorStop(1, 'rgba(255, 170, 100, 0)');
       c.fillStyle = glow;
-      c.fillRect(0, 0, W, H);
+      fillBig(c, W, H);
 
       // bụi bay: chấm sáng nhỏ có quầng, thêm vài đốm to mờ (nhoè như ngoài vùng lấy nét)
       const rnd = seeded(97);
@@ -356,6 +405,7 @@ function addRayLayers(stage, W, H, scaleOf) {
         c.arc(x, y, r * (bokeh ? 1 : 2.6), 0, Math.PI * 2);
         c.fill();
       }
+      c.restore();
     },
   }));
   stage.add(shade, light);
@@ -502,7 +552,7 @@ function timedGeometry(style, time, W, H) {
   };
 }
 
-function addTimedLayers(stage, W, H, scaleOf, style, time) {
+function addTimedLayers(stage, W, H, scaleOf, style, time, T) {
   const m = Math.min(W, H);
   const P = TIMES[time] || TIMES.afternoon;
   const g = timedGeometry(style, time, W, H);
@@ -521,10 +571,12 @@ function addTimedLayers(stage, W, H, scaleOf, style, time) {
       withOffscreen(c, W, H, k, (o) => {
         o.fillStyle = P.shadow;
         o.fillRect(0, 0, W, H);
-        o.globalCompositeOperation = 'destination-out';
-        g.lit(o, k, (a) => `rgba(0, 0, 0, ${P.cut * Math.min(1, a + 0.3)})`);
-        o.globalCompositeOperation = 'source-over';
-        g.extra?.(o, k, P.shadow);
+        inSun(o, T, W, H, (kk) => {
+          o.globalCompositeOperation = 'destination-out';
+          g.lit(o, kk, (a) => `rgba(0, 0, 0, ${P.cut * Math.min(1, a + 0.3)})`);
+          o.globalCompositeOperation = 'source-over';
+          g.extra?.(o, kk, P.shadow);
+        });
       });
       if (P.vig) {
         const r = Math.hypot(W, H) / 2;
@@ -543,13 +595,17 @@ function addTimedLayers(stage, W, H, scaleOf, style, time) {
     listening: false,
     sceneFunc(ctx) {
       const c = ctx._context;
+      c.save();
+      c.translate(W / 2 + T.x, H / 2 + T.y);
+      c.scale(T.s, T.s);
+      c.translate(-W / 2, -H / 2);
       const k = scaleOf(c);
       const [gr, gg, gb, ga] = P.glow;
       const glow = c.createRadialGradient(g.src[0], g.src[1], 0, g.src[0], g.src[1], Math.hypot(W, H) * 0.9);
       glow.addColorStop(0, `rgba(${gr}, ${gg}, ${gb}, ${ga})`);
       glow.addColorStop(1, `rgba(${gr}, ${gg}, ${gb}, 0)`);
       c.fillStyle = glow;
-      c.fillRect(0, 0, W, H);
+      fillBig(c, W, H);
       g.lit(c, k, P.sun);
       if (dust && g.beams) {
         const rnd = seeded(61);
@@ -571,6 +627,7 @@ function addTimedLayers(stage, W, H, scaleOf, style, time) {
           c.fill();
         }
       }
+      c.restore();
     },
   }));
   stage.add(shade, light);
@@ -588,9 +645,10 @@ export function addSunlightLayers(stage, board, size) {
     const t = c.getTransform();
     return Math.hypot(t.a, t.b);
   };
-  if (time || style === 'sheer') return addTimedLayers(stage, W, H, kOf, style, time || 'afternoon');
-  if (style === 'leaves') return addLeafLayers(stage, W, H, kOf);
-  if (style === 'rays') return addRayLayers(stage, W, H, kOf);
+  const T = sunT(board, W, H);
+  if (time || style === 'sheer') return addTimedLayers(stage, W, H, kOf, style, time || 'afternoon', T);
+  if (style === 'leaves') return addLeafLayers(stage, W, H, kOf, T);
+  if (style === 'rays') return addRayLayers(stage, W, H, kOf, T);
   const list = panes(style, W, H);
   const [cx, cy] = sunCenter(W, H);
   const scaleOf = (c) => {
@@ -604,14 +662,15 @@ export function addSunlightLayers(stage, board, size) {
     listening: false,
     sceneFunc(ctx) {
       const c = ctx._context;
-      const k = scaleOf(c);
       c.fillStyle = WARM;
       c.fillRect(-W, -H, 3 * W, 3 * H);
       // vùng bóng: 1 lớp nửa tối rộng + 1 lớp lõi gọn hơn → mép bóng loang tự nhiên
       const wide = style === 'blinds' ? 0.04 : 0.05;
       const tight = style === 'blinds' ? 0.013 : 0.016;
-      softFill(c, k, 'rgba(138, 90, 68, 0.5)', m * wide, () => tracePanes(c, list, W, H, true));
-      softFill(c, k, SHADOW, m * tight, () => tracePanes(c, list, W, H, true));
+      inSun(c, T, W, H, (k) => {
+        softFill(c, k, 'rgba(138, 90, 68, 0.5)', m * wide, () => tracePanes(c, list, W, H, true));
+        softFill(c, k, SHADOW, m * tight, () => tracePanes(c, list, W, H, true));
+      });
       // góc ảnh tối dần
       const r = Math.hypot(W, H) / 2;
       const g = c.createRadialGradient(W / 2, H / 2, r * 0.45, W / 2, H / 2, r * 1.05);
@@ -628,15 +687,16 @@ export function addSunlightLayers(stage, board, size) {
     listening: false,
     sceneFunc(ctx) {
       const c = ctx._context;
-      const k = scaleOf(c);
-      // quầng sáng loang quanh vùng nắng
-      const glow = c.createRadialGradient(cx, cy, 0, cx, cy, m * 0.9);
-      glow.addColorStop(0, 'rgba(255, 160, 80, 0.35)');
-      glow.addColorStop(1, 'rgba(255, 150, 70, 0)');
-      c.fillStyle = glow;
-      c.fillRect(0, 0, W, H);
-      // ô nắng
-      softFill(c, k, style === 'blinds' ? 'rgba(255, 178, 92, 0.75)' : SUN, m * (style === 'blinds' ? 0.012 : 0.014), () => tracePanes(c, list, W, H, false));
+      inSun(c, T, W, H, (k) => {
+        // quầng sáng loang quanh vùng nắng
+        const glow = c.createRadialGradient(cx, cy, 0, cx, cy, m * 0.9);
+        glow.addColorStop(0, 'rgba(255, 160, 80, 0.35)');
+        glow.addColorStop(1, 'rgba(255, 150, 70, 0)');
+        c.fillStyle = glow;
+        fillBig(c, W, H);
+        // ô nắng
+        softFill(c, k, style === 'blinds' ? 'rgba(255, 178, 92, 0.75)' : SUN, m * (style === 'blinds' ? 0.012 : 0.014), () => tracePanes(c, list, W, H, false));
+      });
     },
   }));
 

@@ -379,5 +379,11 @@
   "tpl.social": "Social Feed",
   "tpl.glowup": "Soft Era & Self-care",
   "tpl.travel": "Travel Bucket List",
-  "tpl.career": "Minimal Deep Work"
+  "tpl.career": "Minimal Deep Work",
+  "sunPos.label": "Light position & size",
+  "sunPos.move": "Move light on board",
+  "sunPos.done": "Done",
+  "sunPos.reset": "Reset",
+  "sunPos.size": "Light size",
+  "sunPos.hint": "Drag on the board to move the light. Scroll or pinch to resize it."
 }

@@ -5,7 +5,7 @@ import {
   Image, Film, Sticker, Type, Quote, ListChecks, CalendarDays, Palette, LayoutTemplate,
   BringToFront, SendToBack, Copy, Ribbon, Lock, LockOpen, NotebookPen, Frame, ImagePlus, Crop, Pencil, Trash2,
   Minus, Plus, RefreshCw, Check, Search, X, Languages, ZoomIn, ZoomOut, Share2, Info, Scissors, Sparkles,
-  Flashlight, Camera, Folder, FileText, Globe, Mail, LayoutGrid,
+  Flashlight, Camera, Folder, FileText, Globe, Mail, LayoutGrid, Move, RotateCcw,
 } from 'lucide';
 
 const ICONS = {
@@ -16,6 +16,7 @@ const ICONS = {
   note: NotebookPen, frame: Frame, slot: ImagePlus, 'slot-edit': Crop, edit: Pencil, delete: Trash2,
   minus: Minus, plus: Plus, replace: RefreshCw, check: Check, search: Search, close: X, lang: Languages,
   'zoom-in': ZoomIn, 'zoom-out': ZoomOut, share: Share2, info: Info, scissors: Scissors, sparkles: Sparkles,
+  move: Move, reset: RotateCcw,
   // khung máy giả lập ở hộp Xuất ảnh
   'm-flash': Flashlight, 'm-camera': Camera, 'm-folder': Folder, 'm-file': FileText, 'm-web': Globe, 'm-mail': Mail, 'm-start': LayoutGrid,
 };
