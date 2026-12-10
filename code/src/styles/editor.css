@@ -429,14 +429,49 @@
 .btn.danger { background: #c75d7e; color: #fff; box-shadow: 0 4px 14px rgba(199, 93, 126, 0.25); }
 
 /* ---------- Ngăn Lịch & giờ ---------- */
-.cal-nav { display: grid; grid-template-columns: 36px 1fr 36px; gap: 6px; align-items: center; margin-bottom: 8px; }
-.cal-nav .icon-btn { width: 36px; height: 36px; font-size: 22px; line-height: 1; border-radius: 50%; border: 1px solid var(--line); background: #fff; }
+/* ---- Ngăn Lịch & giờ ---- */
+/* Thanh chọn gọn (tab, công cụ đánh dấu): các nút dính liền nhau trên nền kem */
+.seg { display: flex; gap: 2px; padding: 3px; background: var(--cream); border-radius: 8px; }
+.seg > button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 4px 6px;
+  border: 0; border-radius: 6px; background: none; color: var(--ink-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.seg > button:hover { color: var(--ink); }
+.seg > button[aria-selected="true"], .seg > button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(91, 74, 79, 0.14); }
+.cal-tabs { margin-bottom: 12px; }
+.cal-tabs > button { font-size: 13px; min-height: 36px; }
+.mark-tools > button { flex-direction: column; gap: 2px; padding: 5px 2px; font-size: 11px; line-height: 1.15; white-space: normal; text-align: center; }
+.mark-tools > button svg { flex: none; }
+.link-btn { border: 0; background: none; padding: 4px 2px; color: var(--pink-dark); font-size: 12px; font-weight: 600; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.cal-editing { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; margin-bottom: 4px;
+  background: var(--hover); border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--pink-dark); }
+.cal-editing > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; line-height: 1.3; }
+.cal-editing > span svg { flex: none; }
+.cal-editing .btn.small { min-height: 30px; padding: 4px 10px; font-size: 12px; background: var(--paper); flex: none; }
+/* Nút Thêm dính đáy ngăn: mở ngăn ra là bấm được ngay, không phải cuộn */
+.cal-addbar { position: sticky; bottom: -14px; z-index: 2; margin: 14px -14px -14px; padding: 10px 14px 14px;
+  background: linear-gradient(rgba(255, 253, 250, 0), var(--paper) 30%); }
+.cal-row-head { display: flex; align-items: baseline; justify-content: space-between; }
+.cal-row-head .panel-label { margin-bottom: 4px; }
+.cal-nav { display: grid; grid-template-columns: 28px minmax(0, 1fr) 72px 28px; gap: 4px; align-items: center; }
+.cal-nav .icon-btn { width: 28px; height: 36px; font-size: 22px; line-height: 1; border: 0; border-radius: 6px; background: none; }
+.cal-nav .icon-btn:hover { background: var(--hover); }
 .cal-nav .field, .clock-time { margin: 0; padding: 7px 8px; min-height: 36px; }
-.cal-year-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.cal-year-row label { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
-.cal-year { width: 78px; margin: 0; padding: 6px 8px; min-height: 34px; }
-.cal-today { margin: 0; }
-.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 6px 0 4px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.cal-nav select.field { padding-right: 4px; }
+.cal-year { padding-inline: 6px; text-align: center; }
+.cal-year { width: 100%; }
+.paper-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.paper-opt { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border: 1px solid transparent; border-radius: 8px;
+  background: none; font-size: 12px; font-weight: 500; color: var(--ink); }
+.paper-opt:hover { background: var(--hover); }
+.paper-opt.on { border-color: var(--pink); background: var(--hover); font-weight: 600; }
+.paper-pv { width: 100%; height: 34px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(91, 74, 79, 0.12); }
+.pv-gingham { background:
+  radial-gradient(circle at 50% 0, #fff 3px, transparent 3.5px) 0 0 / 8px 6px repeat-x,
+  linear-gradient(90deg, rgba(232, 135, 159, 0.28) 50%, transparent 0) 0 0 / 8px 8px,
+  linear-gradient(rgba(232, 135, 159, 0.28) 50%, transparent 0) 0 0 / 8px 8px, #fff; }
+.pv-cream { background: #fbf3e4; }
+.pv-clear { background: repeating-conic-gradient(#efe9e3 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 8px 0 4px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 .cal-dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-muted); padding-bottom: 2px; }
 .cal-day { position: relative; aspect-ratio: 1; border: 0; background: none; border-radius: 50%; font-size: 13px; font-weight: 600; color: var(--ink); display: grid; place-items: center; padding: 0; isolation: isolate; }
 .cal-day:hover { background: var(--hover); }
@@ -445,8 +480,20 @@
 .cal-day.m-heart::before, .cal-day.m-star::before { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; color: var(--acc); opacity: 0.8; z-index: -1; }
 .cal-day.m-heart::before { content: '♥'; }
 .cal-day.m-star::before { content: '★'; }
-.cal-sep { border: 0; border-top: 1px dashed var(--line); margin: 18px 0 6px; }
-.clock-time { width: 140px; display: block; margin-bottom: 6px; }
+.cal-more { margin-top: 10px; border-top: 1px solid var(--line); }
+.cal-more > summary { display: flex; align-items: center; gap: 6px; padding: 10px 2px 2px; font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
+.cal-more > summary::-webkit-details-marker { display: none; }
+.cal-more > summary::after { content: '›'; margin-left: auto; font-size: 18px; line-height: 1; transition: transform 0.15s; }
+.cal-more[open] > summary::after { transform: rotate(90deg); }
+.clock-top { display: flex; gap: 12px; align-items: center; }
+.clock-pv-wrap { flex: none; }
+.clock-pv { display: block; width: 104px; height: 104px; }
+.clock-time-box { min-width: 0; flex: 1; }
+.clock-time-box .panel-label { margin-top: 0; }
+.clock-time { width: 100%; max-width: 140px; display: block; margin-bottom: 2px; }
+.clock-range { display: grid; grid-template-columns: 44px 1fr 26px; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 600; }
+.clock-range input { width: 100%; accent-color: var(--pink); }
+.clock-range output { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
 
 /* ---------- Xuất ảnh: xem thử trên máy (laptop / điện thoại) ---------- */
 .export-views { gap: 6px; margin: 4px 0 0; }

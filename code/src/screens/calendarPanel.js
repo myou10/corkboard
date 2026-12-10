@@ -1,5 +1,6 @@
-// Ngăn "Lịch & giờ" trong trình chỉnh sửa: soạn lịch tháng / đồng hồ kim mới, hoặc sửa cái đang chọn.
-// Cách làm giống thẻ mục tiêu: chưa chọn → chỉnh bản nháp rồi bấm Thêm; đang chọn → sửa thẳng vật trên bảng.
+// Ngăn "Lịch & giờ" trong trình chỉnh sửa: 2 tab Lịch tháng / Đồng hồ.
+// Cách làm giống thẻ mục tiêu: chưa chọn → chỉnh bản nháp rồi bấm Thêm (nút chính dính đáy ngăn, luôn thấy);
+// đang chọn → sửa thẳng vật trên bảng, nút Thêm thu nhỏ thành "Thêm bản khác" để khỏi nhầm.
 import { t, getLang } from '../i18n/index.js';
 import { icon } from '../ui/icons.js';
 import {
@@ -7,22 +8,21 @@ import {
   daysIn, monthName, newCalendar, newClock,
 } from '../board/calendar.js';
 
-const MARK_TOOLS = ['head', 'circle', 'heart', 'star', 'clear'];
-const MARK_ICON = { head: '●', circle: '◯', heart: '♥', star: '★', clear: '✕' };
+const MARK_TOOLS = ['circle', 'heart', 'star', 'head'];
+const MARK_ICON = { circle: 'm-circle', heart: 'm-heart', star: 'm-star', head: 'm-head' };
+const CLOCK_PRESETS = [[10, 10], [9, 0], [3, 15], [8, 20]];
 const pad2 = (n) => String(n).padStart(2, '0');
 
-/** Khung HTML cố định của ngăn (phần thay đổi được vẽ lại trong #calBody / #clockBody). */
+/** Khung HTML cố định của ngăn (phần thay đổi được vẽ lại trong #calPane / #clockPane). */
 export function calendarPanelHtml() {
   return `
     <section class="panel" data-panel="cal">
-      <h3 id="calHeading">${t('cal.title')}</h3>
-      <div id="calBody"></div>
-      <button type="button" class="btn primary wide" data-cal="add" id="calAddBtn">${icon('plus', { size: 18 })}${t('cal.add')}</button>
-      <hr class="cal-sep">
-      <h3 id="clockHeading">${t('clock.title')}</h3>
-      <div id="clockBody"></div>
-      <button type="button" class="btn primary wide" data-clock="add" id="clockAddBtn">${icon('plus', { size: 18 })}${t('clock.add')}</button>
-      <p class="panel-hint">${t('clock.hint')}</p>
+      <div class="seg cal-tabs" role="tablist">
+        <button type="button" role="tab" data-cal-tab="cal" aria-selected="true">${icon('cal', { size: 16 })}${t('cal.tabCal')}</button>
+        <button type="button" role="tab" data-cal-tab="clock" aria-selected="false">${icon('clock', { size: 16 })}${t('cal.tabClock')}</button>
+      </div>
+      <div id="calPane" role="tabpanel"></div>
+      <div id="clockPane" role="tabpanel" hidden></div>
     </section>`;
 }
 
@@ -33,17 +33,55 @@ const swatchRow = (attr, list, current) => `
 const chip = (attr, v, on, label) =>
   `<button type="button" class="chip${on ? ' on' : ''}" ${attr}="${v}" aria-pressed="${on}">${label}</button>`;
 
+/** Đồng hồ thu nhỏ (SVG) – cùng cách vẽ với đồng hồ trên bảng (calendar.js), để xem trước giờ / màu. */
+function clockSvg(k) {
+  const S = 120;
+  const c = S / 2;
+  const R = c - 5;
+  const hex = k.face.replace('#', '');
+  const lum = (0.299 * parseInt(hex.slice(0, 2), 16) + 0.587 * parseInt(hex.slice(2, 4), 16) + 0.114 * parseInt(hex.slice(4, 6), 16)) / 255;
+  const dark = lum < 0.5;
+  const tick = dark ? 'rgba(255,255,255,0.75)' : 'rgba(91,74,79,0.6)';
+  const pt = (deg, r) => [c + Math.sin((deg * Math.PI) / 180) * r, c - Math.cos((deg * Math.PI) / 180) * r].map((v) => v.toFixed(1));
+  let ticks = '';
+  for (let i = 0; i < 60; i++) {
+    const big = i % 5 === 0;
+    const [x1, y1] = pt(i * 6, R - 6);
+    const [x2, y2] = pt(i * 6, R - 6 - (big ? 6 : 2.5));
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${tick}" stroke-width="${big ? 1.8 : 0.8}" stroke-linecap="round"/>`;
+  }
+  let nums = '';
+  if (k.numbers) {
+    for (let n = 1; n <= 12; n++) {
+      const [x, y] = pt(n * 30, R - 21);
+      nums += `<text x="${x}" y="${y}" dy="0.35em" text-anchor="middle" font-size="10" fill="${dark ? '#fff' : k.hand}">${n}</text>`;
+    }
+  }
+  const [hx, hy] = pt(((k.hour % 12) + k.minute / 60) * 30, R * 0.5);
+  const [mx, my] = pt(k.minute * 6, R * 0.72);
+  return `<svg class="clock-pv" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" aria-hidden="true">
+    <circle cx="${c}" cy="${c}" r="${R - 2}" fill="${k.face}" stroke="${dark ? '#55546a' : '#d9cbbd'}" stroke-width="4"/>
+    ${ticks}${nums}
+    <line x1="${c}" y1="${c}" x2="${hx}" y2="${hy}" stroke="${k.hand}" stroke-width="4" stroke-linecap="round"/>
+    <line x1="${c}" y1="${c}" x2="${mx}" y2="${my}" stroke="${k.hand}" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="${c}" cy="${c}" r="3.5" fill="${k.hand}"/>
+  </svg>`;
+}
+
 /**
  * ctx: { root, selectedItem, commit, updateItem, addAndSelect, newId, spawnPoint }
  * Trả về { sync } – gọi khi đổi vật đang chọn.
  */
 export function initCalendarPanel(ctx) {
   const { root } = ctx;
-  const calBody = root.querySelector('#calBody');
-  const clockBody = root.querySelector('#clockBody');
+  const section = root.querySelector('[data-panel="cal"]');
+  const calPane = section.querySelector('#calPane');
+  const clockPane = section.querySelector('#clockPane');
   let calDraft = newCalendar(getLang());
   let clockDraft = newClock();
   let markTool = 'heart';
+  let tab = 'cal';
+  let moreOpen = false; // khối "Tùy chỉnh thêm" – giữ trạng thái mở khi vẽ lại
 
   const selOf = (type) => {
     const it = ctx.selectedItem();
@@ -62,14 +100,32 @@ export function initCalendarPanel(ctx) {
   }
 
   /** Đổi tháng/năm: giữ ngày đầu lịch & dấu ngày trong giới hạn số ngày của tháng mới. */
-  function setMonth(year, month) {
+  function setMonth(year, month, extra = {}) {
     if (month < 1) { month = 12; year -= 1; }
     if (month > 12) { month = 1; year += 1; }
     year = Math.min(YEAR_MAX, Math.max(YEAR_MIN, year));
     const src = calSrc();
     const days = daysIn(year, month);
     const marks = Object.fromEntries(Object.entries(src.marks || {}).filter(([d]) => Number(d) <= days));
-    change('calendar', { year, month, headerDay: Math.min(src.headerDay, days), marks });
+    change('calendar', { year, month, headerDay: Math.min(src.headerDay, days), marks, ...extra });
+  }
+
+  /** Dòng trạng thái + nút thêm: chưa chọn → nút chính dính đáy; đang chọn → báo đang sửa + nút phụ nhỏ. */
+  function addArea(kind, editing) {
+    const attr = kind === 'cal' ? 'data-cal="add"' : 'data-clock="add"';
+    if (!editing) {
+      return {
+        top: '',
+        bottom: `<div class="cal-addbar"><button type="button" class="btn primary wide" ${attr}>${icon('plus', { size: 18 })}${t(`${kind}.add`)}</button></div>`,
+      };
+    }
+    return {
+      top: `<div class="cal-editing">
+        <span>${icon('edit', { size: 15 })}${t(`${kind}.editing`)}</span>
+        <button type="button" class="btn small" ${attr}>${icon('plus', { size: 14 })}${t(`${kind}.addNew`)}</button>
+      </div>`,
+      bottom: '',
+    };
   }
 
   function dayGridHtml(c) {
@@ -88,54 +144,97 @@ export function initCalendarPanel(ctx) {
 
   function drawCal() {
     const c = calSrc();
-    const editing = !!selOf('calendar');
-    root.querySelector('#calHeading').textContent = t(editing ? 'cal.editTitle' : 'cal.title');
-    root.querySelector('#calAddBtn').innerHTML = `${icon('plus', { size: 18 })}${t(editing ? 'cal.addNew' : 'cal.add')}`;
-    calBody.innerHTML = `
+    const area = addArea('cal', !!selOf('calendar'));
+    if (markTool === 'head' && !c.header) markTool = 'heart';
+    const hasMarks = Object.keys(c.marks || {}).length > 0;
+    calPane.innerHTML = `
+      ${area.top}
+      <div class="cal-row-head">
+        <span class="panel-label">${t('cal.month')}</span>
+        <button type="button" class="link-btn" data-cal="today">${t('cal.today')}</button>
+      </div>
       <div class="cal-nav">
         <button type="button" class="icon-btn" data-cal="prev" aria-label="${t('cal.prev')}">‹</button>
         <select class="field" data-cal-input="month" aria-label="${t('cal.month')}">
           ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i + 1 === c.month ? ' selected' : ''}>${monthName(getLang(), i + 1)}</option>`).join('')}
         </select>
+        <input class="field cal-year" type="number" inputmode="numeric" min="${YEAR_MIN}" max="${YEAR_MAX}" value="${c.year}" data-cal-input="year" aria-label="${t('cal.year')}">
         <button type="button" class="icon-btn" data-cal="next" aria-label="${t('cal.next')}">›</button>
       </div>
-      <div class="cal-year-row">
-        <label>${t('cal.year')} <input class="field cal-year" type="number" inputmode="numeric" min="${YEAR_MIN}" max="${YEAR_MAX}" value="${c.year}" data-cal-input="year"></label>
-        <button type="button" class="chip cal-today" data-cal="today">${t('cal.today')}</button>
-      </div>
       <p class="panel-label">${t('cal.paper')}</p>
-      <div class="chips look-chips">${CAL_PAPERS.map((p) => chip('data-cal-paper', p, c.paper === p, t(`cal.paper.${p}`))).join('')}</div>
+      <div class="paper-opts">
+        ${CAL_PAPERS.map((p) => `<button type="button" class="paper-opt${c.paper === p ? ' on' : ''}" data-cal-paper="${p}" aria-pressed="${c.paper === p}"><span class="paper-pv pv-${p}"></span>${t(`cal.paper.${p}`)}</button>`).join('')}
+      </div>
       <label class="toggle"><input type="checkbox" data-cal-input="header" ${c.header ? 'checked' : ''}> ${t('cal.header')}</label>
-      <p class="panel-label">${t('cal.marks')}</p>
-      <div class="chips look-chips">${MARK_TOOLS.filter((m) => m !== 'head' || c.header).map((m) => chip('data-cal-tool', m, markTool === m, `${MARK_ICON[m]} ${t(`cal.mark.${m}`)}`)).join('')}</div>
+      <div class="cal-row-head">
+        <span class="panel-label">${t('cal.marks')}</span>
+        ${hasMarks ? `<button type="button" class="link-btn" data-cal="clear">${t('cal.clearAll')}</button>` : ''}
+      </div>
+      <div class="seg mark-tools">
+        ${MARK_TOOLS.filter((m) => m !== 'head' || c.header).map((m) => `<button type="button" data-cal-tool="${m}" aria-pressed="${markTool === m}" title="${t(`cal.mark.${m}`)}">${icon(MARK_ICON[m], { size: 15 })}<span>${t(`cal.mark.${m}`)}</span></button>`).join('')}
+      </div>
       ${dayGridHtml(c)}
       <p class="panel-hint">${t('cal.marksHint')}</p>
-      <p class="panel-label">${t('cal.weekStart')}</p>
-      <div class="chips look-chips">${[1, 0].map((v) => chip('data-cal-ws', v, c.weekStart === v, t(`cal.ws.${v}`))).join('')}</div>
-      <p class="panel-label">${t('cal.lang')}</p>
-      <div class="chips look-chips">${['vi', 'en'].map((v) => chip('data-cal-lang', v, c.lang === v, v === 'vi' ? 'Tiếng Việt' : 'English')).join('')}</div>
-      <p class="panel-label">${t('cal.color')}</p>
-      ${swatchRow('data-cal-color', CAL_INK, c.color)}
-      <p class="panel-label">${t('cal.accent')}</p>
-      ${swatchRow('data-cal-accent', CAL_ACCENTS, c.accent)}`;
+      <details class="cal-more"${moreOpen ? ' open' : ''}>
+        <summary>${icon('sliders', { size: 15 })}${t('cal.more')}</summary>
+        <p class="panel-label">${t('cal.color')}</p>
+        ${swatchRow('data-cal-color', CAL_INK, c.color)}
+        <p class="panel-label">${t('cal.accent')}</p>
+        ${swatchRow('data-cal-accent', CAL_ACCENTS, c.accent)}
+        <p class="panel-label">${t('cal.weekStart')}</p>
+        <div class="chips look-chips">${[1, 0].map((v) => chip('data-cal-ws', v, c.weekStart === v, t(`cal.ws.${v}`))).join('')}</div>
+        <p class="panel-label">${t('cal.lang')}</p>
+        <div class="chips look-chips">${['vi', 'en'].map((v) => chip('data-cal-lang', v, c.lang === v, v === 'vi' ? 'Tiếng Việt' : 'English')).join('')}</div>
+      </details>
+      ${area.bottom}`;
   }
 
   function drawClock() {
     const k = clockSrc();
-    const editing = !!selOf('clock');
-    root.querySelector('#clockHeading').textContent = t(editing ? 'clock.editTitle' : 'clock.title');
-    root.querySelector('#clockAddBtn').innerHTML = `${icon('plus', { size: 18 })}${t(editing ? 'clock.addNew' : 'clock.add')}`;
-    clockBody.innerHTML = `
-      <p class="panel-label">${t('clock.time')}</p>
-      <input class="field clock-time" type="time" value="${pad2(k.hour)}:${pad2(k.minute)}" data-clock-input="time" aria-label="${t('clock.time')}">
-      <label class="toggle"><input type="checkbox" data-clock-input="numbers" ${k.numbers ? 'checked' : ''}> ${t('clock.numbers')}</label>
+    const area = addArea('clock', !!selOf('clock'));
+    const h12 = k.hour % 12 || 12;
+    clockPane.innerHTML = `
+      ${area.top}
+      <div class="clock-top">
+        <div class="clock-pv-wrap">${clockSvg(k)}</div>
+        <div class="clock-time-box">
+          <p class="panel-label">${t('clock.time')}</p>
+          <input class="field clock-time" type="time" value="${pad2(k.hour)}:${pad2(k.minute)}" data-clock-input="time" aria-label="${t('clock.time')}">
+          <label class="toggle"><input type="checkbox" data-clock-input="numbers" ${k.numbers ? 'checked' : ''}> ${t('clock.numbers')}</label>
+        </div>
+      </div>
+      <label class="clock-range"><span>${t('clock.hour')}</span>
+        <input type="range" min="1" max="12" step="1" value="${h12}" data-clock-range="hour" aria-label="${t('clock.hour')}">
+        <output data-clock-out="hour">${h12}</output></label>
+      <label class="clock-range"><span>${t('clock.minute')}</span>
+        <input type="range" min="0" max="59" step="1" value="${k.minute}" data-clock-range="minute" aria-label="${t('clock.minute')}">
+        <output data-clock-out="minute">${pad2(k.minute)}</output></label>
+      <p class="panel-label">${t('clock.presets')}</p>
+      <div class="chips look-chips">
+        ${CLOCK_PRESETS.map(([h, m]) => chip('data-clock-preset', `${h}:${m}`, h12 === h && k.minute === m, `${pad2(h)}:${pad2(m)}`)).join('')}
+      </div>
       <p class="panel-label">${t('clock.face')}</p>
       ${swatchRow('data-clock-face', CLOCK_FACES, k.face)}
       <p class="panel-label">${t('clock.hand')}</p>
-      ${swatchRow('data-clock-hand', CLOCK_HANDS, k.hand)}`;
+      ${swatchRow('data-clock-hand', CLOCK_HANDS, k.hand)}
+      <p class="panel-hint">${t('clock.hint')}</p>
+      ${area.bottom}`;
+  }
+
+  /** Giờ mới từ thanh trượt / giờ nhanh (1–12): giữ buổi sáng / chiều của giờ đang có. */
+  const hourFrom = (v, cur) => (v % 12) + (cur >= 12 ? 12 : 0);
+
+  function showTab() {
+    section.querySelectorAll('[data-cal-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.calTab === tab)));
+    calPane.hidden = tab !== 'cal';
+    clockPane.hidden = tab !== 'clock';
   }
 
   function sync() {
+    // chọn lịch / đồng hồ trên bảng → tự mở đúng tab
+    if (selOf('calendar')) tab = 'cal';
+    else if (selOf('clock')) tab = 'clock';
+    showTab();
     drawCal();
     drawClock();
   }
@@ -144,24 +243,27 @@ export function initCalendarPanel(ctx) {
     const c = calSrc();
     if (markTool === 'head') return change('calendar', { headerDay: d });
     const marks = { ...(c.marks || {}) };
-    if (markTool === 'clear' || marks[d] === markTool) delete marks[d];
+    if (marks[d] === markTool) delete marks[d]; // chạm lại ngày đã có đúng dấu này → bỏ dấu
     else marks[d] = markTool;
     change('calendar', { marks });
   }
 
-  const section = root.querySelector('[data-panel="cal"]');
   section.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
     const c = calSrc();
+    if (d.calTab) {
+      tab = d.calTab;
+      return showTab();
+    }
     if (d.cal === 'prev') return setMonth(c.year, c.month - 1);
     if (d.cal === 'next') return setMonth(c.year, c.month + 1);
     if (d.cal === 'today') {
       const now = new Date();
-      setMonth(now.getFullYear(), now.getMonth() + 1);
-      return change('calendar', { headerDay: now.getDate() });
+      return setMonth(now.getFullYear(), now.getMonth() + 1, { headerDay: now.getDate() });
     }
+    if (d.cal === 'clear') return change('calendar', { marks: {} });
     if (d.cal === 'add') {
       const src = selOf('calendar') ? newCalendar(getLang()) : calDraft;
       ctx.addAndSelect({ ...structuredClone(src), id: ctx.newId('i'), scale: 0.8, ...ctx.spawnPoint(), rotation: 0 });
@@ -177,19 +279,45 @@ export function initCalendarPanel(ctx) {
     if (d.calDay) return tapDay(Number(d.calDay));
     if (d.calTool) {
       markTool = d.calTool;
-      return drawCal();
+      section.querySelectorAll('[data-cal-tool]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      return;
     }
     if (d.calPaper) return change('calendar', { paper: d.calPaper });
     if (d.calWs) return change('calendar', { weekStart: Number(d.calWs) });
     if (d.calLang) return change('calendar', { lang: d.calLang });
     if (d.calColor) return change('calendar', { color: d.calColor });
     if (d.calAccent) return change('calendar', { accent: d.calAccent });
+    if (d.clockPreset) {
+      const [h, m] = d.clockPreset.split(':').map(Number);
+      return change('clock', { hour: hourFrom(h, clockSrc().hour), minute: m });
+    }
     if (d.clockFace) return change('clock', { face: d.clockFace });
     if (d.clockHand) return change('clock', { hand: d.clockHand });
+  });
+  section.addEventListener('toggle', (e) => {
+    if (e.target.matches?.('.cal-more')) moreOpen = e.target.open;
+  }, true);
+  // Kéo thanh trượt giờ / phút: chỉ vẽ lại hình xem trước (nhẹ); thả tay mới ghi vào bảng (1 bước hoàn tác)
+  section.addEventListener('input', (e) => {
+    const r = e.target.dataset.clockRange;
+    if (!r) return;
+    const k = clockSrc();
+    const v = Number(e.target.value);
+    const hv = Number(clockPane.querySelector('[data-clock-range="hour"]').value);
+    const mv = Number(clockPane.querySelector('[data-clock-range="minute"]').value);
+    const next = { ...k, hour: hourFrom(hv, k.hour), minute: mv };
+    clockPane.querySelector('.clock-pv-wrap').innerHTML = clockSvg(next);
+    clockPane.querySelector(`[data-clock-out="${r}"]`).textContent = r === 'hour' ? v : pad2(v);
+    clockPane.querySelector('.clock-time').value = `${pad2(next.hour)}:${pad2(next.minute)}`;
   });
   section.addEventListener('change', (e) => {
     const el = e.target;
     const c = calSrc();
+    if (el.dataset.clockRange) {
+      const v = Number(el.value);
+      const k = clockSrc();
+      return change('clock', el.dataset.clockRange === 'hour' ? { hour: hourFrom(v, k.hour) } : { minute: v });
+    }
     if (el.dataset.calInput === 'month') return setMonth(c.year, Number(el.value));
     if (el.dataset.calInput === 'year') {
       const y = Number(el.value);
@@ -197,10 +325,7 @@ export function initCalendarPanel(ctx) {
       el.value = c.year; // năm không hợp lệ → trả về năm cũ
       return;
     }
-    if (el.dataset.calInput === 'header') {
-      if (!el.checked && markTool === 'head') markTool = 'heart';
-      return change('calendar', { header: el.checked });
-    }
+    if (el.dataset.calInput === 'header') return change('calendar', { header: el.checked });
     if (el.dataset.clockInput === 'time') {
       const [h, m] = (el.value || '').split(':').map(Number);
       if (Number.isInteger(h) && Number.isInteger(m)) change('clock', { hour: h, minute: m });
