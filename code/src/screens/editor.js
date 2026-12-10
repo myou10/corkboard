@@ -38,7 +38,7 @@ import { resetHistory } from '../store/history.js';
 import { BOARD_STYLES, BACKGROUNDS, BG_COLORS, FRAME_COLORS, DEFAULT_BG_COLOR, CHECK_COLORS, DEFAULT_CHECK_COLOR, checkPreviewCss } from '../board/styles.js';
 import { parseHex } from '../ui/hex.js';
 
-const TOOLS = ['photo', 'booth', 'deco', 'text', 'goal', 'look', 'tpl'];
+const TOOLS = ['photo', 'booth', 'deco', 'text', 'quote', 'goal', 'look', 'tpl'];
 let reopenPanel = null; // giữ ngăn đang mở khi vẽ lại màn (vd. sau khi đổi cỡ bảng)
 const WEEK = 7 * 24 * 3600 * 1000;
 const ZOOM_STEP = 1.25; // mỗi lần bấm + / − trên cụm nút phóng to
@@ -188,12 +188,6 @@ export function renderEditor(root, { go }) {
           <section class="panel" data-panel="text">
             <h3 id="textTitle">${t('panel.text.title')}</h3>
             <textarea id="textInput" class="text-input" rows="2" maxlength="300" placeholder="${t('text.placeholder')}"></textarea>
-            <p class="panel-label">${t('panel.text.quotes')}</p>
-            <div class="quote-box" title="${t('panel.text.quotesHint')}">
-              ${['vi', 'en'].map((l) => `<p class="font-group">${t(`quotes.${l}`)}</p>
-              <div class="quote-list">${QUOTES[l].map((q, i) => `<button type="button" class="quote" data-quote="${l}:${i}">${q}</button>`).join('')}</div>`).join('')}
-            </div>
-            <p class="panel-hint">${t('panel.text.quotesHint')}</p>
             <p class="panel-label">${t('panel.text.font')}</p>
             <div class="chips font-cats" data-chips="fontcat">
               ${['all', ...FONT_GROUPS]
@@ -229,6 +223,12 @@ export function renderEditor(root, { go }) {
                 hex: hexInputHtml('textColorHex', TEXT_COLORS[0], t('color.hex')) })}
             </div>
             <button type="button" class="btn primary wide" data-action="add-text" id="addTextBtn">${icon('plus', { size: 18 })}${t('panel.text.add')}</button>
+          </section>
+          <section class="panel" data-panel="quote">
+            <h3>${t('panel.text.quotes')}</h3>
+            <p class="panel-hint">${t('panel.text.quotesHint')}</p>
+            ${['vi', 'en'].map((l) => `<p class="font-group">${t(`quotes.${l}`)}</p>
+            <div class="quote-list">${QUOTES[l].map((q, i) => `<button type="button" class="quote" data-quote="${l}:${i}">${q}</button>`).join('')}</div>`).join('')}
           </section>
           <section class="panel" data-panel="look">
             <h3>${t('panel.look.title')}</h3>

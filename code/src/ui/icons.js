@@ -2,7 +2,7 @@
 // Chỉ nhập đúng icon dùng → được gói sẵn vào app, chạy offline. Emoji chỉ còn cho đồ trang trí trên bảng.
 import {
   ArrowLeft, Undo2, Redo2, Download, Ellipsis, Save, FolderOpen, FilePlus2, Smartphone, Monitor, ScrollText,
-  Image, Film, Sticker, Type, ListChecks, Palette, LayoutTemplate,
+  Image, Film, Sticker, Type, Quote, ListChecks, Palette, LayoutTemplate,
   BringToFront, SendToBack, Copy, Ribbon, Lock, LockOpen, NotebookPen, Frame, ImagePlus, Crop, Pencil, Trash2,
   Minus, Plus, RefreshCw, Check, Search, X, Languages, ZoomIn, ZoomOut, Share2, Info, Scissors, Sparkles,
 } from 'lucide';
@@ -10,7 +10,7 @@ import {
 const ICONS = {
   back: ArrowLeft, undo: Undo2, redo: Redo2, export: Download, menu: Ellipsis,
   backup: Save, restore: FolderOpen, new: FilePlus2, phone: Smartphone, desktop: Monitor, credits: ScrollText,
-  photo: Image, booth: Film, deco: Sticker, text: Type, goal: ListChecks, look: Palette, tpl: LayoutTemplate,
+  photo: Image, booth: Film, deco: Sticker, text: Type, quote: Quote, goal: ListChecks, look: Palette, tpl: LayoutTemplate,
   front: BringToFront, 'back-layer': SendToBack, duplicate: Copy, 'over-drape': Ribbon, lock: Lock, unlock: LockOpen,
   note: NotebookPen, frame: Frame, slot: ImagePlus, 'slot-edit': Crop, edit: Pencil, delete: Trash2,
   minus: Minus, plus: Plus, replace: RefreshCw, check: Check, search: Search, close: X, lang: Languages,

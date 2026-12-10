@@ -72,7 +72,6 @@
 .pinpop .swatch { width: 30px; height: 30px; }
 
 /* Câu có sẵn (ngăn Chữ) */
-.quote-box { max-height: 190px; overflow-y: auto; margin-bottom: 4px; padding-right: 2px; }
 .quote-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .quote { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 11px; font-size: 13px; color: var(--ink); text-align: left; }
 .quote:hover { border-color: var(--pink); background: #fff5f8; }
@@ -388,6 +387,28 @@
 
 /* Ngăn Nền: rèm & bóng nắng xuống dòng cho dễ thấy hết */
 .look-chips { flex-wrap: wrap; gap: 6px; }
+/* Kiểu bảng / Nền xung quanh: thẻ có hình xem trước – giữ đúng bản đã duyệt trước khi trang đầu đổi giao diện
+   (trang đầu dùng bản riêng .start .opt…, nên ngăn Nền cần bộ kiểu này) */
+.opts { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 10px; margin-bottom: 22px; }
+.opt {
+  position: relative; border: 2px dashed var(--line); background: #fff; border-radius: 20px; padding: 12px 6px; transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  font-weight: 600; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--ink);
+}
+.opt:hover { background: var(--hover); transform: translateY(-1px); }
+.opt.on { border: 2px solid #ee9fbb; background: #fff4f7; }
+.opt.on::after {
+  content: ''; position: absolute; top: -10px; right: 14px; width: 24px; height: 24px; transform: rotate(12deg);
+  background: url('/assets/stickers/fluent3d/round_pushpin.png') center / contain no-repeat;
+}
+.pv { display: block; border-radius: 5px; }
+.pv-board-wood-cork { width: 60px; height: 42px; background: var(--cork); border: 5px solid var(--wood); }
+.pv-board-white-grid { width: 60px; height: 42px; border: 5px solid #fff; box-shadow: 0 0 0 1px #ddd;
+  background: linear-gradient(#e9e3f5 1px, transparent 1px) 0 0 / 7px 7px, linear-gradient(90deg, #e9e3f5 1px, transparent 1px) 0 0 / 7px 7px, #fffdf9; }
+.pv-bg-stripe-pastel { width: 46px; height: 40px;
+  background: repeating-linear-gradient(90deg, #fde9ee 0 6px, #fff7e8 6px 11px, #e7f3ea 11px 15px, #efe8fb 15px 20px); }
+.pv-bg-check-pastel { width: 46px; height: 40px;
+  background: repeating-linear-gradient(0deg, rgba(246,211,220,.7) 0 7px, transparent 7px 14px), repeating-linear-gradient(90deg, rgba(246,211,220,.7) 0 7px, transparent 7px 14px), #fff; }
+.pv-bg-plain { width: 46px; height: 40px; background: #fbeff2; border: 1px solid var(--line); }
 /* Rèm & mái: thẻ có ảnh minh họa */
 .drape-opts { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); margin-bottom: 14px; }
 .drape-opts .opt { padding: 6px 6px 8px; gap: 5px; font-size: 12px; line-height: 1.25; text-align: center; }
