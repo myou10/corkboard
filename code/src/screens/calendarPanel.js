@@ -3,6 +3,7 @@
 // đang chọn → sửa thẳng vật trên bảng, nút Thêm thu nhỏ thành "Thêm bản khác" để khỏi nhầm.
 import { t, getLang } from '../i18n/index.js';
 import { icon } from '../ui/icons.js';
+import { colorMoreHtml, parseHex } from '../ui/hex.js';
 import {
   CAL_PAPERS, CAL_INK, CAL_ACCENTS, CLOCK_FACES, CLOCK_HANDS, YEAR_MIN, YEAR_MAX,
   daysIn, monthName, newCalendar, newClock, NOTE_MAX, GINGHAM_COLORS, SOLID_PAPERS, paperColor,
@@ -26,9 +27,17 @@ export function calendarPanelHtml() {
     </section>`;
 }
 
-const swatchRow = (attr, list, current) => `
+// Ô màu tự chọn / gõ mã: data-cal-custom="loại:thuộc tính" (vd. clock:face) → áp dụng khi chọn xong (sự kiện change)
+const CUSTOM_TARGET = {
+  pcolor: ['calendar', 'paperColor'], color: ['calendar', 'color'], accent: ['calendar', 'accent'],
+  face: ['clock', 'face'], hand: ['clock', 'hand'],
+};
+const swatchRow = (attr, list, current, custom) => `
   <div class="swatches">
     ${list.map((c) => `<button type="button" class="swatch${c === current ? ' on' : ''}" style="--c:${c}" ${attr}="${c}" aria-label="${c}" aria-pressed="${c === current}"></button>`).join('')}
+    ${custom ? colorMoreHtml({ on: !!current && !list.includes(current), color: current, label: t('panel.text.customColor'), pickLabel: t('color.pick'),
+      picker: `<input type="color" data-cal-custom="${custom}" value="${current || list[0]}" aria-label="${t('panel.text.customColor')}">`,
+      hex: `<input type="text" class="hex-input" data-cal-custom="${custom}" value="${(current || '').toUpperCase()}" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#RRGGBB" aria-label="${t('color.hex')}" title="${t('color.hex')}">` }) : ''}
   </div>`;
 const chip = (attr, v, on, label) =>
   `<button type="button" class="chip${on ? ' on' : ''}" ${attr}="${v}" aria-pressed="${on}">${label}</button>`;
@@ -186,7 +195,7 @@ export function initCalendarPanel(ctx) {
         ${CAL_PAPERS.map((p) => `<button type="button" class="paper-opt${c.paper === p ? ' on' : ''}" data-cal-paper="${p}" aria-pressed="${c.paper === p}"><span class="paper-pv pv-${p}"></span>${t(`cal.paper.${p}`)}</button>`).join('')}
       </div>
       ${c.paper === 'clear' ? '' : `<p class="panel-label">${t(`cal.paperColor.${c.paper}`)}</p>
-      ${swatchRow('data-cal-pcolor', c.paper === 'gingham' ? GINGHAM_COLORS : SOLID_PAPERS, paperColor(c))}`}
+      ${swatchRow('data-cal-pcolor', c.paper === 'gingham' ? GINGHAM_COLORS : SOLID_PAPERS, paperColor(c), 'pcolor')}`}
       <label class="toggle"><input type="checkbox" data-cal-input="header" ${c.header ? 'checked' : ''}> ${t('cal.header')}</label>
       <div class="cal-row-head">
         <span class="panel-label">${t('cal.marks')}</span>
@@ -201,9 +210,9 @@ export function initCalendarPanel(ctx) {
       <details class="cal-more"${moreOpen ? ' open' : ''}>
         <summary>${icon('sliders', { size: 15 })}${t('cal.more')}</summary>
         <p class="panel-label">${t('cal.color')}</p>
-        ${swatchRow('data-cal-color', CAL_INK, c.color)}
+        ${swatchRow('data-cal-color', CAL_INK, c.color, 'color')}
         <p class="panel-label">${t('cal.accent')}</p>
-        ${swatchRow('data-cal-accent', CAL_ACCENTS, c.accent)}
+        ${swatchRow('data-cal-accent', CAL_ACCENTS, c.accent, 'accent')}
         <p class="panel-label">${t('cal.weekStart')}</p>
         <div class="chips look-chips">${[1, 0].map((v) => chip('data-cal-ws', v, c.weekStart === v, t(`cal.ws.${v}`))).join('')}</div>
         <p class="panel-label">${t('cal.lang')}</p>
@@ -238,9 +247,9 @@ export function initCalendarPanel(ctx) {
         ${CLOCK_PRESETS.map(([h, m]) => chip('data-clock-preset', `${h}:${m}`, h12 === h && k.minute === m, `${pad2(h)}:${pad2(m)}`)).join('')}
       </div>
       <p class="panel-label">${t('clock.face')}</p>
-      ${swatchRow('data-clock-face', CLOCK_FACES, k.face)}
+      ${swatchRow('data-clock-face', CLOCK_FACES, k.face, 'face')}
       <p class="panel-label">${t('clock.hand')}</p>
-      ${swatchRow('data-clock-hand', CLOCK_HANDS, k.hand)}
+      ${swatchRow('data-clock-hand', CLOCK_HANDS, k.hand, 'hand')}
       <p class="panel-hint">${t('clock.hint')}</p>
       ${area.bottom}`;
   }
@@ -340,6 +349,14 @@ export function initCalendarPanel(ctx) {
   section.addEventListener('change', (e) => {
     const el = e.target;
     const c = calSrc();
+    if (el.dataset.calCustom) {
+      const [kind, prop] = CUSTOM_TARGET[el.dataset.calCustom] || [];
+      const v = parseHex(el.value);
+      if (kind && v) return change(kind, { [prop]: v });
+      const cur = (kind === 'clock' ? clockSrc() : c)[prop] || '';
+      if (el.classList.contains('hex-input')) el.value = cur.toUpperCase(); // mã sai → trả về màu đang dùng
+      return;
+    }
     if (el.dataset.clockRange) {
       const v = Number(el.value);
       const k = clockSrc();

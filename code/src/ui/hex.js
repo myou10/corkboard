@@ -41,6 +41,24 @@ export const colorMoreHtml = ({ on = false, color = '', label, pickLabel, picker
     </span>
   </span>`;
 
+/**
+ * Đặt bảng nhỏ nổi (position: fixed) ngay dưới nút ＋: cột công cụ có thanh cuộn sẽ cắt mất
+ * phần thò ra nếu để absolute. Giữ trọn trong màn hình; thiếu chỗ phía dưới thì mở lên trên.
+ */
+function placePop(btn, pop) {
+  const m = 8;
+  const b = btn.getBoundingClientRect();
+  pop.style.position = 'fixed';
+  pop.style.right = 'auto';
+  const w = pop.offsetWidth;
+  const h = pop.offsetHeight;
+  const left = Math.max(m, Math.min(b.left, window.innerWidth - w - m));
+  let top = b.bottom + 8;
+  if (top + h > window.innerHeight - m) top = Math.max(m, b.top - h - 8);
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
 // Mở / đóng bảng nhỏ (gắn 1 lần cho cả app): bấm ＋ để mở, bấm ra ngoài hoặc Esc để đóng
 function closeAll(except) {
   document.querySelectorAll('.color-pop:not([hidden])').forEach((p) => {
@@ -57,13 +75,15 @@ document.addEventListener('click', (e) => {
     closeAll(pop);
     pop.hidden = !open;
     btn.setAttribute('aria-expanded', String(open));
-    if (open) {
-      // tràn mép phải màn hình → canh theo mép phải nút
-      pop.classList.remove('flip');
-      if (pop.getBoundingClientRect().right > window.innerWidth - 8) pop.classList.add('flip');
-    }
+    if (open) placePop(btn, pop);
     return;
   }
   if (!e.target.closest?.('.color-pop')) closeAll();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+// cuộn / đổi cỡ cửa sổ: bảng nổi không chạy theo nút → đóng lại (trừ lúc đang gõ mã trong bảng)
+document.addEventListener('scroll', (e) => {
+  if (!document.activeElement?.closest?.('.color-pop') && !e.target.closest?.('.color-pop')) closeAll();
+}, true);
+// (điện thoại: bàn phím bật lên khi gõ mã cũng làm đổi cỡ → không đóng lúc đang gõ)
+window.addEventListener('resize', () => { if (!document.activeElement?.closest?.('.color-pop')) closeAll(); });
