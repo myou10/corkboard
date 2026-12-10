@@ -365,12 +365,11 @@ export const BOOTHS = {
       dots(dotsBand, band.w, band.h, { color: 'rgba(255,255,255,0.7)', gap: 16, r: 2 });
       g.add(dotsBand);
       g.add(new Konva.Rect({ x: band.x + 6, y: band.y + 6, width: band.w - 12, height: band.h - 12, cornerRadius: 10, stroke: 'rgba(255,255,255,0.9)', strokeWidth: 1.6, dash: [5, 4], listening: false }));
-      label(g, 'best day', { y: 952, w: t.w, size: 40, color: '#c2577a', font: 'Patrick Hand', style: 'normal' });
-      canvasShape(g, (c) => { sparkle(c, 70, 972, 9, '#ffffff'); sparkle(c, 232, 966, 7, '#ffffff'); sparkle(c, 244, 990, 4, '#ffffff', { alpha: 0.8 }); });
-      micro(g, 'PURIKURA · 2026', { y: 1004, w: t.w, color: '#c2577a', size: 10, spacing: 3, opacity: 0.75 });
+      label(g, 'best day', { y: 964, w: t.w, size: 40, color: '#c2577a', font: 'Patrick Hand', style: 'normal' });
+      canvasShape(g, (c) => { sparkle(c, 70, 984, 9, '#ffffff'); sparkle(c, 232, 978, 7, '#ffffff'); sparkle(c, 244, 1002, 4, '#ffffff', { alpha: 0.8 }); });
     },
   },
-  // Lưới 2×2 kiểu studio Hàn: giấy hồng chấm bi, ảnh in viền trắng, nơ satin, chữ "Photo studio"
+  // Lưới 2×2 kiểu studio Hàn: giấy hồng chấm bi, ảnh in viền trắng, chữ "Photo studio" (đã bỏ nơ + chữ nhỏ theo yêu cầu)
   'grid-studio': {
     w: 600, h: 780,
     slots: [
@@ -386,9 +385,7 @@ export const BOOTHS = {
         withContact(g, new Konva.Rect({ x: m.x, y: m.y, width: m.w, height: m.h, fill: '#fffdf9', cornerRadius: 5, listening: false }));
         addPaperGrain(g, { ...m, cornerRadius: 5 });
       });
-      label(g, 'Photo studio', { x: 40, y: 682, w: t.w - 80, size: 42, color: '#ffffff', font: 'Pacifico', style: 'normal', shadow: true });
-      micro(g, 'No.0128 · 4 CUTS · SMILE!', { y: 748, w: t.w, color: '#ffffff', size: 11, spacing: 2, opacity: 0.9 });
-      canvasShape(g, (c) => cuteBow(c, t.w / 2, 30, 46, bowColors('#e85d7e')), { shadow: true });
+      label(g, 'Photo studio', { x: 40, y: 696, w: t.w - 80, size: 42, color: '#ffffff', font: 'Pacifico', style: 'normal', shadow: true });
       canvasShape(g, (c) => {
         sparkle(c, 30, 34, 13, '#ffffff');
         sparkle(c, 52, 22, 6, '#ffffff', { alpha: 0.85 });
@@ -445,7 +442,6 @@ export const BOOTHS = {
         sparkle(c, 50, 500, 4, '#fff4ea', { alpha: 0.8 });
       }, { shadow: true });
       label(g, 'love you', { y: 762, w: t.w, size: 46, color: '#f8e2cf', font: 'Pacifico', style: 'normal', shadow: true });
-      micro(g, 'FILM 400 · 36 EXP · ▸ 14', { y: 842, w: t.w, color: edgeInk, size: 10, spacing: 2, opacity: 0.8 });
     },
   },
   // Thẻ trình phát nhạc (vẽ chung chung, không logo)
