@@ -287,7 +287,7 @@ export const TEMPLATES = [
       G('Q4 focus ✦', [['finish main project', true], ['read 1 book / month'], ['deep work 2h daily'], ['save 30% income']], [0.27, 0.52, -1, 1.25], [0.5, 0.28, -1, 0.92]),
       B('plain-landscape', '#ffffff', [0.6, 0.36, 3, 1.05], [0.38, 0.58, 3, 0.66]),
       B('plain-polaroid', '#ffffff', [0.8, 0.58, -4, 0.95], [0.67, 0.64, -4, 0.66]),
-      S('note-grid', [0.56, 0.78, 4, 0.6], [0.3, 0.84, 4, 0.45]),
+      S('note-butter', [0.56, 0.78, 4, 0.6], [0.3, 0.84, 4, 0.45]),
       T('less noise,\nmore focus', 'type', INK, [0.56, 0.81, 4, 0.3], [0.3, 0.865, 4, 0.26]),
       T('DEEP WORK', 'type', INK, [0.27, 0.16, -2, 0.5], [0.5, 0.07, -2, 0.45], { paper: 'tag' }),
       T('2026', 'type', INK, [0.9, 0.86, 3, 0.42], [0.75, 0.86, 3, 0.38], { paper: 'tag' }),
