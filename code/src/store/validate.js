@@ -81,6 +81,10 @@ function cleanItem(raw, size) {
               }),
             }
           : {}),
+        // dòng "to / from" của khung lá thư (chỉ khung có names) – chữ thuần, ngắn
+        ...(t.names && (str(raw.names?.to, 24) || str(raw.names?.from, 24))
+          ? { names: { to: str(raw.names?.to, 24), from: str(raw.names?.from, 24) } }
+          : {}),
         ...(t.plain ? { color: BOOTH_COLORS.some((c) => c.hex === raw.color) ? raw.color : BOOTH_COLORS[0].hex } : {}),
         // mặt sau khung (lật ở chế độ Xem) – chỉ lưu khi có ghi chú / ngày
         ...(raw.back?.note || raw.back?.date ? { back: { note: str(raw.back?.note, 500), date: str(raw.back?.date, 20) } } : {}),

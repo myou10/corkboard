@@ -7,21 +7,20 @@ import { boardLabels } from '../screens/labels.js';
 
 /**
  * kind: 'deco' | 'vision' → chỉ hiện mẫu nhóm đó; bỏ trống = tất cả.
- * Mẫu gom theo tông màu (hồng → xanh → be ấm → trầm) để lướt thấy liền mạch; nhóm trống thì bỏ.
+ * Mẫu xếp liền theo tông màu (hồng → xanh → be ấm → trầm) để lướt thấy liền mạch – không hiện nhãn nhóm.
  */
-export const templateGridHtml = (ratio, kind) =>
-  TEMPLATE_TONES.map((tone) => {
-    const list = TEMPLATES.filter((tp) => (!kind || tp.kind === kind) && tp.tone === tone.key);
-    if (!list.length) return '';
-    return `<div class="tpl-group">
-      <p class="tpl-tone"><i style="background:${tone.dot}"></i>${t(`tplTone.${tone.key}`)}</p>
-      <div class="tpl-grid ratio-${ratio}">
-        ${list.map((tp) => `<button type="button" class="tpl-pick" data-template="${tp.id}" title="${t(`tpl.${tp.id}`)}">
-          <span class="tpl-thumb"><i>✿</i></span><span class="tpl-name">${t(`tpl.${tp.id}`)}</span>
-        </button>`).join('')}
-      </div>
-    </div>`;
-  }).join('');
+export const templateGridHtml = (ratio, kind) => {
+  const order = (tp) => TEMPLATE_TONES.findIndex((tone) => tone.key === tp.tone);
+  const list = TEMPLATES.filter((tp) => !kind || tp.kind === kind)
+    .map((tp, i) => ({ tp, i }))
+    .sort((a, b) => order(a.tp) - order(b.tp) || a.i - b.i)
+    .map(({ tp }) => tp);
+  return `<div class="tpl-grid ratio-${ratio}">
+    ${list.map((tp) => `<button type="button" class="tpl-pick" data-template="${tp.id}" title="${t(`tpl.${tp.id}`)}">
+      <span class="tpl-thumb"><i>✿</i></span><span class="tpl-name">${t(`tpl.${tp.id}`)}</span>
+    </button>`).join('')}
+  </div>`;
+};
 
 const cache = new Map(); // `${id}-${ratio}` → dataURL
 

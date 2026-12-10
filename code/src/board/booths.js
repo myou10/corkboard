@@ -81,9 +81,9 @@ function whenFont(node, font, style) {
   }).catch(() => {});
 }
 
-function label(g, text, { x = 0, y, w, size = 30, color = INK, font = 'Quicksand', style = 'bold', align = 'center', spacing = 0, opacity = 1, shadow = false }) {
+function label(g, text, { x = 0, y, w, size = 30, color = INK, font = 'Quicksand', style = 'bold', align = 'center', spacing = 0, opacity = 1, shadow = false, wrap, ellipsis }) {
   const node = new Konva.Text({
-    x, y, width: w, text, fontFamily: font, fontStyle: style, fontSize: size, fill: color, align, letterSpacing: spacing, opacity, listening: false,
+    x, y, width: w, text, ...(wrap ? { wrap, ellipsis, height: size * 1.3 } : {}), fontFamily: font, fontStyle: style, fontSize: size, fill: color, align, letterSpacing: spacing, opacity, listening: false,
     ...(shadow ? { shadowColor: '#3d2f33', shadowBlur: 6, shadowOffsetY: 2, shadowOpacity: 0.25 } : {}),
   });
   g.add(node);
@@ -716,7 +716,6 @@ Object.assign(BOOTHS, {
       }));
       addPaperGrain(g, { x: 10, y: 10, w: t.w - 20, h: t.h - 20, cornerRadius: 6 });
       label(g, 'post card', { x: 44, y: 52, w: 240, size: 34, color: '#8b5a65', font: 'Patrick Hand', style: 'normal', align: 'left' });
-      micro(g, 'CORRESPONDENCE', { x: 46, y: 96, w: 240, size: 10, color: '#8b5a65', spacing: 3, align: 'left', opacity: 0.7 });
       postStamp(g, 392, 38, 84, 96, '#e3a0b1');
       postmark(g, 382, 112, 36, ['POST', '·2026·'], '#8b5a65');
       // nền giấy trắng dưới ảnh
@@ -735,8 +734,9 @@ Object.assign(BOOTHS, {
   // Thư giấy kẻ ô xanh pastel: nắp gập, ảnh lồng trong nhãn giấy trắng, nơ vải nhỏ, nhãn ngày
   'letter-blue': {
     w: 520, h: 720,
+    names: true, // dòng "to / from" người dùng tự điền (item.names)
     slots: [{ x: 96, y: 226, w: 328, h: 332 }],
-    draw(g, t) {
+    draw(g, t, item) {
       shadowedRect(g, {
         x: 20, y: 40, width: 480, height: 660, cornerRadius: 4,
         fillLinearGradientStartPoint: { x: 0, y: 40 }, fillLinearGradientEndPoint: { x: 0, y: 700 },
@@ -761,10 +761,9 @@ Object.assign(BOOTHS, {
       shadowedRect(g, { x: 76, y: 206, width: 368, height: 418, fill: '#fffdf9', cornerRadius: 3 });
       addPaperGrain(g, { x: 76, y: 206, w: 368, h: 418, cornerRadius: 3 });
       micro(g, 'DEAR YOU · 10.12.2026', { x: 76, y: 580, w: 368, size: 12, color: '#5f7089', spacing: 2 });
-      label(g, 'to: you   from: me', { x: 40, y: 646, w: 440, size: 24, color: '#5b4a4f', font: 'Patrick Hand', style: 'normal', opacity: 0.85 });
-    },
-    overlay(g) {
-      canvasShape(g, (c) => cuteBow(c, 260, 214, 44, bowColors('#7f9cc4')), { shadow: true });
+      const to = item?.names?.to || 'you';
+      const from = item?.names?.from || 'me';
+      label(g, `to: ${to}   from: ${from}`, { x: 30, y: 646, w: 460, size: 24, color: '#5b4a4f', font: 'Patrick Hand', style: 'normal', opacity: 0.85, wrap: 'none', ellipsis: true });
     },
   },
   // Phong bì vintage nâu trầm caro quả trám, khung ren trắng mảnh, sáp niêm phong ở chóp nắp
@@ -793,12 +792,9 @@ Object.assign(BOOTHS, {
       g.add(new Konva.Rect({ x: s.x - 9, y: s.y - 9, width: s.w + 18, height: s.h + 18, stroke: 'rgba(93, 70, 81, 0.45)', strokeWidth: 1.2, dash: [2, 5], listening: false }));
       fold(g, [0, 586, t.w, 586], { dark: 'rgba(40, 25, 32, 0.25)', light: 'rgba(255, 255, 255, 0.14)' });
       label(g, 'sealed with love', { x: 0, y: 610, w: t.w, size: 34, color: '#f6e9dc', font: 'Patrick Hand', style: 'normal' });
-      micro(g, 'VINTAGE POST · 2026', { x: 0, y: 662, w: t.w, size: 11, color: '#f6e9dc', spacing: 3, opacity: 0.75 });
+      micro(g, 'VINTAGE POST', { x: 0, y: 662, w: t.w, size: 11, color: '#f6e9dc', spacing: 3, opacity: 0.75 });
       scallop(g, 0, t.h, t.w, t.h, 6, '#fffaf5');
       waxSeal(g, t.w / 2, 86, 32, '#c98a93', { rot: -0.15 });
-    },
-    overlay(g) {
-      canvasShape(g, (c) => cuteBow(c, 70, 196, 50, bowColors('#d98fa0')), { shadow: true });
     },
   },
 

@@ -6,7 +6,7 @@ import {
   BringToFront, SendToBack, Copy, Ribbon, Lock, LockOpen, NotebookPen, Frame, ImagePlus, Crop, Pencil, Trash2,
   Minus, Plus, RefreshCw, Check, Search, X, Languages, ZoomIn, ZoomOut, Share2, Info, Scissors, Sparkles,
   Flashlight, Camera, Folder, FileText, Globe, Mail, LayoutGrid, Move, RotateCcw,
-  Clock, Circle, Heart, Star, CalendarCheck, SlidersHorizontal, Target, Sparkle, Flower2, Ban, User, BatteryFull,
+  Clock, Circle, Heart, Star, CalendarCheck, SlidersHorizontal, Target, Sparkle, Flower2, Ban, User, BatteryFull, Sun,
 } from 'lucide';
 
 const ICONS = {
@@ -17,7 +17,7 @@ const ICONS = {
   note: NotebookPen, frame: Frame, slot: ImagePlus, 'slot-edit': Crop, edit: Pencil, delete: Trash2,
   minus: Minus, plus: Plus, replace: RefreshCw, check: Check, search: Search, close: X, lang: Languages,
   'zoom-in': ZoomIn, 'zoom-out': ZoomOut, share: Share2, info: Info, scissors: Scissors, sparkles: Sparkles,
-  move: Move, reset: RotateCcw, clock: Clock, sliders: SlidersHorizontal,
+  move: Move, reset: RotateCcw, sun: Sun, off: Ban, clock: Clock, sliders: SlidersHorizontal,
   // công cụ đánh dấu ngày trong ngăn Lịch
   'm-circle': Circle, 'm-heart': Heart, 'm-star': Star, 'm-head': CalendarCheck,
   // icon đầu thẻ mục tiêu

@@ -45,3 +45,5 @@
 - 2026-12-10 · Bóng nắng lưu thêm `sunX`/`sunY` (dời theo tỉ lệ bảng, ±0.6) và `sunScale` (0.4–2.5) trong diện mạo bảng: hoàn tác được, ảnh xuất giống màn hình. Chỉ dời/phóng phần "hình nắng", lớp ám màu + góc tối giữ nguyên để cả bảng vẫn đều màu.
 - 2026-12-10 · Đổi mẫu: rèm và bóng nắng luôn theo mẫu mới; mẫu không có nắng thì tắt nắng (trước đây giữ nắng của bảng cũ) – theo yêu cầu người dùng.
 - 2026-12-10 · Giao diện Trang trí chuyển sang phong cách phẳng kiểu giấy văn phòng phẩm: bo góc 6–8px (chỉ ô màu và ngày trong lịch còn tròn), bỏ viền hộp ở nút icon / chip, hàng danh mục thành tab gạch chân.
+- 2026-12-10 · Mẫu bảng chỉ xếp theo tông màu, không hiện nhãn nhóm tông (người dùng thấy nhãn thừa). Ngăn Photobooth chia tab theo loại thay vì một danh sách dài.
+- 2026-12-10 · Chữ người dùng tự điền trên khung photobooth (to/from) lưu trong item.names, vẽ bằng Konva.Text (chữ thuần, không HTML) → không có nguy cơ chèn mã.

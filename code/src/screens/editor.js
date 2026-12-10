@@ -110,6 +110,7 @@ export function renderEditor(root, { go }) {
         <div class="wallwrap" id="wallwrap">
           <div class="stage-host" id="stageHost"></div>
           <div class="empty-hint" id="emptyHint">${t('editor.empty')}</div>
+          <button type="button" class="sun-off-btn" id="sunOffBtn" data-action="sun-off" title="${t('sun.offHint')}" hidden>${icon('sun', { size: 16 })}<span>${t('sun.offBtn')}</span></button>
           <div class="minibar" id="minibar" hidden>
             <button type="button" class="mb-icon" data-action="front" title="${t('sel.front')}" aria-label="${t('sel.front')}">${icon('front', { size: 18 })}</button>
             <button type="button" class="mb-icon" data-action="back-layer" title="${t('sel.back')}" aria-label="${t('sel.back')}">${icon('back-layer', { size: 18 })}</button>
@@ -118,6 +119,7 @@ export function renderEditor(root, { go }) {
             <button type="button" class="mb-icon" data-action="lock" title="${t('sel.lock')}" aria-label="${t('sel.lock')}">${icon('lock', { size: 18 })}</button>
             <button type="button" data-action="unlock" data-locked-only>${icon('unlock', { size: 18 })}<span class="mb-t">${t('sel.unlock')}</span></button>
             <button type="button" data-action="note" data-only="photo booth" aria-label="${t('sel.note')}">${icon('note', { size: 18 })}<span class="mb-t">${t('sel.note')}</span></button>
+            <button type="button" data-action="names" data-only="booth" data-needs-names aria-label="${t('sel.names')}">${icon('edit', { size: 18 })}<span class="mb-t">${t('sel.names')}</span></button>
             <button type="button" data-action="frame" data-only="photo" aria-label="${t('sel.frame')}">${icon('frame', { size: 18 })}<span class="mb-t">${t('sel.frame')}</span></button>
             <button type="button" data-action="slot" data-only="booth" aria-label="${t('sel.slot')}">${icon('slot', { size: 18 })}<span class="mb-t">${t('sel.slot')}</span></button>
             <button type="button" data-action="slot-edit" data-only="booth photo" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">${icon('slot-edit', { size: 18 })}<span class="mb-t">${t('sel.slotEdit')}</span></button>
@@ -162,17 +164,24 @@ export function renderEditor(root, { go }) {
           <section class="panel" data-panel="booth">
             <h3>${t('panel.booth.title')}</h3>
             <p class="panel-hint">${t('panel.booth.hint')}</p>
-            <p class="panel-label">${t('panel.booth.plain')}</p>
-            <div class="booth-colors" role="group" aria-label="${t('panel.booth.color')}">
-              ${BOOTH_COLORS.map((c, i) => `<button type="button" class="swatch${i === 0 ? ' on' : ''}" data-boothcolor="${c.hex}" style="--c:${c.hex}" title="${t(`bcolor.${c.id}`)}" aria-label="${t(`bcolor.${c.id}`)}"></button>`).join('')}
+            <div class="chips cat-row booth-cats" data-chips="boothcat">
+              ${['plain', ...BOOTH_GROUPS.map(([g]) => g)]
+                .map((g, i) => `<button type="button" class="chip${i === 0 ? ' on' : ''}" data-value="${g}">${t(`panel.booth.g.${g}`)}</button>`)
+                .join('')}
             </div>
-            <div class="booth-grid">
-              ${PLAIN_BOOTH_IDS.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
+            <div data-bgroup="plain">
+              <div class="booth-colors" role="group" aria-label="${t('panel.booth.color')}">
+                ${BOOTH_COLORS.map((c, i) => `<button type="button" class="swatch${i === 0 ? ' on' : ''}" data-boothcolor="${c.hex}" style="--c:${c.hex}" title="${t(`bcolor.${c.id}`)}" aria-label="${t(`bcolor.${c.id}`)}"></button>`).join('')}
+              </div>
+              <div class="booth-grid">
+                ${PLAIN_BOOTH_IDS.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
+              </div>
             </div>
             ${BOOTH_GROUPS.map(([g, ids]) => `
-            <p class="panel-label">${t(`panel.booth.g.${g}`)}</p>
-            <div class="booth-grid">
-              ${ids.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
+            <div data-bgroup="${g}" hidden>
+              <div class="booth-grid">
+                ${ids.map((b) => `<button type="button" class="booth-pick" data-booth="${b}" aria-label="${t(`booth.${b}`)}" title="${t(`booth.${b}`)}"></button>`).join('')}
+              </div>
             </div>`).join('')}
             <input type="file" accept="image/*" hidden id="slotInput">
           </section>
@@ -270,6 +279,20 @@ export function renderEditor(root, { go }) {
           <textarea id="noteText" class="text-input" rows="4" maxlength="500" placeholder="${t('note.placeholder')}"></textarea>
           <label class="panel-label" for="noteDate">${t('note.date')}</label>
           <input type="date" id="noteDate" class="field">
+          <div class="dialog-actions">
+            <button value="cancel" class="btn ghost">${t('dialog.cancel')}</button>
+            <button value="save" class="btn primary">${t('dialog.save')}</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog class="dialog" id="namesDialog">
+        <form method="dialog">
+          <h3>${t('names.title')}</h3>
+          <p class="panel-hint">${t('names.hint')}</p>
+          <label class="panel-label" for="namesTo">${t('names.to')}</label>
+          <input type="text" id="namesTo" class="field" maxlength="24" placeholder="you" autocomplete="off">
+          <label class="panel-label" for="namesFrom">${t('names.from')}</label>
+          <input type="text" id="namesFrom" class="field" maxlength="24" placeholder="me" autocomplete="off">
           <div class="dialog-actions">
             <button value="cancel" class="btn ghost">${t('dialog.cancel')}</button>
             <button value="save" class="btn primary">${t('dialog.save')}</button>
@@ -398,6 +421,7 @@ export function renderEditor(root, { go }) {
     $('[data-action=undo]').disabled = !canUndo();
     $('[data-action=redo]').disabled = !canRedo();
     $('#emptyHint').hidden = board.items.length > 0;
+    $('#sunOffBtn').hidden = !board.sunlight; // tắt bóng nắng nhanh ngay trên màn hình
     placeMinibar();
   }
 
@@ -427,7 +451,8 @@ export function renderEditor(root, { go }) {
       else if ('lockedOnly' in b.dataset) b.hidden = true;
       else if (b.dataset.only) {
         const only = b.dataset.only.split(' ');
-        b.hidden = !(only.includes(type) || (tintable && only.includes('pin'))) || ('needsPic' in b.dataset && !hasPic);
+        b.hidden = !(only.includes(type) || (tintable && only.includes('pin'))) || ('needsPic' in b.dataset && !hasPic)
+          || ('needsNames' in b.dataset && !BOOTHS[item.template]?.names);
       }
       else b.hidden = false;
     });
@@ -858,6 +883,26 @@ export function renderEditor(root, { go }) {
     noteFor = null;
   });
 
+  // ---------- Dòng "to / from" trên khung lá thư ----------
+  const namesDialog = $('#namesDialog');
+  let namesFor = null;
+  function openNamesDialog(item) {
+    namesFor = item.id;
+    $('#namesTo').value = item.names?.to || '';
+    $('#namesFrom').value = item.names?.from || '';
+    namesDialog.showModal();
+  }
+  namesDialog.addEventListener('close', () => {
+    const item = namesFor && findItem(namesFor);
+    namesFor = null;
+    if (namesDialog.returnValue !== 'save' || !item) return;
+    const clean = (v) => v.replace(/\s+/g, ' ').trim().slice(0, 24);
+    const to = clean($('#namesTo').value);
+    const from = clean($('#namesFrom').value);
+    if (to === (item.names?.to || '') && from === (item.names?.from || '')) return;
+    commit(() => updateItem(item.id, { names: to || from ? { to, from } : undefined }));
+  });
+
   // ---------- Đổi kiểu bảng / viền / nền ngay trên bảng đang làm ----------
   // Vật trang trí giữ nguyên toạ độ; chỉ vẽ lại nền / khung / rèm / nắng trên bảng đang mở (xem ngay)
   const lookPanel = root.querySelector('[data-panel="look"]');
@@ -1115,6 +1160,15 @@ export function renderEditor(root, { go }) {
         const cr = chip.getBoundingClientRect();
         row.scrollLeft += cr.left - rr.left - (rr.width - cr.width) / 2;
       }
+      if (group === 'boothcat') {
+        // ngăn Photobooth: chỉ hiện khung của loại đang chọn (đỡ phải lướt hết danh sách)
+        const g = chip.dataset.value;
+        root.querySelectorAll('[data-bgroup]').forEach((d) => (d.hidden = d.dataset.bgroup !== g));
+        const row = chip.parentElement;
+        const rr = row.getBoundingClientRect();
+        const cr = chip.getBoundingClientRect();
+        row.scrollLeft += cr.left - rr.left - (rr.width - cr.width) / 2;
+      }
       if (group === 'cat') {
         decoCat = chip.dataset.value;
         drawDecoGrid();
@@ -1174,6 +1228,10 @@ export function renderEditor(root, { go }) {
       case 'note': {
         const item = selectedItem();
         return item && openNoteDialog(item);
+      }
+      case 'names': {
+        const item = selectedItem();
+        return item?.type === 'booth' && BOOTHS[item.template]?.names && openNamesDialog(item);
       }
       case 'slot-edit': {
         // nút "Chỉnh ảnh": vào chế độ kéo / phóng to ảnh trong ô có ảnh đầu tiên (chạm 2 lần vào ảnh cũng vào được)
@@ -1251,6 +1309,10 @@ export function renderEditor(root, { go }) {
       case 'sun-edit':
         setSunEditing(!sunEditing);
         return drawLookPanel();
+      case 'sun-off':
+        if (sunEditing) setSunEditing(false);
+        applyLook({ sunlight: '' });
+        return toast(t('sun.offDone'));
       case 'sun-reset':
         return applyLook({ sunX: 0, sunY: 0, sunScale: 1 });
       case 'ratio': {
@@ -1461,7 +1523,7 @@ function lookPanelHtml(board, sunEditing = false) {
     ${drapeHasColor(board.drape) ? `<p class="panel-label">${t('drape.color')}</p>${swatches('drapeColor', DRAPE_COLORS, drapeColorOf(board), false)}` : ''}
     <p class="panel-label">${t('menu.secSun')}</p>
     <div class="chips look-chips">
-      ${['', ...SUNLIGHT_STYLES].map((v) => `<button type="button" class="chip${(board.sunlight || '') === v ? ' on' : ''}" data-action="look" data-look="sunlight" data-v="${v}" aria-pressed="${(board.sunlight || '') === v}">${t(`sun.${v || 'off'}`)}</button>`).join('')}
+      ${['', ...SUNLIGHT_STYLES].map((v) => `<button type="button" class="chip${(board.sunlight || '') === v ? ' on' : ''}" data-action="look" data-look="sunlight" data-v="${v}" aria-pressed="${(board.sunlight || '') === v}"${v ? '' : ` title="${t('sun.off')}" aria-label="${t('sun.off')}"`}>${v ? t(`sun.${v}`) : icon('off', { size: 18 })}</button>`).join('')}
     </div>
     ${board.sunlight ? `<p class="panel-label">${t('sunTime.label')}</p>
     <div class="chips look-chips">

@@ -329,7 +329,7 @@
   "menu.secSize": "Board size",
   "size.changed": "Switched to {size} size – check and tidy up your decorations if needed",
   "menu.secSun": "Sunlight shadow",
-  "sun.off": "Off",
+  "sun.off": "Turn off sunlight",
   "sun.window": "Window",
   "sun.blinds": "Blinds",
   "sun.leaves": "Leaves",
@@ -406,8 +406,13 @@
   "export.useFull": "Use Full wallpaper",
   "cal.paperColor.gingham": "Check color",
   "cal.paperColor.cream": "Paper color",
-  "tplTone.rose": "Pastel pink & lilac",
-  "tplTone.blue": "Soft blue",
-  "tplTone.warm": "Beige & warm light",
-  "tplTone.dark": "Moody & nostalgic"
+  "sel.names": "Names",
+  "names.title": "To & from",
+  "names.hint": "Leave empty to show the default: to: you, from: me.",
+  "names.to": "To",
+  "names.from": "From",
+  "panel.booth.g.plain": "Plain",
+  "sun.offBtn": "Sun off",
+  "sun.offHint": "Turn off the sunlight on the board (turn it back on in Background)",
+  "sun.offDone": "Sunlight off – tap Undo to bring it back"
 }
