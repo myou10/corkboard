@@ -926,7 +926,8 @@ const scallopBody = (g, t, item) => {
 
 Object.assign(BOOTHS, {
   // Khung ảnh viền lượn sóng (1 ô, lề dưới để chữ / sticker)
-  'plain-scallop': { plain: true, w: 360, h: 420, slots: [{ x: 42, y: 42, w: 276, h: 276 }], draw: scallopBody },
+  // Gỡ khỏi danh sách chọn theo yêu cầu (retired) – vẫn giữ cách vẽ để bảng cũ đang dùng không bị mất
+  'plain-scallop': { plain: true, retired: true, w: 360, h: 420, slots: [{ x: 42, y: 42, w: 276, h: 276 }], draw: scallopBody },
   // Dải photobooth 4 ô nằm ngang
   'plain-hstrip4': {
     plain: true, w: 970, h: 290,
@@ -1006,6 +1007,7 @@ Object.assign(BOOTHS, {
   'cd-disc': {
     w: 420, h: 420,
     slots: [{ x: 10, y: 10, w: 400, h: 400, shape: 'cd', hole: 60 }],
+    roundBack: true, // lật ở chế độ Xem: mặt sau tròn như đĩa
     draw(g) { cdDisc(g, 210, 210, 200); },
     over(g) { cdOver(g, 210, 210, 200); },
   },
@@ -1048,4 +1050,4 @@ export const BOOTH_GROUPS = [
   ['apps', ['card-music', 'card-post', 'cut-donut']],
   ['cd', ['cd-disc', 'cd-case']],
 ];
-export const PLAIN_BOOTH_IDS = Object.keys(BOOTHS).filter((id) => BOOTHS[id].plain);
+export const PLAIN_BOOTH_IDS = Object.keys(BOOTHS).filter((id) => BOOTHS[id].plain && !BOOTHS[id].retired);

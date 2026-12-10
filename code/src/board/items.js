@@ -114,6 +114,7 @@ function photoFront(item, size) {
 
 /** Mặt sau ảnh: giấy kẻ dòng, ghi chú viết tay và ngày (ẩn cho tới khi lật). */
 function photoBack(item, w, h, emptyText) {
+  if (item.type === 'booth' && BOOTHS[item.template]?.roundBack) return roundBack(item, w, h, emptyText);
   const back = new Konva.Group({ name: 'back', visible: false });
   shadowedRect(back, { width: w, height: h, fill: '#fffdf6', cornerRadius: 3 });
   addPaperGrain(back, { w, h, cornerRadius: 3 });
@@ -133,6 +134,46 @@ function photoBack(item, w, h, emptyText) {
     const [yy, mm, dd] = item.back.date.split('-');
     back.add(new Konva.Text({
       x: pad, y: h - 50, width: w - pad * 2, align: 'right',
+      text: dd && mm ? `${dd}/${mm}/${yy}` : item.back.date,
+      fontFamily: 'Patrick Hand', fontSize: 26, fill: PINK,
+    }));
+  }
+  return back;
+}
+
+/**
+ * Mặt sau hình tròn (khung đĩa CD): lật lên vẫn giữ dáng đĩa. Giấy tròn kẻ dòng cắt theo vòng,
+ * chữ đặt trong vùng giữa để không chạm mép cong.
+ */
+function roundBack(item, w, h, emptyText) {
+  const back = new Konva.Group({ name: 'back', visible: false });
+  const cx = w / 2;
+  const cy = h / 2;
+  const R = Math.min(w, h) / 2 - 10;
+  const circle = (ctx) => { ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.closePath(); };
+  back.add(new Konva.Circle({
+    x: cx, y: cy, radius: R, fill: '#fffdf6',
+    shadowColor: '#3d2f33', shadowBlur: 16, shadowOffsetY: 6, shadowOpacity: 0.28,
+  }));
+  addPaperGrain(back, { x: cx - R, y: cy - R, w: R * 2, h: R * 2, clipFunc: circle });
+  const lines = new Konva.Group({ clipFunc: circle, listening: false });
+  for (let y = cy - R + 44; y < cy + R - 10; y += 40) {
+    lines.add(new Konva.Line({ points: [cx - R, y, cx + R, y], stroke: '#f2d9e0', strokeWidth: 2 }));
+  }
+  back.add(lines);
+  back.add(new Konva.Circle({ x: cx, y: cy, radius: R - 1, stroke: '#ead7cf', strokeWidth: 2, listening: false }));
+  const note = item.back?.note?.trim();
+  const tw = R * 1.36; // vùng chữ ~ hình vuông nội tiếp → không tràn ra mép tròn
+  back.add(new Konva.Text({
+    x: cx - tw / 2, y: cy - R * 0.62, width: tw, height: R * 1.08,
+    text: note || emptyText || '', align: 'center', verticalAlign: 'middle',
+    fontFamily: 'Patrick Hand', fontSize: note ? 32 : 26, lineHeight: 40 / (note ? 32 : 26),
+    fill: note ? INK : '#b9a9ae', wrap: 'word', ellipsis: true,
+  }));
+  if (item.back?.date) {
+    const [yy, mm, dd] = item.back.date.split('-');
+    back.add(new Konva.Text({
+      x: cx - tw / 2, y: cy + R * 0.56, width: tw, align: 'center',
       text: dd && mm ? `${dd}/${mm}/${yy}` : item.back.date,
       fontFamily: 'Patrick Hand', fontSize: 26, fill: PINK,
     }));
