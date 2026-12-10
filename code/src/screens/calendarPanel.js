@@ -5,7 +5,7 @@ import { t, getLang } from '../i18n/index.js';
 import { icon } from '../ui/icons.js';
 import {
   CAL_PAPERS, CAL_INK, CAL_ACCENTS, CLOCK_FACES, CLOCK_HANDS, YEAR_MIN, YEAR_MAX,
-  daysIn, monthName, newCalendar, newClock, NOTE_MAX,
+  daysIn, monthName, newCalendar, newClock, NOTE_MAX, GINGHAM_COLORS, SOLID_PAPERS, paperColor,
 } from '../board/calendar.js';
 
 const MARK_TOOLS = ['circle', 'heart', 'star', 'head'];
@@ -141,7 +141,7 @@ export function initCalendarPanel(ctx) {
       return `<button type="button" class="cal-day${m ? ` m-${m}` : ''}" data-cal-day="${d}" aria-label="${d}">${d}</button>`;
     }).join('');
     // lưới ngày mặc áo theo kiểu giấy đang chọn (caro theo màu nhấn / giấy kem / trong suốt) – nhìn giống lịch trên bảng
-    return `<div class="cal-grid paper-${c.paper}" style="--acc:${c.accent};--ink:${c.color}">${head}${blanks}${cells}</div>`;
+    return `<div class="cal-grid paper-${c.paper}" style="--acc:${c.accent};--ink:${c.color};--pc:${paperColor(c) || 'transparent'}">${head}${blanks}${cells}</div>`;
   }
 
   /** Ô ghi chú cho từng ngày đã đánh dấu (giá trị gán bằng JS sau khi vẽ → chữ người dùng không đi vào HTML). */
@@ -177,9 +177,11 @@ export function initCalendarPanel(ctx) {
         <button type="button" class="icon-btn" data-cal="next" aria-label="${t('cal.next')}">›</button>
       </div>
       <p class="panel-label">${t('cal.paper')}</p>
-      <div class="paper-opts" style="--acc:${c.accent}">
+      <div class="paper-opts" style="--acc:${c.paper === 'gingham' ? paperColor(c) : c.accent};--pc:${c.paper === 'cream' ? paperColor(c) : SOLID_PAPERS[0]}">
         ${CAL_PAPERS.map((p) => `<button type="button" class="paper-opt${c.paper === p ? ' on' : ''}" data-cal-paper="${p}" aria-pressed="${c.paper === p}"><span class="paper-pv pv-${p}"></span>${t(`cal.paper.${p}`)}</button>`).join('')}
       </div>
+      ${c.paper === 'clear' ? '' : `<p class="panel-label">${t(`cal.paperColor.${c.paper}`)}</p>
+      ${swatchRow('data-cal-pcolor', c.paper === 'gingham' ? GINGHAM_COLORS : SOLID_PAPERS, paperColor(c))}`}
       <label class="toggle"><input type="checkbox" data-cal-input="header" ${c.header ? 'checked' : ''}> ${t('cal.header')}</label>
       <div class="cal-row-head">
         <span class="panel-label">${t('cal.marks')}</span>
@@ -300,7 +302,8 @@ export function initCalendarPanel(ctx) {
       section.querySelectorAll('[data-cal-tool]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       return;
     }
-    if (d.calPaper) return change('calendar', { paper: d.calPaper });
+    if (d.calPaper) return d.calPaper === c.paper ? undefined : change('calendar', { paper: d.calPaper, paperColor: undefined });
+    if (d.calPcolor) return change('calendar', { paperColor: d.calPcolor });
     if (d.calWs) return change('calendar', { weekStart: Number(d.calWs) });
     if (d.calLang) return change('calendar', { lang: d.calLang });
     if (d.calColor) return change('calendar', { color: d.calColor });

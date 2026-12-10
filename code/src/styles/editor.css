@@ -491,14 +491,16 @@
 .paper-opt.on { border-color: var(--pink); background: var(--hover); font-weight: 600; }
 .paper-pv { width: 100%; height: 34px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(91, 74, 79, 0.12); }
 /* caro theo màu nhấn của lịch (--acc), giống ô caro vẽ trên bảng */
-.pv-gingham, .cal-grid.paper-gingham { --gc: color-mix(in srgb, var(--acc, #e8879f) 24%, transparent); background:
+.pv-gingham { --gc: color-mix(in srgb, var(--acc, #e8879f) 24%, transparent); }
+.cal-grid.paper-gingham { --gc: color-mix(in srgb, var(--pc, #e8879f) 24%, transparent); }
+.pv-gingham, .cal-grid.paper-gingham { background:
   linear-gradient(90deg, var(--gc) 50%, transparent 0) 0 0 / 8px 8px,
   linear-gradient(var(--gc) 50%, transparent 0) 0 0 / 8px 8px, #fffaf7; }
 .cal-grid.paper-gingham { background-size: 18px 18px; border-color: transparent; }
-.cal-grid.paper-cream { background: #fffaf1; border-color: #efe3cf; border-radius: 12px; }
+.cal-grid.paper-cream { background: var(--pc, #fffaf1); border-color: #efe3cf; border-radius: 12px; }
 .cal-grid.paper-clear { background: repeating-conic-gradient(#f3eee9 0 25%, #fff 0 50%) 0 0 / 14px 14px; border-style: dashed; border-color: #ddd0c8; }
 .cal-grid.paper-gingham .cal-day:not(.m-head):hover, .cal-grid.paper-clear .cal-day:not(.m-head):hover { background: rgba(255, 255, 255, 0.75); }
-.pv-cream { background: #fbf3e4; }
+.pv-cream { background: var(--pc, #fbf3e4); }
 .pv-clear { background: repeating-conic-gradient(#efe9e3 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 8px 0 4px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 .cal-dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-muted); padding-bottom: 2px; }

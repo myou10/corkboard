@@ -119,6 +119,7 @@ function cleanItem(raw, size) {
       return {
         ...base, type: 'calendar', year, month,
         paper: CAL_PAPERS.includes(raw.paper) ? raw.paper : CAL_PAPERS[0],
+        ...(isHexColor(raw.paperColor) && raw.paper !== 'clear' ? { paperColor: raw.paperColor.toLowerCase() } : {}),
         header: raw.header !== false,
         headerDay: Math.round(num(raw.headerDay, 1, days, 1)),
         weekStart: raw.weekStart === 0 ? 0 : 1,

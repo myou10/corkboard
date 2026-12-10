@@ -9,6 +9,11 @@ export const CAL_PAPERS = ['gingham', 'cream', 'clear'];
 export const CAL_MARKS = ['circle', 'heart', 'star'];
 export const CAL_INK = ['#5b4a4f', '#3b3a4a', '#8a5a3c', '#d4789b', '#2f5d9e', '#2e8b57', '#ffffff', '#000000'];
 export const CAL_ACCENTS = ['#e8879f', '#f4a6bd', '#e8507a', '#f6c453', '#f08a5d', '#6fbf95', '#5fa8d3', '#9a7fd1', '#c9b8a6', '#3b3a4a'];
+/** Màu giấy: caro → màu ô caro; giấy kem → màu nền giấy (pastel). Chưa chọn → caro theo màu nhấn, giấy kem #fffaf1. */
+export const GINGHAM_COLORS = ['#e8879f', '#e8507a', '#f08a5d', '#f6c453', '#6fbf95', '#5fa8d3', '#9a7fd1', '#c9b8a6', '#3b3a4a'];
+export const SOLID_PAPERS = ['#fffaf1', '#ffffff', '#fde2e4', '#fff3c4', '#e8f5e9', '#e3f2fd', '#ede7f6', '#f3e5d8'];
+export const paperColor = (item) =>
+  item.paper === 'gingham' ? item.paperColor || item.accent : item.paper === 'cream' ? item.paperColor || SOLID_PAPERS[0] : null;
 export const CLOCK_FACES = ['#efe6da', '#ffffff', '#fde2e4', '#fff8dc', '#e3f2fd', '#e8f5e9', '#ede7f6', '#3b3a4a'];
 export const CLOCK_HANDS = ['#5b4a4f', '#3b3a4a', '#8a5a3c', '#d4789b', '#e8507a', '#2f5d9e', '#ffffff', '#000000'];
 /** Ghi chú sự kiện cho ngày đã đánh dấu: tối đa bao nhiêu ký tự (1 dòng dưới lịch). */
@@ -111,10 +116,10 @@ function drawCalendar(group, item) {
   let card = null;
   let grain = null;
   if (paper === 'cream') {
-    card = shadowedRect(group, { width: w, height: 100, fill: '#fffaf1', cornerRadius: 18 });
+    card = shadowedRect(group, { width: w, height: 100, fill: paperColor(item), cornerRadius: 18 });
     grain = addPaperGrain(group, { w, h: 100, cornerRadius: 18 });
   } else if (paper === 'gingham') {
-    card = shadowedRect(group, { width: w, height: 100, fillPatternImage: ginghamTile(acc), fillPatternRepeat: 'repeat' });
+    card = shadowedRect(group, { width: w, height: 100, fillPatternImage: ginghamTile(paperColor(item)), fillPatternRepeat: 'repeat' });
   } else {
     card = new Konva.Rect({ width: w, height: 100, fill: 'rgba(0,0,0,0)' }); // vùng chạm cho lịch trong suốt
     group.add(card);
