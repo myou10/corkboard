@@ -880,7 +880,8 @@ export const BOOTH_GROUPS = [
   ['strips', ['strip-dots', 'strip-pastel', 'grid-studio', 'strip-hearts']],
   ['letters', ['letter-yellow', 'letter-pink', 'letter-blue', 'letter-lace']],
   ['angel', ['angel-heart', 'angel-strip']],
-  ['apps', ['card-music', 'card-post', 'cut-cat', 'cut-donut']],
+  // 'cut-cat' (mặt mèo) đã gỡ khỏi danh sách chọn theo yêu cầu – vẫn giữ cách vẽ để bảng cũ đang dùng không bị mất
+  ['apps', ['card-music', 'card-post', 'cut-donut']],
   ['cd', ['cd-disc', 'cd-case']],
 ];
 export const PLAIN_BOOTH_IDS = Object.keys(BOOTHS).filter((id) => BOOTHS[id].plain);

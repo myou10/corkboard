@@ -139,7 +139,8 @@ export function initCalendarPanel(ctx) {
       const m = c.header && d === c.headerDay ? 'head' : c.marks?.[d] || '';
       return `<button type="button" class="cal-day${m ? ` m-${m}` : ''}" data-cal-day="${d}" aria-label="${d}">${d}</button>`;
     }).join('');
-    return `<div class="cal-grid" style="--acc:${c.accent};--ink:${c.color}">${head}${blanks}${cells}</div>`;
+    // lưới ngày mặc áo theo kiểu giấy đang chọn (caro theo màu nhấn / giấy kem / trong suốt) – nhìn giống lịch trên bảng
+    return `<div class="cal-grid paper-${c.paper}" style="--acc:${c.accent};--ink:${c.color}">${head}${blanks}${cells}</div>`;
   }
 
   function drawCal() {
@@ -162,7 +163,7 @@ export function initCalendarPanel(ctx) {
         <button type="button" class="icon-btn" data-cal="next" aria-label="${t('cal.next')}">›</button>
       </div>
       <p class="panel-label">${t('cal.paper')}</p>
-      <div class="paper-opts">
+      <div class="paper-opts" style="--acc:${c.accent}">
         ${CAL_PAPERS.map((p) => `<button type="button" class="paper-opt${c.paper === p ? ' on' : ''}" data-cal-paper="${p}" aria-pressed="${c.paper === p}"><span class="paper-pv pv-${p}"></span>${t(`cal.paper.${p}`)}</button>`).join('')}
       </div>
       <label class="toggle"><input type="checkbox" data-cal-input="header" ${c.header ? 'checked' : ''}> ${t('cal.header')}</label>
