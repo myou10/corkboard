@@ -5,6 +5,8 @@ import { BOARD_STYLES, BACKGROUNDS, DEFAULT_SETUP, BG_COLORS, FRAME_COLORS, CHEC
 import { getBoard, newBoard } from '../store/boardState.js';
 import { resetHistory } from '../store/history.js';
 import { pickAndRestore } from '../ui/restore.js';
+import { pickGuestBoard } from '../ui/guest.js';
+import { LAST_SCREEN_KEY } from './view.js';
 import { hexInputHtml, showHex, bindHexInput, colorMoreHtml } from '../ui/hex.js';
 import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard } from '../board/templates.js';
@@ -43,6 +45,7 @@ export function renderStart(root, { go }) {
 
   const draw = () => {
     const existing = getBoard();
+    const lastView = localStorage.getItem(LAST_SCREEN_KEY) === 'view'; // nút chính = chế độ dùng lần trước
     root.innerHTML = `
       <section class="screen start">
         <div class="start-sun" aria-hidden="true"></div>
@@ -76,10 +79,17 @@ export function renderStart(root, { go }) {
                 ? `<div class="continue">
                     <div class="thumb" aria-hidden="true"><i></i></div>
                     <div class="continue-text"><b>${t('start.continue')}</b><span>${t('start.continueHint')}</span></div>
-                    <button type="button" class="btn primary" data-action="continue">${t('start.open')}</button>
+                    <div class="continue-acts">
+                      <button type="button" class="btn ${lastView ? 'primary' : 'ghost'}" data-action="continue-view">${icon('eye', { size: 16 })}<span>${t('editor.mode.view')}</span></button>
+                      <button type="button" class="btn ${lastView ? 'ghost' : 'primary'}" data-action="continue">${icon('edit', { size: 16 })}<span>${t('editor.mode.edit')}</span></button>
+                    </div>
                   </div>`
                 : ''
             }
+            <button type="button" class="guest-open" data-action="guest">
+              <span class="guest-ic" aria-hidden="true">${icon('m-file', { size: 18 })}</span>
+              <span class="guest-text"><b>${t('guest.open')}</b><span>${t('guest.openHint')}</span></span>
+            </button>
             <p class="step"><i class="num">1</i>${t('start.mode.title')}</p>
             <div class="uses">
               ${MODES.map(([m, ic]) => `<button type="button" class="use use-${m}${mode === m ? ' on' : ''}" data-mode="${m}" aria-pressed="${mode === m}">
@@ -277,6 +287,10 @@ export function renderStart(root, { go }) {
       pickAndRestore(() => go('editor'));
     } else if (action === 'continue') {
       go('editor');
+    } else if (action === 'continue-view') {
+      go('view');
+    } else if (action === 'guest') {
+      pickGuestBoard(() => go('view'));
     } else if (action === 'start') {
       if (!(await okToReplace())) return;
       newBoard(choice);

@@ -46,6 +46,17 @@ export function putImage(blob, { id = newId('img'), persist = true } = {}) {
 
 export const getImage = (id) => store.get(id);
 
+/** Bỏ các ảnh chỉ dùng tạm (bảng được gửi đã đóng) khỏi bộ nhớ – không xóa gì trên máy. */
+export function dropImages(ids) {
+  for (const id of ids) {
+    const e = store.get(id);
+    if (!e) continue;
+    URL.revokeObjectURL(e.url);
+    if (e.anim) removeAnimSource(e.anim);
+    store.delete(id);
+  }
+}
+
 export function clearImages() {
   store.forEach((e) => {
     URL.revokeObjectURL(e.url);

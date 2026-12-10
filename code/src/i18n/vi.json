@@ -446,5 +446,21 @@
   "cutout.err.empty": "Chưa chọn phần nào – chạm vào nhân vật hoặc tô bằng cọ Giữ lại.",
   "cutout.toast.done": "Đã tách nền",
   "cutout.toast.restored": "Đã về ảnh gốc",
-  "cutout.gif": "Ảnh động (GIF) chưa tách nền được"
+  "cutout.gif": "Ảnh động (GIF) chưa tách nền được",
+  "share.title": "Gửi bảng cho người khác",
+  "share.sub": "Người nhận mở file để xem, lật ảnh, đánh dấu mục tiêu",
+  "share.fileTitle": "Bảng CorkBoard",
+  "share.preparing": "Đang đóng gói bảng…",
+  "share.downloaded": "Đã tải file bảng – gửi file này qua Zalo, Messenger, email… Người nhận vào web, bấm “Mở bảng được gửi”.",
+  "guest.open": "Mở bảng được gửi",
+  "guest.openHint": "Có người gửi file bảng? Mở để xem – bảng của bạn vẫn giữ nguyên",
+  "guest.title": "Bảng được gửi",
+  "guest.note": "Chỉ xem · không lưu",
+  "guest.close": "Đóng bảng được gửi",
+  "guest.keep": "Giữ bảng này",
+  "guest.keepTitle": "Giữ bảng được gửi?",
+  "guest.keepConfirm": "Bảng này sẽ thay bảng hiện tại của bạn. Nên sao lưu bảng của bạn trước. Tiếp tục?",
+  "guest.keepOk": "Giữ bảng này",
+  "guest.kept": "Đã lưu thành bảng của bạn – giờ có thể Trang trí",
+  "guest.badFile": "File này không phải file bảng CorkBoard hoặc đã bị hỏng"
 }

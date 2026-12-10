@@ -62,6 +62,38 @@ export function setBoard(board) {
 
 export const getBoard = () => current;
 
+// Chế độ khách: xem bảng người khác gửi (file bảng) mà không đụng tới bảng của mình.
+// Bảng của mình được cất riêng; autosave bỏ qua mọi thay đổi khi đang là khách.
+let own = null;
+let guest = false;
+export const isGuest = () => guest;
+/** Bảng của chính người dùng (kể cả khi đang xem bảng được gửi). */
+export const ownBoard = () => (guest ? own : current);
+
+/** Mở bảng được gửi để xem (đã kiểm tra hợp lệ). */
+export function openGuest(board) {
+  if (!guest) own = current;
+  guest = true;
+  current = board;
+  changed();
+}
+
+/** Thoát chế độ khách, trả lại bảng của mình như cũ (không báo thay đổi → không lưu lại). */
+export function closeGuest() {
+  if (!guest) return;
+  guest = false;
+  current = own;
+  own = null;
+}
+
+/** Giữ bảng được gửi làm bảng của mình (thay bảng cũ) → từ đây tự lưu như bình thường. */
+export function adoptGuest() {
+  if (!guest) return;
+  guest = false;
+  own = null;
+  changed();
+}
+
 // "Diện mạo" bảng: những gì đổi được ở ngăn Nền (không gồm tỷ lệ và vật trang trí)
 const LOOK_KEYS = ['boardStyle', 'background', 'bgColor', 'checkColor', 'frameColor', 'drape', 'drapeColor', 'sunlight', 'sunTime', 'sunX', 'sunY', 'sunScale'];
 

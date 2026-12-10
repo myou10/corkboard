@@ -10,6 +10,7 @@ import { record, undo, redo, canUndo, canRedo } from '../store/history.js';
 import { putImage, getImage } from '../store/images.js';
 import { isQuotaError } from '../store/db.js';
 import { downloadBackup } from '../store/backup.js';
+import { shareBoard, LAST_SCREEN_KEY } from './view.js';
 import { prepareImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
 import { MAX_ZOOM } from '../board/stage.js';
@@ -30,7 +31,7 @@ import { renderBoardCanvas } from '../board/export.js';
 import { templateGridHtml, drawTemplateThumbs } from '../ui/templatePicker.js';
 import { getTemplate, templateBoard, boardPhotos } from '../board/templates.js';
 import { convertItems } from '../board/layout.js';
-import { reshapeBoard, lookOf, setLook } from '../store/boardState.js';
+import { reshapeBoard, lookOf, setLook, isGuest } from '../store/boardState.js';
 import { SUNLIGHT_STYLES, SUN_TIMES, SUN_SCALE_MIN, SUN_SCALE_MAX } from '../board/sunlight.js';
 import { confirmDialog } from '../ui/confirmDialog.js';
 import { icon } from '../ui/icons.js';
@@ -64,6 +65,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 export function renderEditor(root, { go }) {
   const board = getBoard();
   if (!board) return go('start');
+  if (isGuest()) return go('view'); // bảng người khác gửi chỉ để xem
+  localStorage.setItem(LAST_SCREEN_KEY, 'editor');
 
   let openPanel = reopenPanel ?? (isDesktop() ? 'deco' : null);
   reopenPanel = null;
@@ -92,6 +95,7 @@ export function renderEditor(root, { go }) {
         <div class="menu" id="menu" role="menu" hidden>
           <p class="menu-head">${t('menu.secData')}</p>
           <button type="button" role="menuitem" data-action="backup"><span class="mi">${icon('backup')}</span><span class="mt"><b>${t('menu.backup')}</b><small id="lastBackupNote"></small></span></button>
+          <button type="button" role="menuitem" data-action="share"><span class="mi">${icon('share')}</span><span class="mt"><b>${t('share.title')}</b><small>${t('share.sub')}</small></span></button>
           <button type="button" role="menuitem" data-action="restore"><span class="mi">${icon('restore')}</span><span class="mt"><b>${t('menu.restore')}</b><small>${t('menu.restoreSub')}</small></span></button>
           <button type="button" role="menuitem" data-action="new"><span class="mi">${icon('new')}</span><span class="mt"><b>${t('menu.new')}</b><small>${t('menu.newSub')}</small></span></button>
           <p class="menu-head">${t('menu.secSize')}</p>
@@ -1386,6 +1390,9 @@ export function renderEditor(root, { go }) {
         toggleMenu(false);
         downloadBackup(board).then(() => toast(t('backup.done')), () => toast(t('save.error'), 'error'));
         return;
+      case 'share':
+        toggleMenu(false);
+        return shareBoard(board);
       case 'restore':
         toggleMenu(false);
         return pickAndRestore(() => go('editor'));

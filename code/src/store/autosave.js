@@ -1,6 +1,6 @@
 // Tự lưu bảng xuống máy mỗi khi có thay đổi (chờ 0,6 giây cho gộp nhiều thay đổi liên tiếp).
 // Báo kết quả qua sự kiện trên window: 'cb:saved' hoặc 'cb:save-error' (detail = lỗi).
-import { onBoardChange } from './boardState.js';
+import { onBoardChange, isGuest } from './boardState.js';
 import { saveBoard, askPersistentStorage } from './db.js';
 
 let timer = null;
@@ -21,6 +21,7 @@ async function flush(board) {
 
 export function startAutosave() {
   onBoardChange((board) => {
+    if (isGuest()) return; // đang xem bảng người khác gửi → không ghi đè bảng của mình
     clearTimeout(timer);
     timer = setTimeout(() => flush(board), 600);
   });

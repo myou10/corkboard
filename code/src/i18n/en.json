@@ -446,5 +446,21 @@
   "cutout.err.empty": "Nothing selected yet – tap the subject or paint with Restore.",
   "cutout.toast.done": "Background removed",
   "cutout.toast.restored": "Back to the original photo",
-  "cutout.gif": "Animated GIFs can't be cut out yet"
+  "cutout.gif": "Animated GIFs can't be cut out yet",
+  "share.title": "Send board to someone",
+  "share.sub": "They open the file to view it, flip photos and tick goals",
+  "share.fileTitle": "CorkBoard board",
+  "share.preparing": "Packing your board…",
+  "share.downloaded": "Board file downloaded – send it by chat or email. They open the site and tap “Open a shared board”.",
+  "guest.open": "Open a shared board",
+  "guest.openHint": "Got a board file from someone? View it – your own board stays as it is",
+  "guest.title": "Shared board",
+  "guest.note": "View only · not saved",
+  "guest.close": "Close shared board",
+  "guest.keep": "Keep this board",
+  "guest.keepTitle": "Keep the shared board?",
+  "guest.keepConfirm": "This board will replace your current board. Back up yours first if you want to keep it. Continue?",
+  "guest.keepOk": "Keep this board",
+  "guest.kept": "Saved as your board – you can decorate it now",
+  "guest.badFile": "This isn't a CorkBoard board file, or it's damaged"
 }

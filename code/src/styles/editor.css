@@ -615,3 +615,10 @@ select.field { padding: 0 6px 0 9px; font-size: 13.5px; cursor: pointer; }
 .goal-font .field { width: 100%; }
 [data-panel="goal"] .btn.primary { min-height: 40px; margin-top: 4px; }
 .notes-at { margin-bottom: 8px; }
+
+/* Màn Xem bảng được gửi: nút Giữ bảng này thay cho cụm Trang trí / Xem */
+.view .guest-keep { flex: none; min-height: 36px; padding: 6px 14px; font-size: 14px; white-space: nowrap; }
+.view .guest-note { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--ink-muted); vertical-align: middle; }
+@media (max-width: 520px) { .view .guest-note { display: none; } }
+/* Bảng được gửi: luôn hiện tiêu đề (kể cả màn hẹp) để biết đang xem bảng của người khác */
+.view .title.guest .tt { display: inline; }

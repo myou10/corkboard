@@ -232,3 +232,27 @@
   /* mẫu dạng hàng vuốt ngang trong khung gallery */
   .start .start-gallery .tpl-grid.ratio-phone { grid-template-columns: none; margin-right: -14px; padding-right: 14px; }
 }
+
+/* Thẻ Tiếp tục: 2 nút Xem / Trang trí xếp dọc (nút chính = chế độ dùng lần trước) */
+.start .continue-acts { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.start .continue-acts .btn { min-height: 36px; padding: 6px 14px; gap: 6px; justify-content: flex-start; font-size: 14px; }
+.start .continue-acts .btn.ghost { background: transparent; border: 1px solid var(--v-edge); color: var(--v-ink); }
+.start .continue-acts .btn.ghost:hover { background: var(--v-paper-deep, rgba(74, 56, 50, 0.05)); }
+
+/* Mở bảng được gửi: thẻ viền nét đứt, nhẹ hơn thẻ Tiếp tục */
+.start .guest-open {
+  display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; margin: 0 0 24px; padding: 10px 12px;
+  border: 1px dashed var(--v-edge); border-radius: 12px; background: transparent; color: var(--v-ink); font: inherit; cursor: pointer;
+}
+.start .guest-open:hover { background: rgba(255, 250, 243, 0.7); }
+.start .continue + .guest-open { margin-top: -14px; }
+.start .guest-ic { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--v-paper); border: 1px solid var(--v-edge); color: var(--v-rose); }
+.start .guest-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.start .guest-text b { font-family: var(--v-soft); font-size: 14px; font-weight: 600; }
+.start .guest-text span { font-size: 12px; color: var(--v-ink-soft); line-height: 1.4; }
+/* Màn hẹp: 2 nút xuống hàng dưới, chia đôi chiều ngang → chữ không bị bóp */
+@media (max-width: 520px) {
+  .start .continue { flex-wrap: wrap; }
+  .start .continue-acts { flex-direction: row; width: 100%; }
+  .start .continue-acts .btn { flex: 1; justify-content: center; }
+}
