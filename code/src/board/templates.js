@@ -21,10 +21,18 @@ const INK = '#5b4a4f';
 // Nguyên tắc bố cục: 2–3 cụm, khung chồng mép nhẹ và nghiêng ±6°, băng keo / ghim / kẹp luôn giữ mép
 // hoặc góc một vật, sticker nhỏ bám sát khung, chữ nằm trên nhãn giấy hoặc trong tờ note.
 // Thứ tự trong mảng = thứ tự lớp (vật nền trước, vật chính sau, đồ giữ / trang trí nhỏ cuối).
+/** Nhóm tông màu (thứ tự hiện trong danh sách mẫu) + màu chấm nhỏ cạnh tên nhóm. */
+export const TEMPLATE_TONES = [
+  { key: 'rose', dot: '#e8a3b5' },
+  { key: 'blue', dot: '#9cc3e0' },
+  { key: 'warm', dot: '#d9b98f' },
+  { key: 'dark', dot: '#6b5548' },
+];
+
 export const TEMPLATES = [
   {
     // Hồng pastel kiểu coquette: nền kem ấm, 2 cụm thoáng
-    id: 'pink', kind: 'deco',
+    id: 'pink', tone: 'rose', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#faf3f4', frameColor: '#f4b8c8' },
     items: [
       B('letter-pink', null, [0.285, 0.5, 4, 0.62], [0.47, 0.33, 4, 0.5]),
@@ -47,7 +55,7 @@ export const TEMPLATES = [
   },
   {
     // Scrapbook Y2K: lưới 2×2, hộp CD, polaroid + nhãn ngày, dải 4 ô, giấy kẻ ô
-    id: 'sweet', kind: 'deco',
+    id: 'sweet', tone: 'blue', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'check-pastel', checkColor: '#a9cdec', frameColor: '#ffffff' },
     items: [
       S('note-butter', [0.27, 0.22, 7, 0.45], [0.53, 0.17, 7, 0.4]),
@@ -72,7 +80,7 @@ export const TEMPLATES = [
   },
   {
     // Nắng mơ mộng: bóng lá trên mặt bần ấm, dải ảnh treo kẹp, thẻ nhạc, poster kẹp bướm, cụm polaroid
-    id: 'polaroid', kind: 'deco',
+    id: 'polaroid', tone: 'warm', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#e9ead9', sunlight: 'leaves' },
     items: [
       B('plain-strip3', '#f0eee9', [0.12, 0.43, -2, 0.7], [0.18, 0.3, -2, 0.6]),
@@ -92,7 +100,7 @@ export const TEMPLATES = [
   },
   {
     // Kỷ niệm tình yêu: khung đôi giữa, 2 polaroid chồng mép, thư + giấy kẻ ô gài góc
-    id: 'love', kind: 'deco',
+    id: 'love', tone: 'blue', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#e3f2fd' },
     items: [
       B('letter-yellow', null, [0.11, 0.7, -5, 0.5], [0.3, 0.78, -5, 0.45]),
@@ -113,7 +121,7 @@ export const TEMPLATES = [
   },
   {
     // Góc học tập: note vàng / xanh / kẻ ô chồng góc, ghim + kẹp giấy, 2 polaroid, thẻ mục tiêu
-    id: 'study', kind: 'vision',
+    id: 'study', tone: 'blue', kind: 'vision',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#eef1f4' },
     items: [
       S('note-yellow', [0.12, 0.25, -4, 0.55], [0.2, 0.14, -4, 0.5]),
@@ -140,7 +148,7 @@ export const TEMPLATES = [
   },
   {
     // Film hoài niệm: nắng cửa sổ, nền trầm ấm, dải 4 ô ngang, đĩa CD, polaroid, nhãn máy đánh chữ
-    id: 'retro', kind: 'deco',
+    id: 'retro', tone: 'dark', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#5a4a42', sunlight: 'window' },
     items: [
       B('plain-hstrip4', '#2b2326', [0.31, 0.22, -2, 0.7], [0.5, 0.13, -2, 0.7]),
@@ -162,7 +170,7 @@ export const TEMPLATES = [
   },
   {
     // Ước mơ 2027 (vision board): nền tím lavender, tiêu đề lớn, thẻ mục tiêu giữa, 2 polaroid 2 bên, 2 note động lực
-    id: 'dream', kind: 'vision',
+    id: 'dream', tone: 'rose', kind: 'vision',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#f3edf9', frameColor: '#d9c8f0' },
     items: [
       B('plain-polaroid', '#ffffff', [0.17, 0.48, -5, 1], [0.27, 0.27, -5, 0.72]),
@@ -186,7 +194,7 @@ export const TEMPLATES = [
   },
   {
     // Vintage ren & hoa: nắng voan buổi sáng, thư viền ren góc trái, dải 3 ô kẹp tròn, polaroid + ảnh ngang chồng góc
-    id: 'vintage', kind: 'deco',
+    id: 'vintage', tone: 'warm', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#efe7da', frameColor: '#f3e6d3', sunlight: 'sheer', sunTime: 'morning' },
     items: [
       B('letter-lace', null, [0.16, 0.5, -4, 0.85], [0.27, 0.25, -4, 0.62]),
@@ -207,7 +215,7 @@ export const TEMPLATES = [
   },
   {
     // Góc cà phê: mái hiên đỏ + nắng rèm sáo buổi chiều; bố cục hạ thấp dưới mái hiên. Khung 4 ô trái, donut + polaroid chồng góc phải
-    id: 'cafe', kind: 'deco',
+    id: 'cafe', tone: 'warm', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#f3e5d8', frameColor: '#f3e6d3', drape: 'awning', drapeColor: '#c8303d', sunlight: 'blinds' },
     items: [
       B('grid-studio', null, [0.2, 0.62, -3, 0.62], [0.3, 0.42, -3, 0.5]),
@@ -227,7 +235,7 @@ export const TEMPLATES = [
   },
   {
     // Nhật ký social: bảng trắng kẻ ô, nền caro tím; thẻ bài đăng trái, thẻ nhạc chồng góc trên phải, polaroid + note dưới phải
-    id: 'social', kind: 'deco',
+    id: 'social', tone: 'rose', kind: 'deco',
     setup: { boardStyle: 'white-grid', background: 'check-pastel', checkColor: '#d9c2f0', frameColor: '#ffffff' },
     items: [
       B('card-post', null, [0.2, 0.52, -4, 0.85], [0.3, 0.29, -4, 0.62]),
@@ -245,7 +253,7 @@ export const TEMPLATES = [
   },
   {
     // Chăm sóc bản thân (vision): bảng trắng viền hồng, nắng voan sáng; thẻ mục tiêu giữa, dải 4 ô trái, polaroid + ảnh ngang phải
-    id: 'glowup', kind: 'vision',
+    id: 'glowup', tone: 'rose', kind: 'vision',
     setup: { boardStyle: 'white-grid', background: 'plain', bgColor: '#fdf2f4', frameColor: '#f4b8c8', sunlight: 'sheer', sunTime: 'morning' },
     items: [
       B('strip-pastel', null, [0.1, 0.5, -3, 0.62], [0.15, 0.26, -3, 0.45]),
@@ -263,7 +271,7 @@ export const TEMPLATES = [
   },
   {
     // Chuyến đi mơ ước (vision): nắng cửa sổ buổi chiều; ảnh ngang + 2 polaroid chồng góc, thư xanh gài góc trái dưới, thẻ mục tiêu phải
-    id: 'travel', kind: 'vision',
+    id: 'travel', tone: 'blue', kind: 'vision',
     setup: { boardStyle: 'wood-cork', background: 'plain', bgColor: '#e6eef2', frameColor: '#8a5a3c', sunlight: 'window' },
     items: [
       B('letter-blue', null, [0.14, 0.66, -4, 0.68], [0.22, 0.8, -4, 0.48]),
@@ -281,7 +289,7 @@ export const TEMPLATES = [
   },
   {
     // Tập trung & mục tiêu (vision): tối giản, bảng trắng viền than, nắng rèm sáo; thẻ mục tiêu trái, ảnh kẹp bướm đen phải
-    id: 'career', kind: 'vision',
+    id: 'career', tone: 'warm', kind: 'vision',
     setup: { boardStyle: 'white-grid', background: 'plain', bgColor: '#eceae4', frameColor: '#3b3a4a', sunlight: 'blinds' },
     items: [
       G('Q4 focus ✦', [['finish main project', true], ['read 1 book / month'], ['deep work 2h daily'], ['save 30% income']], [0.27, 0.52, -1, 1.25], [0.5, 0.28, -1, 0.92]),

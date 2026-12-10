@@ -405,5 +405,9 @@
   "export.mockCropWarn": "Ảnh này khác tỷ lệ màn hình nên khi đặt làm hình nền, máy sẽ phóng cho kín màn và cắt mất mép như trên. Muốn giữ trọn bảng, hãy lưu Cả hình nền.",
   "export.useFull": "Dùng Cả hình nền",
   "cal.paperColor.gingham": "Màu ô caro",
-  "cal.paperColor.cream": "Màu giấy"
+  "cal.paperColor.cream": "Màu giấy",
+  "tplTone.rose": "Hồng & tím pastel",
+  "tplTone.blue": "Xanh dịu",
+  "tplTone.warm": "Be & nắng ấm",
+  "tplTone.dark": "Trầm hoài niệm"
 }

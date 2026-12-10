@@ -1,17 +1,27 @@
 // Danh sách mẫu bảng có ảnh xem trước (dùng ở màn Bắt đầu và ngăn Mẫu trong màn trang trí).
 // Ảnh xem trước vẽ thật từ dữ liệu mẫu (không cần file ảnh riêng), vẽ lần lượt cho đỡ nặng máy.
 import { t } from '../i18n/index.js';
-import { TEMPLATES, templateBoard } from '../board/templates.js';
+import { TEMPLATES, TEMPLATE_TONES, templateBoard } from '../board/templates.js';
 import { renderBoardCanvas } from '../board/export.js';
 import { boardLabels } from '../screens/labels.js';
 
-/** kind: 'deco' | 'vision' → chỉ hiện mẫu nhóm đó; bỏ trống = tất cả. */
-export const templateGridHtml = (ratio, kind) => `
-  <div class="tpl-grid ratio-${ratio}">
-    ${TEMPLATES.filter((tp) => !kind || tp.kind === kind).map((tp) => `<button type="button" class="tpl-pick" data-template="${tp.id}" title="${t(`tpl.${tp.id}`)}">
-      <span class="tpl-thumb"><i>✿</i></span><span class="tpl-name">${t(`tpl.${tp.id}`)}</span>
-    </button>`).join('')}
-  </div>`;
+/**
+ * kind: 'deco' | 'vision' → chỉ hiện mẫu nhóm đó; bỏ trống = tất cả.
+ * Mẫu gom theo tông màu (hồng → xanh → be ấm → trầm) để lướt thấy liền mạch; nhóm trống thì bỏ.
+ */
+export const templateGridHtml = (ratio, kind) =>
+  TEMPLATE_TONES.map((tone) => {
+    const list = TEMPLATES.filter((tp) => (!kind || tp.kind === kind) && tp.tone === tone.key);
+    if (!list.length) return '';
+    return `<div class="tpl-group">
+      <p class="tpl-tone"><i style="background:${tone.dot}"></i>${t(`tplTone.${tone.key}`)}</p>
+      <div class="tpl-grid ratio-${ratio}">
+        ${list.map((tp) => `<button type="button" class="tpl-pick" data-template="${tp.id}" title="${t(`tpl.${tp.id}`)}">
+          <span class="tpl-thumb"><i>✿</i></span><span class="tpl-name">${t(`tpl.${tp.id}`)}</span>
+        </button>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
 
 const cache = new Map(); // `${id}-${ratio}` → dataURL
 
