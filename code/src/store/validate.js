@@ -6,7 +6,7 @@ import { DRAPE_STYLES, LEGACY_DRAPES, drapeHasColor } from '../board/drape.js';
 import { getSticker, isTintable } from '../board/stickers.js';
 import { BOOTHS, BOOTH_COLORS } from '../board/booths.js';
 import { CAL_PAPERS, CAL_MARKS, NOTE_MAX, YEAR_MIN, YEAR_MAX, daysIn, CAL_INK, CAL_ACCENTS, CLOCK_FACES, CLOCK_HANDS } from '../board/calendar.js';
-import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, isHexColor, BEND_DEFAULT, BEND_MIN, BEND_MAX, TEXT_PAPERS } from '../board/items.js';
+import { FONTS, FRAMES, TEXT_COLORS, TEXT_CURVES, SLOT_ZOOM_MAX, GOAL_ICONS, isHexColor, BEND_DEFAULT, BEND_MIN, BEND_MAX, TEXT_PAPERS } from '../board/items.js';
 
 const num = (v, min, max, def) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def);
 const str = (v, maxLen) => (typeof v === 'string' ? v.slice(0, maxLen) : '');
@@ -82,6 +82,8 @@ function cleanItem(raw, size) {
             }
           : {}),
         ...(t.plain ? { color: BOOTH_COLORS.some((c) => c.hex === raw.color) ? raw.color : BOOTH_COLORS[0].hex } : {}),
+        // mặt sau khung (lật ở chế độ Xem) – chỉ lưu khi có ghi chú / ngày
+        ...(raw.back?.note || raw.back?.date ? { back: { note: str(raw.back?.note, 500), date: str(raw.back?.date, 20) } } : {}),
       };
     }
     case 'goal':
@@ -89,6 +91,7 @@ function cleanItem(raw, size) {
         ...base,
         type: 'goal',
         title: str(raw.title, 120),
+        ...(GOAL_ICONS.includes(raw.icon) && raw.icon !== 'target' ? { icon: raw.icon } : {}),
         checklist: Array.isArray(raw.checklist)
           ? raw.checklist.slice(0, MAX_GOAL_ROWS).map((r) => ({ text: str(r?.text, 120), done: r?.done === true }))
           : [],

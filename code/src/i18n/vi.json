@@ -392,5 +392,12 @@
   "start.heroNote": "Không cần tài khoản · Ảnh chỉ lưu trên máy bạn",
   "cal.notes": "Ghi chú sự kiện",
   "cal.notePh": "Ví dụ: Sinh nhật mẹ",
-  "cal.noteFor": "Ghi chú ngày {d}"
+  "cal.noteFor": "Ghi chú ngày {d}",
+  "panel.goal.icon": "Icon đầu thẻ",
+  "goalIcon.target": "Bia",
+  "goalIcon.heart": "Tim",
+  "goalIcon.star": "Sao",
+  "goalIcon.sparkle": "Lấp lánh",
+  "goalIcon.flower": "Hoa",
+  "goalIcon.none": "Không icon"
 }

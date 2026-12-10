@@ -39,7 +39,7 @@ export function createViewCanvas(host, board, { labels, onToggleRow }) {
   }
 
   function wire(node, item) {
-    if (item.type === 'photo') {
+    if (item.type === 'photo' || item.type === 'booth') {
       node.on('click tap', () => flip(node));
       node.on('mouseenter', () => (stage.container().style.cursor = 'pointer'));
       node.on('mouseleave', () => (stage.container().style.cursor = ''));

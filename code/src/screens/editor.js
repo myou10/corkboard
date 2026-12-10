@@ -15,7 +15,7 @@ import { createEditorCanvas } from '../board/editorCanvas.js';
 import { MAX_ZOOM } from '../board/stage.js';
 import { STICKERS, STICKER_CATS, PIN_COLORS, isTintable } from '../board/stickers.js';
 import { QUOTES } from '../board/quotes.js';
-import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, buildItemNode, BENDABLE, BEND_DEFAULT, BEND_MIN, BEND_MAX } from '../board/items.js';
+import { FONTS, TEXT_COLORS, TEXT_CURVES, FRAMES, GOAL_ICONS, buildItemNode, BENDABLE, BEND_DEFAULT, BEND_MIN, BEND_MAX } from '../board/items.js';
 import { FONT_GROUPS } from '../board/fonts.js';
 import { BOOTHS, BOOTH_GROUPS, PLAIN_BOOTH_IDS, BOOTH_COLORS, preloadBoothDecos } from '../board/booths.js';
 import { toast } from '../ui/toast.js';
@@ -117,7 +117,7 @@ export function renderEditor(root, { go }) {
             <button type="button" class="mb-icon" data-action="over-drape" title="${t('sel.overDrape')}" aria-label="${t('sel.overDrape')}" aria-pressed="false">${icon('over-drape', { size: 18 })}</button>
             <button type="button" class="mb-icon" data-action="lock" title="${t('sel.lock')}" aria-label="${t('sel.lock')}">${icon('lock', { size: 18 })}</button>
             <button type="button" data-action="unlock" data-locked-only>${icon('unlock', { size: 18 })}<span class="mb-t">${t('sel.unlock')}</span></button>
-            <button type="button" data-action="note" data-only="photo" aria-label="${t('sel.note')}">${icon('note', { size: 18 })}<span class="mb-t">${t('sel.note')}</span></button>
+            <button type="button" data-action="note" data-only="photo booth" aria-label="${t('sel.note')}">${icon('note', { size: 18 })}<span class="mb-t">${t('sel.note')}</span></button>
             <button type="button" data-action="frame" data-only="photo" aria-label="${t('sel.frame')}">${icon('frame', { size: 18 })}<span class="mb-t">${t('sel.frame')}</span></button>
             <button type="button" data-action="slot" data-only="booth" aria-label="${t('sel.slot')}">${icon('slot', { size: 18 })}<span class="mb-t">${t('sel.slot')}</span></button>
             <button type="button" data-action="slot-edit" data-only="booth photo" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">${icon('slot-edit', { size: 18 })}<span class="mb-t">${t('sel.slotEdit')}</span></button>
@@ -246,6 +246,10 @@ export function renderEditor(root, { go }) {
           <section class="panel" data-panel="goal">
             <h3 id="goalHeading">${t('panel.goal.title')}</h3>
             <input id="goalName" class="field" maxlength="120" placeholder="${t('panel.goal.namePh')}">
+            <p class="panel-label">${t('panel.goal.icon')}</p>
+            <div class="seg goal-icons" id="goalIcons">
+              ${GOAL_ICONS.map((k) => `<button type="button" data-goal-icon="${k}" aria-pressed="false" title="${t(`goalIcon.${k}`)}" aria-label="${t(`goalIcon.${k}`)}">${icon(`g-${k}`, { size: 18 })}</button>`).join('')}
+            </div>
             <p class="panel-label">${t('panel.goal.rows')}</p>
             <div class="goal-rows" id="goalRows"></div>
             <button type="button" class="btn ghost wide" data-action="goal-add-row">${icon('plus', { size: 18 })}${t('panel.goal.addRow')}</button>
@@ -752,6 +756,8 @@ export function renderEditor(root, { go }) {
       )
       .join('');
     root.querySelector('[data-action=goal-add-row]').disabled = src.checklist.length >= MAX_GOAL_ROWS;
+    const cur = src.icon || 'target';
+    root.querySelectorAll('[data-goal-icon]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.goalIcon === cur)));
   }
 
   function syncGoalPanel() {
@@ -774,7 +780,7 @@ export function renderEditor(root, { go }) {
         record(snapshot());
         liveEditFor = null;
       }
-      const next = { title: item.title, checklist: item.checklist.map((r) => ({ ...r })) };
+      const next = { title: item.title, icon: item.icon, checklist: item.checklist.map((r) => ({ ...r })) };
       mutate(next);
       updateItem(item.id, next);
       canvas.render();
@@ -785,6 +791,10 @@ export function renderEditor(root, { go }) {
     if (redrawRows) drawGoalRows();
   }
 
+  root.querySelector('#goalIcons').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-goal-icon]');
+    if (b) changeGoal((g) => (g.icon = b.dataset.goalIcon), { redrawRows: true });
+  });
   goalName.addEventListener('input', () => changeGoal((g) => (g.title = goalName.value), { live: true }));
   goalRowsEl.addEventListener('input', (e) => {
     const row = e.target.closest('[data-row]');
@@ -805,6 +815,7 @@ export function renderEditor(root, { go }) {
     const checklist = src.checklist.filter((r) => r.text.trim()).map((r) => ({ text: r.text.trim(), done: r.done }));
     addAndSelect({
       id: newId('i'), type: 'goal', title: src.title.trim(), checklist,
+      ...(src.icon && src.icon !== 'target' ? { icon: src.icon } : {}),
       scale: 1, ...spawnPoint(), rotation: Math.round((Math.random() - 0.5) * 6),
     });
     goalDraft = newGoalDraft();
@@ -1159,8 +1170,11 @@ export function renderEditor(root, { go }) {
         pinPopFor = pinPopFor === sel ? null : sel;
         return placeMinibar();
       case 'edit':
-      case 'note':
         return openEditorFor(selectedItem());
+      case 'note': {
+        const item = selectedItem();
+        return item && openNoteDialog(item);
+      }
       case 'slot-edit': {
         // nút "Chỉnh ảnh": vào chế độ kéo / phóng to ảnh trong ô có ảnh đầu tiên (chạm 2 lần vào ảnh cũng vào được)
         const item = selectedItem();

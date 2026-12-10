@@ -575,3 +575,8 @@
 .cal-note-day { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--ink); }
 .cal-note-day svg { color: var(--acc); flex: none; }
 .cal-note .field { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+
+/* Chọn icon đầu thẻ mục tiêu */
+.goal-icons { margin-bottom: 4px; }
+.goal-icons button { min-height: 38px; display: grid; place-items: center; color: #d4789b; }
+.goal-icons button[data-goal-icon="none"] { color: var(--ink-muted); }

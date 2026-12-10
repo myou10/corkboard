@@ -392,5 +392,12 @@
   "start.heroNote": "No sign-up needed · Everything stays on your device",
   "cal.notes": "Event notes",
   "cal.notePh": "e.g. Mom's birthday",
-  "cal.noteFor": "Note for day {d}"
+  "cal.noteFor": "Note for day {d}",
+  "panel.goal.icon": "Card icon",
+  "goalIcon.target": "Target",
+  "goalIcon.heart": "Heart",
+  "goalIcon.star": "Star",
+  "goalIcon.sparkle": "Sparkle",
+  "goalIcon.flower": "Flower",
+  "goalIcon.none": "No icon"
 }

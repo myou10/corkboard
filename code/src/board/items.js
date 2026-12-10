@@ -186,9 +186,11 @@ export function readSlotView(pic, s) {
   };
 }
 
-/** editable: hiện dấu ＋ ở ô trống (màn Trang trí). */
-function buildBooth(group, item, editable) {
+/** editable: hiện dấu ＋ ở ô trống (màn Trang trí). Mọi thứ vẽ vào nhóm 'front' → chế độ Xem lật được như ảnh lẻ. */
+function buildBooth(root, item, editable) {
   const t = BOOTHS[item.template] || BOOTHS['strip-dots'];
+  const group = new Konva.Group({ name: 'front' });
+  root.add(group);
   const body = new Konva.Group({ listening: true });
   t.draw?.(body, t, item); // khung chỉ dùng file ảnh (frameImage) có thể không có draw
   group.add(body);
@@ -379,6 +381,38 @@ function buildText(group, item) {
 
 // ---------- Thẻ mục tiêu ----------
 export const GOAL = { w: 480, pad: 28, box: 34, rowGap: 14 };
+/** Icon đầu thẻ mục tiêu: vẽ nét phẳng (không dùng emoji → giống nhau trên mọi máy, hợp kiểu giấy). */
+export const GOAL_ICONS = ['target', 'heart', 'star', 'sparkle', 'flower', 'none'];
+
+function goalIcon(group, kind, cx, cy, col) {
+  const add = (n) => group.add(n);
+  if (kind === 'target') {
+    add(new Konva.Circle({ x: cx, y: cy, radius: 18, stroke: col, strokeWidth: 3.5 }));
+    add(new Konva.Circle({ x: cx, y: cy, radius: 10.5, stroke: col, strokeWidth: 3.5 }));
+    add(new Konva.Circle({ x: cx, y: cy, radius: 4, fill: col }));
+  } else if (kind === 'heart') {
+    const s = 15;
+    add(new Konva.Path({
+      data: `M ${cx} ${cy + s * 1.05} C ${cx - s * 1.6} ${cy - s * 0.05}, ${cx - s * 0.8} ${cy - s * 1.35}, ${cx} ${cy - s * 0.4} C ${cx + s * 0.8} ${cy - s * 1.35}, ${cx + s * 1.6} ${cy - s * 0.05}, ${cx} ${cy + s * 1.05} Z`,
+      fill: col,
+    }));
+  } else if (kind === 'star') {
+    add(new Konva.Star({ x: cx, y: cy + 1, numPoints: 5, innerRadius: 8.5, outerRadius: 20, fill: col, lineJoin: 'round', stroke: col, strokeWidth: 2 }));
+  } else if (kind === 'sparkle') {
+    const r = 20;
+    const k = 4;
+    add(new Konva.Path({
+      data: `M ${cx} ${cy - r} Q ${cx + k} ${cy - k} ${cx + r} ${cy} Q ${cx + k} ${cy + k} ${cx} ${cy + r} Q ${cx - k} ${cy + k} ${cx - r} ${cy} Q ${cx - k} ${cy - k} ${cx} ${cy - r} Z`,
+      fill: col,
+    }));
+  } else if (kind === 'flower') {
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      add(new Konva.Circle({ x: cx + Math.cos(a) * 10, y: cy + Math.sin(a) * 10, radius: 8.5, fill: col, opacity: 0.85 }));
+    }
+    add(new Konva.Circle({ x: cx, y: cy, radius: 6, fill: '#f6d78b' }));
+  }
+}
 
 export const isGoalComplete = (item) =>
   item.checklist?.length > 0 && item.checklist.every((r) => r.done);
@@ -401,9 +435,12 @@ function buildGoal(group, item, labels) {
   const card = shadowedRect(group, { width: w, height: 100, fill: '#fffefb', cornerRadius: 22 });
   const grain = addPaperGrain(group, { w, h: 100, cornerRadius: 22 });
 
+  const kind = GOAL_ICONS.includes(item.icon) ? item.icon : 'target';
+  const iw = kind === 'none' ? 0 : 54; // chỗ cho icon bên trái tiêu đề
+  if (iw) goalIcon(group, kind, pad + 21, pad + 27, PINK);
   const title = new Konva.Text({
-    x: pad, y: pad, width: w - pad * 2,
-    text: `🎯 ${item.title || labels.goalUntitled}`,
+    x: pad + iw, y: pad, width: w - pad * 2 - iw,
+    text: item.title || labels.goalUntitled,
     fontFamily: 'Patrick Hand', fontSize: 48, lineHeight: 1.1, fill: '#a86b80', wrap: 'word',
   });
   group.add(title);
@@ -476,7 +513,10 @@ export function buildItemNode(item, { labels = DEFAULT_LABELS, draggable = true 
   } else if (item.type === 'sticker') size = buildSticker(group, item);
   else if (item.type === 'text') size = buildText(group, item);
   else if (item.type === 'goal') size = buildGoal(group, item, labels);
-  else if (item.type === 'booth') size = buildBooth(group, item, draggable);
+  else if (item.type === 'booth') {
+    size = buildBooth(group, item, draggable);
+    group.add(photoBack(item, size.w, size.h, labels.noteEmpty)); // mặt sau: ghi chú + ngày, như ảnh lẻ
+  }
   else if (item.type === 'calendar' || item.type === 'clock') size = buildCalendarLike(group, item);
   else size = { w: 100, h: 100 };
 
