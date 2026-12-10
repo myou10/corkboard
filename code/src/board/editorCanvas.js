@@ -384,7 +384,7 @@ export function createEditorCanvas(host, board, { onSelect, onChange, onMove, on
     const layer = node?.getLayer() || itemLayer;
     if (tr.getLayer() !== layer) layer.add(tr);
     tr.moveToTop();
-    tr.enabledAnchors(node?.getAttr('itemType') === 'photo' ? WITH_EDGES : CORNERS);
+    tr.enabledAnchors(node?.getAttr('itemType') === 'photo' && !node.getAttr('cutout') ? WITH_EDGES : CORNERS); // ảnh tách nền: không kéo cạnh (sẽ cắt mất nhân vật)
     tr.nodes(node && !slotEdit && !node.getAttr('locked') ? [node] : []);
     drawItems();
     onSelect?.(id);

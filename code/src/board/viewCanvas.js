@@ -40,7 +40,7 @@ export function createViewCanvas(host, board, { labels, onToggleRow }) {
 
   function wire(node, item) {
     // lật được: ảnh, khung photobooth, lịch để ghi chú ở mặt sau
-    if (item.type === 'photo' || item.type === 'booth' || (item.type === 'calendar' && item.notesAt === 'back')) {
+    if ((item.type === 'photo' && item.frame !== 'cutout') || item.type === 'booth' || (item.type === 'calendar' && item.notesAt === 'back')) {
       node.on('click tap', () => flip(node));
       node.on('mouseenter', () => (stage.container().style.cursor = 'pointer'));
       node.on('mouseleave', () => (stage.container().style.cursor = ''));

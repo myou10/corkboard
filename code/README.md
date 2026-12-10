@@ -14,6 +14,8 @@ Cần Node.js 20 trở lên.
 npm install
 npm run dev      # mở http://localhost:5180
 ```
+`npm run dev` và `npm run build` tự chạy trước `scripts/setup-cutout.mjs`: chép bộ chạy MediaPipe
+(WebAssembly) vào `public/cutout/` và tải lại mô hình tách nền `magic_touch.tflite` nếu bị thiếu.
 
 ## Đóng gói và đưa lên mạng
 ```
@@ -32,6 +34,8 @@ Theo dõi ở tab **Actions** của repo; có thể chạy tay bằng nút *Run 
 - `src/ui/` – thông báo, hộp thoại Xuất hình nền, khôi phục
 - `src/board/` – bộ vẽ bảng (Konva), các loại vật, xuất ảnh
 - `src/store/` – lưu trên máy (IndexedDB), sao lưu, hoàn tác
+- `src/cutout/` – tách nền ảnh: nạp mô hình (`segmenter.js`), màn hình chạm chọn + cọ (`cutoutEditor.js`)
+- `public/cutout/` – mô hình tách nền (đã commit) + bộ chạy MediaPipe (chép từ node_modules, không commit)
 - `src/i18n/` – song ngữ Việt / Anh
 - `src/styles/` – CSS
 - `public/assets/` – vật trang trí, nền, font (ghi nguồn trong `CREDITS.md`)

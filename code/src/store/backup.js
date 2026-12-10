@@ -67,7 +67,10 @@ export async function readBackup(file) {
   };
   for (const item of board.items) {
     if (item.type === 'photo') {
-      if (await load(item.imageId)) kept.push(item); // ảnh hỏng → bỏ vật ảnh đó
+      if (await load(item.imageId)) {
+        if (item.cutout?.orig && !(await load(item.cutout.orig))) delete item.cutout.orig; // ảnh gốc của ảnh tách nền
+        kept.push(item);
+      } // ảnh hỏng → bỏ vật ảnh đó
     } else if (item.type === 'booth') {
       for (let i = 0; i < item.slots.length; i++) if (item.slots[i] && !(await load(item.slots[i]))) item.slots[i] = null;
       kept.push(item);

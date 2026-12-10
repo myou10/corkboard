@@ -1,0 +1,38 @@
+/* Màn hình "Tách nền" (src/cutout/cutoutEditor.js): phủ toàn màn hình, ảnh ở giữa, công cụ ở dưới */
+.cutout-dlg {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--paper); color: var(--ink);
+}
+.cutout-dlg[open] { display: flex; flex-direction: column; }
+.cutout-dlg::backdrop { background: rgba(61, 47, 51, 0.4); }
+
+.co-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.co-top h3 { margin: 0; font-size: 16px; }
+.co-top .btn { display: inline-flex; align-items: center; gap: 6px; }
+
+.co-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #f3eeec; }
+.co-stage canvas { display: block; touch-action: none; cursor: crosshair; }
+.co-stage canvas[data-mode="magic"] { cursor: pointer; }
+.co-stage canvas[data-mode="pan"] { cursor: grab; }
+.co-busy {
+  position: absolute; left: 50%; top: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  max-width: calc(100% - 32px); padding: 9px 14px; border-radius: 10px; background: rgba(255, 253, 250, 0.96);
+  box-shadow: 0 6px 18px rgba(91, 74, 79, 0.16); font-size: 13px; font-weight: 600;
+}
+.co-busy[hidden] { display: none; }
+.co-spin { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #f4cfdc; border-top-color: var(--pink); animation: co-spin 0.8s linear infinite; }
+@keyframes co-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .co-spin { animation: none; } }
+
+.co-hint { margin: 0; padding: 8px 14px 0; min-height: 2.9em; font-size: 12.5px; line-height: 1.45; color: var(--ink-muted); }
+.co-hint.err { color: #b4485f; }
+
+.co-tools { display: grid; gap: 8px; padding: 8px 14px 14px; max-width: 640px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.co-modes > button { flex-direction: column; gap: 3px; min-height: 46px; font-size: 12px; }
+.co-row { display: flex; align-items: center; gap: 4px; }
+.co-row2 { justify-content: space-between; }
+.co-size { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+.co-size input { flex: 1; min-width: 0; accent-color: var(--pink); }
+.co-size.off { opacity: 0.4; pointer-events: none; }
+.co-outline { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
+.co-outline input { width: 18px; height: 18px; accent-color: var(--pink); }

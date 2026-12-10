@@ -9,6 +9,7 @@ import '@fontsource/lora/700.css';
 import './styles/base.css';
 import './styles/start.css';
 import './styles/editor.css';
+import './styles/cutout.css';
 import { setLang, getLang } from './i18n/index.js';
 import { itemImageIds } from './board/items.js';
 import { loadFont, loadFontsFor } from './board/fonts.js';
@@ -60,7 +61,10 @@ async function restoreSaved() {
   };
   for (const item of board.items) {
     if (item.type === 'photo') {
-      if (await load(item.imageId)) kept.push(item);
+      if (await load(item.imageId)) {
+        if (item.cutout?.orig && !(await load(item.cutout.orig))) delete item.cutout.orig; // ảnh gốc của ảnh tách nền
+        kept.push(item);
+      }
     } else if (item.type === 'booth') {
       // ô có ảnh bị thiếu → để trống ô đó
       for (let i = 0; i < item.slots.length; i++) if (item.slots[i] && !(await load(item.slots[i]))) item.slots[i] = null;

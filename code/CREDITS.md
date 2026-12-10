@@ -135,3 +135,10 @@ Chỉ dùng: tự vẽ, CC0, hoặc giấy phép cho phép dùng thương mại 
 | idb-keyval | Lưu bảng và ảnh trên trình duyệt | Jake Archibald | Apache-2.0 |
 | canvas-confetti | Hiệu ứng pháo giấy | Kiril Vatev | ISC |
 | gifuct-js | Đọc ảnh GIF động (ảnh người dùng + sticker động) | Matt Way | MIT |
+| MediaPipe Tasks Vision (@mediapipe/tasks-vision 1.3.0) | Tách nền ảnh: chạm vào nhân vật để tự khoanh vùng (chạy trên máy, WebAssembly) | Google | Apache-2.0 |
+
+## Mô hình AI
+
+| Mô hình | Dùng để | Nguồn | Giấy phép |
+|---|---|---|---|
+| magic_touch.tflite (Interactive Segmenter, float32 v1, 6,2 MB) | Tách nền ảnh theo điểm chạm | https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite – đặt trong `public/cutout/`, tải lại bằng `scripts/setup-cutout.mjs` | Apache-2.0 (bộ mô hình MediaPipe) |

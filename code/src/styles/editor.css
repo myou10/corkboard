@@ -274,7 +274,6 @@
   box-shadow: 0 10px 28px rgba(91, 74, 79, 0.16);
 }
 .color-pop[hidden] { display: none; }
-.color-pop.flip { left: auto; right: 0; }
 .color-pop-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-muted); cursor: pointer; }
 .color-pop-pick input { width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: none; cursor: pointer; }
 .color-pop-pick input::-webkit-color-swatch-wrapper { padding: 3px; }

@@ -38,6 +38,7 @@ import { DRAPE_STYLES, DRAPE_COLORS, drapeHasColor, drapeColorOf } from '../boar
 import { resetHistory } from '../store/history.js';
 import { BOARD_STYLES, BACKGROUNDS, BG_COLORS, FRAME_COLORS, DEFAULT_BG_COLOR, CHECK_COLORS, DEFAULT_CHECK_COLOR, checkPreviewCss } from '../board/styles.js';
 import { parseHex } from '../ui/hex.js';
+import { openCutoutEditor } from '../cutout/cutoutEditor.js';
 
 const TOOLS = ['photo', 'booth', 'deco', 'text', 'quote', 'goal', 'cal', 'look', 'tpl'];
 let reopenPanel = null; // giữ ngăn đang mở khi vẽ lại màn (vd. sau khi đổi cỡ bảng)
@@ -120,6 +121,9 @@ export function renderEditor(root, { go }) {
             <button type="button" data-action="unlock" data-locked-only>${icon('unlock', { size: 18 })}<span class="mb-t">${t('sel.unlock')}</span></button>
             <button type="button" data-action="note" data-only="photo booth" aria-label="${t('sel.note')}">${icon('note', { size: 18 })}<span class="mb-t">${t('sel.note')}</span></button>
             <button type="button" data-action="names" data-only="booth" data-needs-names aria-label="${t('sel.names')}">${icon('edit', { size: 18 })}<span class="mb-t">${t('sel.names')}</span></button>
+            <button type="button" data-action="cutout" data-only="photo" data-needs-still aria-label="${t('sel.cutout')}">${icon('scissors', { size: 18 })}<span class="mb-t">${t('sel.cutout')}</span></button>
+            <button type="button" data-action="recut" data-only="cutout" data-needs-orig aria-label="${t('sel.recut')}">${icon('co-magic', { size: 18 })}<span class="mb-t">${t('sel.recut')}</span></button>
+            <button type="button" data-action="uncut" data-only="cutout" data-needs-orig aria-label="${t('sel.uncut')}">${icon('reset', { size: 18 })}<span class="mb-t">${t('sel.uncut')}</span></button>
             <button type="button" data-action="frame" data-only="photo" aria-label="${t('sel.frame')}">${icon('frame', { size: 18 })}<span class="mb-t">${t('sel.frame')}</span></button>
             <button type="button" data-action="slot" data-only="booth" aria-label="${t('sel.slot')}">${icon('slot', { size: 18 })}<span class="mb-t">${t('sel.slot')}</span></button>
             <button type="button" data-action="slot-edit" data-only="booth photo" data-needs-pic title="${t('sel.slotEditHint')}" aria-label="${t('sel.slotEdit')}">${icon('slot-edit', { size: 18 })}<span class="mb-t">${t('sel.slotEdit')}</span></button>
@@ -449,6 +453,8 @@ export function renderEditor(root, { go }) {
     }
     const item = selectedItem();
     const type = item?.type;
+    // ảnh đã tách nền dùng bộ nút riêng (Sửa tách nền / Về ảnh gốc), không có khung / ghi chú / chỉnh ảnh trong khung
+    const kind = type === 'photo' && item.frame === 'cutout' ? 'cutout' : type;
     const tintable = type === 'sticker' && isTintable(item.assetId);
     const hasPic = type === 'photo' || (type === 'booth' && item.slots.some(Boolean));
     const locked = !!item?.locked;
@@ -458,8 +464,10 @@ export function renderEditor(root, { go }) {
       else if ('lockedOnly' in b.dataset) b.hidden = true;
       else if (b.dataset.only) {
         const only = b.dataset.only.split(' ');
-        b.hidden = !(only.includes(type) || (tintable && only.includes('pin'))) || ('needsPic' in b.dataset && !hasPic)
-          || ('needsNames' in b.dataset && !BOOTHS[item.template]?.names);
+        b.hidden = !(only.includes(kind) || (tintable && only.includes('pin'))) || ('needsPic' in b.dataset && !hasPic)
+          || ('needsNames' in b.dataset && !BOOTHS[item.template]?.names)
+          || ('needsStill' in b.dataset && !!getImage(item.imageId)?.anim) // GIF động chưa tách nền được
+          || ('needsOrig' in b.dataset && !item.cutout?.orig);
       }
       else b.hidden = false;
     });
@@ -600,6 +608,62 @@ export function renderEditor(root, { go }) {
     label.classList.remove('busy');
     label.querySelector('.upload-main').innerHTML = `${icon('slot')}${t('panel.photo.pick')}`;
     if (failed) toast(t('toast.imgError'), 'error');
+  }
+
+  // ---------- Tách nền ảnh ----------
+  /**
+   * Mở màn hình tách nền cho ảnh lẻ. again = sửa lại lần tách trước (mở ảnh gốc + vùng đã chọn).
+   * Kết quả: ảnh PNG nền trong suốt thay vào vật, ảnh gốc giữ trong item.cutout để quay lại được.
+   */
+  async function cutoutPhoto(item, { again = false } = {}) {
+    const id = item.id;
+    const origId = again ? item.cutout.orig : item.imageId;
+    const entry = getImage(origId);
+    if (!entry) return;
+    if (entry.anim) return toast(t('cutout.gif'));
+    const prev = again
+      ? item.cutout.prev
+      : { frame: item.frame, aspect: item.aspect, ...(item.box ? { box: { ...item.box } } : {}), ...(item.view ? { view: { ...item.view } } : {}) };
+    const crop = again ? item.cutout.crop : null;
+    const cutEntry = again ? getImage(item.imageId) : null;
+    let el;
+    try {
+      el = await entry.ready;
+    } catch {
+      return toast(t('toast.imgError'), 'error');
+    }
+    // sửa lại: dựng vùng đã chọn từ ảnh đã tách (độ trong suốt) đặt đúng chỗ cắt trên ảnh gốc
+    let initialMask = null;
+    const cutEl = cutEntry ? await cutEntry.ready.catch(() => null) : null;
+    if (cutEl && crop) {
+      const W = el.naturalWidth || el.width;
+      const H = el.naturalHeight || el.height;
+      initialMask = document.createElement('canvas');
+      initialMask.width = W;
+      initialMask.height = H;
+      initialMask.getContext('2d').drawImage(cutEl, crop.x * W, crop.y * H, crop.w * W, crop.h * H);
+    }
+    canvas.select(null);
+    const res = await openCutoutEditor({ el, initialMask, outline: again ? item.cutout.outline : true });
+    if (!res || !findItem(id)) return canvas.select(findItem(id) ? id : null);
+    const imageId = putImage(res.blob);
+    getImage(imageId).saved.catch(onSaveError);
+    commit(() => updateItem(id, {
+      frame: 'cutout', imageId, aspect: Math.round((res.width / res.height) * 1000) / 1000,
+      box: undefined, view: undefined,
+      cutout: { orig: origId, prev, crop: res.crop, outline: res.outline },
+    }));
+    canvas.select(id);
+    toast(t('cutout.toast.done'));
+  }
+
+  function uncutPhoto(item) {
+    const c = item.cutout;
+    if (!c?.orig || !getImage(c.orig)) return;
+    commit(() => updateItem(item.id, {
+      frame: c.prev.frame, aspect: c.prev.aspect, imageId: c.orig, box: c.prev.box, view: c.prev.view, cutout: undefined,
+    }));
+    toast(t('cutout.toast.restored'));
   }
 
   // ---------- Khung photobooth ----------
@@ -874,6 +938,8 @@ export function renderEditor(root, { go }) {
       if (isDesktop()) goalName.focus();
     } else if (item?.type === 'calendar' || item?.type === 'clock') {
       setPanel('cal');
+    } else if (item?.type === 'photo' && item.frame === 'cutout') {
+      if (item.cutout?.orig) cutoutPhoto(item, { again: true }); // chạm 2 lần vào nhân vật đã tách → sửa tách nền
     } else if (item?.type === 'photo') {
       openNoteDialog(item);
     }
@@ -1236,6 +1302,18 @@ export function renderEditor(root, { go }) {
           toast(t(`frame.${next}`));
         }
         return;
+      }
+      case 'cutout': {
+        const item = selectedItem();
+        return item?.type === 'photo' && item.frame !== 'cutout' && cutoutPhoto(item);
+      }
+      case 'recut': {
+        const item = selectedItem();
+        return item?.frame === 'cutout' && item.cutout?.orig && cutoutPhoto(item, { again: true });
+      }
+      case 'uncut': {
+        const item = selectedItem();
+        return item?.frame === 'cutout' && uncutPhoto(item);
       }
       case 'pin-color':
         pinPopFor = pinPopFor === sel ? null : sel;

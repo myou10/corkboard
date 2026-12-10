@@ -76,6 +76,7 @@ function photoSize(item) {
     ? { w: PHOTO.plainLong, h: Math.round(PHOTO.plainLong / a) }
     : { w: Math.round(PHOTO.plainLong * a), h: PHOTO.plainLong };
   const sq = PHOTO.polaroidW - PHOTO.pad * 2;
+  if (item.frame === 'cutout') return { w: natural.w, h: natural.h, innerW: natural.w, innerH: natural.h };
   const inner = item.box?.w ? item.box : item.frame === 'polaroid' ? { w: sq, h: sq } : natural;
   if (item.frame === 'plain') return { w: inner.w, h: inner.h, innerW: inner.w, innerH: inner.h };
   // Polaroid: viền trắng; mép dưới dày theo bề ngang (ảnh hẹp như dải photobooth → mép mỏng hơn)
@@ -109,6 +110,53 @@ function photoFront(item, size) {
     addSlotDepth(depth, rectShape(innerW, innerH), { w: innerW, h: innerH });
     front.add(depth);
   }
+  return front;
+}
+
+// ---------- Nhân vật đã tách nền ----------
+const OUTLINE_PX = 7; // bề dày viền trắng nhìn trên bảng (điểm ảnh bảng)
+const outlineCache = new WeakMap(); // ảnh → { [bán kính]: canvas có viền }
+
+/** Ảnh nền trong suốt + viền trắng bao quanh dáng nhân vật (vẽ ảnh lệch theo vòng tròn rồi tô trắng). */
+function outlinedCanvas(el, r) {
+  let byR = outlineCache.get(el);
+  if (!byR) outlineCache.set(el, (byR = {}));
+  if (byR[r]) return byR[r];
+  const w = el.naturalWidth || el.width;
+  const h = el.naturalHeight || el.height;
+  const c = document.createElement('canvas');
+  c.width = w + r * 2;
+  c.height = h + r * 2;
+  const ctx = c.getContext('2d');
+  const steps = 24;
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    ctx.drawImage(el, r + Math.cos(a) * r, r + Math.sin(a) * r);
+  }
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(el, r, r);
+  byR[r] = c;
+  return c;
+}
+
+function cutoutFront(item, size) {
+  const front = new Konva.Group({ name: 'front' });
+  const pic = new Konva.Image({
+    name: 'cutout-pic', width: size.w, height: size.h,
+    // bóng đổ theo đúng dáng nhân vật (canvas đổ bóng theo độ trong suốt của ảnh)
+    shadowColor: '#3d2f33', shadowBlur: 10, shadowOffsetY: 4, shadowOpacity: 0.28,
+  });
+  front.add(pic);
+  attachImage(pic, getImage(item.imageId), (el) => {
+    if (!item.cutout?.outline) return;
+    const k = size.w / (el.naturalWidth || el.width); // điểm ảnh gốc → điểm trên bảng
+    const r = Math.max(2, Math.round(OUTLINE_PX / k));
+    pic.setAttrs({ image: outlinedCanvas(el, r), x: -r * k, y: -r * k, width: size.w + 2 * r * k, height: size.h + 2 * r * k });
+  });
+  clipBounds(front, size.w, size.h); // khung chọn ôm sát ảnh, không tính viền / bóng
   return front;
 }
 
@@ -580,7 +628,12 @@ export function buildItemNode(item, { labels = DEFAULT_LABELS, draggable = true 
   group.setAttr('itemType', item.type);
 
   let size;
-  if (item.type === 'photo') {
+  if (item.type === 'photo' && item.frame === 'cutout') {
+    // nhân vật đã tách nền: không khung giấy, không mặt sau, không kéo cạnh (chỉ phóng to theo góc)
+    size = photoSize(item);
+    group.setAttr('cutout', true);
+    group.add(cutoutFront(item, size));
+  } else if (item.type === 'photo') {
     size = photoSize(item);
     group.setAttr('inner', { w: size.innerW, h: size.innerH }); // dùng khi kéo cạnh (editorCanvas.js)
     group.add(photoFront(item, size));
@@ -603,7 +656,7 @@ export function buildItemNode(item, { labels = DEFAULT_LABELS, draggable = true 
 
 /** Mọi ảnh người dùng mà một vật dùng tới (ảnh thường, hoặc các ô của khung photobooth). */
 export function itemImageIds(item) {
-  if (item.type === 'photo') return [item.imageId];
+  if (item.type === 'photo') return item.cutout?.orig ? [item.imageId, item.cutout.orig] : [item.imageId]; // ảnh tách nền giữ cả ảnh gốc
   if (item.type === 'booth') return (item.slots || []).filter(Boolean);
   return [];
 }

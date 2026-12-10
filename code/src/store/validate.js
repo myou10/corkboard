@@ -13,6 +13,29 @@ const str = (v, maxLen) => (typeof v === 'string' ? v.slice(0, maxLen) : '');
 const ID_RE = /^[a-z]+-[a-z0-9]{4,40}$/i;
 export const MAX_GOAL_ROWS = 12;
 
+/**
+ * Thông tin ảnh đã tách nền: orig = ảnh gốc (để "Về ảnh gốc" / sửa lại), prev = khung + tỷ lệ ảnh gốc trước khi tách,
+ * crop = vùng đã cắt trên ảnh gốc (0..1), outline = viền trắng kiểu sticker.
+ */
+function cleanCutout(raw) {
+  const c = raw && typeof raw === 'object' ? raw : {};
+  const box = c.prev?.box;
+  const view = c.prev?.view;
+  return {
+    ...(ID_RE.test(c.orig) ? { orig: c.orig } : {}),
+    prev: {
+      frame: FRAMES.includes(c.prev?.frame) ? c.prev.frame : 'polaroid',
+      aspect: num(c.prev?.aspect, 0.1, 10, 1),
+      ...(Number.isFinite(box?.w) && Number.isFinite(box?.h) ? { box: { w: num(box.w, 40, 3000, 320), h: num(box.h, 40, 3000, 320) } } : {}),
+      ...(view && typeof view === 'object'
+        ? { view: { z: num(view.z, 1, SLOT_ZOOM_MAX, 1), x: num(view.x, 0, 1, 0.5), y: num(view.y, 0, 1, 0.5) } }
+        : {}),
+    },
+    crop: { x: num(c.crop?.x, 0, 1, 0), y: num(c.crop?.y, 0, 1, 0), w: num(c.crop?.w, 0.001, 1, 1), h: num(c.crop?.h, 0.001, 1, 1) },
+    outline: c.outline !== false,
+  };
+}
+
 function cleanItem(raw, size) {
   if (!raw || typeof raw !== 'object' || !ID_RE.test(raw.id)) return null;
   const base = {
@@ -30,8 +53,9 @@ function cleanItem(raw, size) {
       return {
         ...base,
         type: 'photo',
-        frame: FRAMES.includes(raw.frame) ? raw.frame : 'polaroid',
+        frame: FRAMES.includes(raw.frame) || raw.frame === 'cutout' ? raw.frame : 'polaroid',
         imageId: raw.imageId,
+        ...(raw.frame === 'cutout' ? { cutout: cleanCutout(raw.cutout) } : {}),
         aspect: num(raw.aspect, 0.1, 10, 1),
         // kích thước khung do người dùng kéo cạnh (không có = mặc định theo kiểu khung)
         ...(Number.isFinite(raw.box?.w) && Number.isFinite(raw.box?.h)

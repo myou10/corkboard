@@ -49,3 +49,5 @@
 - 2026-12-10 · Chữ người dùng tự điền trên khung photobooth (to/from) lưu trong item.names, vẽ bằng Konva.Text (chữ thuần, không HTML) → không có nguy cơ chèn mã.
 - 2026-12-10 · Ghi chú sự kiện của lịch có 2 chỗ hiện: in dưới lịch (mặc định) hoặc mặt sau (lật ở chế độ Xem) – người dùng tự chọn, lưu `notesAt: 'back'`.
 - 2026-12-10 · Thẻ mục tiêu chọn font riêng cho tiêu đề và dòng việc (`titleFont`, `rowFont`), dùng chung bộ 44 font của Chữ; mặc định giữ Patrick Hand + Be Vietnam Pro.
+- 2026-12-10 · Quy tắc màu: chỗ đổi màu có nút ＋ (bảng màu + gõ mã #RRGGBB) trừ màu khung Photobooth và đinh ghim (giữ đúng số màu có sẵn) – người dùng chọn. Bảng nhỏ ＋ đặt position: fixed theo nút để cột công cụ có thanh cuộn không cắt mép.
+- 2026-12-10 · Tách nền ảnh: MediaPipe Interactive Segmenter bản 1 (magic_touch 6,2 MB) thay vì bản 2 (30,5 MB) – giữ tổng tải lần đầu ~10 MB như đã hứa; phần 'bỏ bớt' do cọ Tẩy đảm nhận. Chạy CPU (không phụ thuộc WebGL), chỉ tải khi bấm Tách nền, file đặt trong web (không CDN). Ảnh đã tách lưu PNG riêng, ảnh gốc giữ trong item.cutout.orig để Sửa / Về ảnh gốc.
