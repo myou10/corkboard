@@ -239,8 +239,8 @@
 .menu > button.menu-small { min-height: 40px; padding: 8px 12px; font-size: 13px; color: var(--ink-muted); }
 
 .text-input {
-  width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
-  font-family: var(--ui); font-size: 18px; line-height: 1.45; color: var(--ink); background: #fff; /* JS đổi theo font chữ đang chọn */
+  width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;
+  font-family: var(--ui); font-size: 16px; line-height: 1.4; color: var(--ink); background: #fff; /* JS đổi theo font chữ đang chọn */
 }
 .text-input:focus { outline: 2px solid var(--pink); border-color: transparent; }
 .font-box {
@@ -303,20 +303,22 @@
 
 /* ---------- Ngày 4: thẻ mục tiêu, ghi chú ảnh, màn Xem ---------- */
 .field {
-  width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; min-height: 44px;
-  font: inherit; font-size: 15px; color: var(--ink); background: #fff;
+  width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; min-height: 38px;
+  font: inherit; font-size: 14px; color: var(--ink); background: #fff;
 }
+/* Hộp chọn: chữ nhỏ hơn 1 chút để tên font dài không bị cắt trong cột hẹp */
+select.field { padding: 0 6px 0 9px; font-size: 13.5px; cursor: pointer; }
 .field:focus { outline: 2px solid var(--pink); border-color: transparent; }
 .panel-hint { font-size: 12.5px; color: var(--ink-muted); margin: 10px 0 0; line-height: 1.55; }
 .goal-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 .goal-row { display: flex; align-items: center; gap: 8px; }
-.goal-row .goal-check { width: 22px; height: 22px; flex: none; accent-color: var(--pink); }
+.goal-row .goal-check { width: 18px; height: 18px; margin: 0 2px; flex: none; accent-color: var(--pink); }
 /* Dòng việc cần làm: kiểu gạch chân giấy note, không khung bo tròn */
-.goal-row .field { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; padding-inline: 4px; }
+.goal-row .field { flex: 1; min-width: 0; min-height: 34px; padding: 4px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
 .goal-row .field:focus { outline: 0; border-bottom-color: var(--pink); }
 .btn[data-action="goal-add-row"] { background: transparent; border: 0; color: var(--pink-dark); min-height: 36px; }
 .btn[data-action="goal-add-row"]:hover:not(:disabled) { background: var(--hover); }
-.icon-btn.small { width: 36px; height: 36px; flex: none; font-size: 14px; border: 0; background: transparent; border-radius: 6px; }
+.icon-btn.small { width: 32px; height: 32px; flex: none; font-size: 14px; border: 0; background: transparent; border-radius: 6px; }
 .btn.small { min-height: 36px; padding: 6px 12px; font-size: 13px; }
 .btn.wide + .btn.wide { margin-top: 8px; }
 .dialog#noteDialog form { text-align: left; }
@@ -590,7 +592,7 @@
 
 /* Chọn icon đầu thẻ mục tiêu */
 .goal-icons { margin-bottom: 4px; }
-.goal-icons button { min-height: 38px; display: grid; place-items: center; color: #d4789b; }
+.goal-icons button { min-height: 34px; display: grid; place-items: center; color: #d4789b; }
 .goal-icons button[data-goal-icon="none"] { color: var(--ink-muted); }
 
 /* Laptop: màn hình khóa (trước khi đăng nhập) – giờ to ở trên, tài khoản + ô mật khẩu ở dưới */
@@ -611,5 +613,6 @@
 /* Danh sách mẫu gom theo tông màu */
 .goal-fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
 .goal-font { display: flex; flex-direction: column; min-width: 0; }
-.goal-font .field { width: 100%; box-sizing: border-box; }
+.goal-font .field { width: 100%; }
+[data-panel="goal"] .btn.primary { min-height: 40px; margin-top: 4px; }
 .notes-at { margin-bottom: 8px; }
