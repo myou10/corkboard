@@ -42,3 +42,6 @@
 ## Quy trình
 - **2026-12-02 · Chỉ đăng lên web thật khi người dùng đồng ý;** sau khi đăng phải kiểm tra lại web thật (đúng bản build, không ảnh lỗi, không lỗi console).
 - **2026-12-10 · Xóa dữ liệu thử trên trình duyệt sau khi đã rời trang** (hoặc xóa từng kho thay vì xóa cả cơ sở dữ liệu). Vì sao: xóa khi trang còn mở bị chặn và làm kẹt lần mở sau.
+- 2026-12-10 · Bóng nắng lưu thêm `sunX`/`sunY` (dời theo tỉ lệ bảng, ±0.6) và `sunScale` (0.4–2.5) trong diện mạo bảng: hoàn tác được, ảnh xuất giống màn hình. Chỉ dời/phóng phần "hình nắng", lớp ám màu + góc tối giữ nguyên để cả bảng vẫn đều màu.
+- 2026-12-10 · Đổi mẫu: rèm và bóng nắng luôn theo mẫu mới; mẫu không có nắng thì tắt nắng (trước đây giữ nắng của bảng cũ) – theo yêu cầu người dùng.
+- 2026-12-10 · Giao diện Trang trí chuyển sang phong cách phẳng kiểu giấy văn phòng phẩm: bo góc 6–8px (chỉ ô màu và ngày trong lịch còn tròn), bỏ viền hộp ở nút icon / chip, hàng danh mục thành tab gạch chân.
