@@ -18,21 +18,30 @@ npm run dev      # mở http://localhost:5180
 `npm run dev` và `npm run build` tự chạy trước `scripts/setup-cutout.mjs`: chép bộ chạy MediaPipe
 (WebAssembly) vào `public/cutout/` và tải lại mô hình tách nền `magic_touch.tflite` nếu bị thiếu.
 
+## Lệnh chuẩn
+| Lệnh | Làm gì |
+|---|---|
+| `npm run dev` | chạy thử trên máy (http://localhost:5180) |
+| `npm run build` | đóng gói vào `dist/` |
+| `npm run check:secrets` | quét `dist/` tìm khóa bí mật |
+| `npm run deploy` | build + quét khóa + đưa lên Cloudflare Pages + kiểm tra web |
+
 ## Đóng gói và đưa lên mạng
 ```
 npm run build    # thử đóng gói trên máy; kết quả nằm trong dist/
 ```
-**Cloudflare Pages (địa chỉ chính) – đưa lên bằng tay** từ máy đã `wrangler login`
-(dự án Pages `corkboard-studio`, kiểu tải thư mục – không nối GitHub):
+**Cloudflare Pages (địa chỉ chính) – một lệnh** (máy đã `npx wrangler login` một lần):
 ```
-npm run build
-npx wrangler@4.173.0 pages deploy dist --project-name corkboard-studio --branch main
+npm run deploy
 ```
-Mất ~3 phút lần đầu (3.760 file), các lần sau chỉ tải file đổi. Không thêm `--force` (chỉ cần một lần lúc tạo dự án).
-Lưu ý: `wrangler pages project create` bản mới tự chuyển sang tạo **Worker** nếu không có `--force`, và đọc
-cấu hình ở thư mục đang đứng – luôn chạy ở thư mục `code/` hoặc thư mục trống.
+Script `scripts/deploy.mjs`: (1) dừng nếu `code/` còn thay đổi chưa commit (`--allow-dirty` để bỏ qua),
+(2) build, (3) quét khóa bí mật trong `dist/` – thấy là dừng, (4) tải lên dự án Pages `corkboard-studio`
+(kiểu tải thư mục, không nối GitHub), (5) kiểm tra web đã chạy bản mới. Bước nào lỗi là dừng, không đưa gì lên.
+Chỉ quét khóa: `npm run check:secrets` (sau khi build).
+Lưu ý: không thêm `--force` cho lệnh wrangler pages (chỉ cần một lần lúc tạo dự án); `wrangler pages project create`
+bản mới tự chuyển sang tạo **Worker** nếu không có `--force`, và đọc cấu hình ở thư mục đang đứng.
 
-**GitHub Pages (địa chỉ cũ) – tự động:** mỗi lần đẩy code lên `main`, GitHub Actions
+**GitHub Pages (địa chỉ cũ, tự chuyển hướng sang địa chỉ mới) – tự động:** mỗi lần đẩy code lên `main`, GitHub Actions
 (`../.github/workflows/deploy.yml`) build lại và đưa lên sau khoảng 1–2 phút.
 
 **Quay lại bản cũ khi bản mới bị lỗi:** Cloudflare: trang dự án → Deployments → bản trước → *Rollback*.
