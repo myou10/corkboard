@@ -504,5 +504,10 @@
   "moved.step1": "Tap Open new address below.",
   "moved.step2": "On the new page, tap {btn} (folder icon at the top) and pick the corkboard-….json file you just downloaded.",
   "moved.stay": "Stay here",
-  "moved.open": "Open new address"
+  "moved.open": "Open new address",
+  "footer.label": "Footer",
+  "footer.about": "A pinboard and vision board that runs right in your browser – free, no sign-up.",
+  "footer.links": "About",
+  "footer.app": "Use CorkBoard",
+  "footer.trust": "No ads · No user tracking"
 }

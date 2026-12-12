@@ -67,7 +67,7 @@ export function renderStart(root, { go }) {
                 <span class="hero-tape" aria-hidden="true"></span>
                 <h1 class="hero-title">corkboard</h1>
                 <p class="hero-tag">${t('app.tagline')}</p>
-                <p class="hero-note">${t('start.heroNote')} · <a href="privacy.html" target="_blank" rel="noopener">${t('privacy.title')}</a></p>
+                <p class="hero-note">${t('start.heroNote')}</p>
               </div>
             </div>
           </div>
@@ -142,6 +142,25 @@ export function renderStart(root, { go }) {
             <button type="button" class="btn primary big" data-action="start">${t('start.go')}</button>
           </section>
         </div>
+        <footer class="start-foot" aria-label="${t('footer.label')}">
+          <div class="foot-inner">
+            <div class="foot-brand">
+              <b class="foot-name">corkboard</b>
+              <p>${t('footer.about')}</p>
+            </div>
+            <nav class="foot-col" aria-label="${t('footer.app')}">
+              <p class="foot-h">${t('footer.app')}</p>
+              <button type="button" class="foot-link" data-action="restore">${t('start.restore')}</button>
+              <button type="button" class="foot-link" data-action="guest">${t('guest.open')}</button>
+              <button type="button" class="foot-link" data-action="lang">${t('menu.lang')}</button>
+            </nav>
+            <nav class="foot-col" aria-label="${t('footer.links')}">
+              <p class="foot-h">${t('footer.links')}</p>
+              <a class="foot-link" href="privacy.html" target="_blank" rel="noopener">${t('privacy.title')}</a>
+            </nav>
+          </div>
+          <p class="foot-bottom"><span>© ${new Date().getFullYear()} CorkBoard</span><span>${t('footer.trust')}</span></p>
+        </footer>
       </section>`;
   };
 

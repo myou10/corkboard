@@ -256,3 +256,27 @@
   .start .continue-acts { flex-direction: row; width: 100%; }
   .start .continue-acts .btn { flex: 1; justify-content: center; }
 }
+
+/* ---------- Chân trang: giới thiệu ngắn, lối tắt, chính sách, bản quyền ---------- */
+.start .start-foot {
+  position: relative; z-index: 1; width: 100%; max-width: 1120px; margin: 48px auto 0; padding: 24px 0 18px;
+  border-top: 1px dashed var(--v-edge); color: var(--v-ink-soft); font-size: 13px;
+}
+.start .foot-inner { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; }
+.start .foot-name { font-family: 'Lora', serif; font-size: 20px; color: var(--v-ink); }
+.start .foot-brand p { margin: 6px 0 0; max-width: 360px; line-height: 1.5; }
+.start .foot-col { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.start .foot-h { margin: 0 0 2px; font-weight: 600; color: var(--v-ink); font-size: 13px; }
+.start .foot-link {
+  padding: 2px 0; border: 0; background: none; font: inherit; color: var(--v-ink-soft); cursor: pointer;
+  text-align: left; text-decoration: none;
+}
+.start .foot-link:hover { color: var(--v-rose); text-decoration: underline; }
+.start .foot-bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin: 20px 0 0;
+  padding-top: 12px; border-top: 1px solid rgba(223, 210, 192, 0.6); font-size: 12px;
+}
+@media (max-width: 640px) {
+  .start .foot-inner { grid-template-columns: 1fr 1fr; }
+  .start .foot-brand { grid-column: 1 / -1; }
+}

@@ -504,5 +504,10 @@
   "moved.step1": "Bấm Mở địa chỉ mới bên dưới.",
   "moved.step2": "Ở trang mới, bấm {btn} (biểu tượng thư mục ở góc trên) rồi chọn file corkboard-….json vừa tải.",
   "moved.stay": "Ở lại đây",
-  "moved.open": "Mở địa chỉ mới"
+  "moved.open": "Mở địa chỉ mới",
+  "footer.label": "Chân trang",
+  "footer.about": "Bảng ghim và vision board chạy ngay trên trình duyệt – miễn phí, không cần tài khoản.",
+  "footer.links": "Thông tin",
+  "footer.app": "Dùng CorkBoard",
+  "footer.trust": "Không quảng cáo · Không theo dõi người dùng"
 }
