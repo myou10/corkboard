@@ -1,9 +1,10 @@
 # CorkBoard
 
 Web trang trí cork board / vision board và xuất hình nền cho điện thoại, máy tính.
-Chạy hoàn toàn trên trình duyệt: không có máy chủ, ảnh của người dùng không rời khỏi máy họ.
+Chạy trên trình duyệt; ảnh chỉ rời máy khi người dùng tự bấm tạo link chia sẻ (máy chủ nhỏ `../share-worker/`).
 
-**Web đang chạy:** https://myou10.github.io/corkboard/
+**Web đang chạy:** https://corkboard-studio.pages.dev/ (Cloudflare Pages)
+Địa chỉ cũ https://myou10.github.io/corkboard/ vẫn chạy (GitHub Pages).
 
 Tài liệu: `../docs/` (PRD, ARCHITECTURE, UI_DESIGN, TEST_REPORT, mockup.html).
 
@@ -21,12 +22,21 @@ npm run dev      # mở http://localhost:5180
 ```
 npm run build    # thử đóng gói trên máy; kết quả nằm trong dist/
 ```
-Triển khai là **tự động**: mỗi lần đẩy code lên nhánh `main`, GitHub Actions
-(`../.github/workflows/deploy.yml`) build lại và đưa lên GitHub Pages sau khoảng 1–2 phút.
-Theo dõi ở tab **Actions** của repo; có thể chạy tay bằng nút *Run workflow*.
+**Cloudflare Pages (địa chỉ chính) – đưa lên bằng tay** từ máy đã `wrangler login`
+(dự án Pages `corkboard-studio`, kiểu tải thư mục – không nối GitHub):
+```
+npm run build
+npx wrangler@4.173.0 pages deploy dist --project-name corkboard-studio --branch main
+```
+Mất ~3 phút lần đầu (3.760 file), các lần sau chỉ tải file đổi. Không thêm `--force` (chỉ cần một lần lúc tạo dự án).
+Lưu ý: `wrangler pages project create` bản mới tự chuyển sang tạo **Worker** nếu không có `--force`, và đọc
+cấu hình ở thư mục đang đứng – luôn chạy ở thư mục `code/` hoặc thư mục trống.
 
-**Quay lại bản cũ khi bản mới bị lỗi:** `git revert <mã commit lỗi>` rồi `git push`
-→ Pages tự triển khai lại bản trước đó.
+**GitHub Pages (địa chỉ cũ) – tự động:** mỗi lần đẩy code lên `main`, GitHub Actions
+(`../.github/workflows/deploy.yml`) build lại và đưa lên sau khoảng 1–2 phút.
+
+**Quay lại bản cũ khi bản mới bị lỗi:** Cloudflare: trang dự án → Deployments → bản trước → *Rollback*.
+GitHub: `git revert <mã commit lỗi>` rồi `git push`.
 
 ## Cấu trúc
 - `src/main.js` – khởi động app
