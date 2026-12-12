@@ -1,0 +1,3 @@
+# Cloudflare Pages tự bỏ đuôi .html (trả 308) → file xác minh Google bị chuyển hướng.
+# Luật 200 trả thẳng nội dung ở đúng địa chỉ Google yêu cầu, không chuyển hướng.
+/googleae90804a041f3839.html  /google-site-verification.txt  200
