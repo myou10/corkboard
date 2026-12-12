@@ -25,6 +25,7 @@ import { shareLinkEnabled } from './share/config.js';
 import { fetchSharedBoard, LINK_RE } from './share/shareLink.js';
 import { openGuestFile } from './ui/guest.js';
 import { toast } from './ui/toast.js';
+import { isOldSite, goNewSite, showMovedNotice } from './ui/moved.js';
 
 setLang(getLang());
 
@@ -83,16 +84,22 @@ async function restoreSaved() {
 
 async function boot() {
   root.innerHTML = '<div class="boot-loading">✿</div>';
+  // Địa chỉ cũ: link chia sẻ → sang ngay địa chỉ mới (giữ #s=…)
+  const oldSite = isOldSite();
+  if (oldSite && LINK_RE.test(location.hash)) return goNewSite();
   try {
     await restoreSaved();
   } catch (err) {
     console.warn('Không đọc được bảng đã lưu', err);
   }
+  // Địa chỉ cũ, máy chưa có bảng → sang ngay; có bảng → ở lại, nhắc tải bản sao lưu mang sang
+  if (oldSite && !getBoard()) return goNewSite();
   await preloadFonts(getBoard()?.items);
   startAutosave();
   const m = location.hash.match(LINK_RE);
   if (m && shareLinkEnabled()) return openFromLink(m[1]);
   go('start');
+  if (oldSite) showMovedNotice(getBoard());
 }
 
 /** Mở bảng từ link chia sẻ (#s=<mã>) ở chế độ khách; lỗi → báo rồi về màn Bắt đầu. */
@@ -116,6 +123,7 @@ async function openFromLink(id) {
 // Dán link chia sẻ vào thanh địa chỉ khi web đang mở → trình duyệt chỉ đổi #, không tải lại trang
 window.addEventListener('hashchange', () => {
   const m = location.hash.match(LINK_RE);
+  if (m && isOldSite()) return goNewSite();
   if (m && shareLinkEnabled()) openFromLink(m[1]);
 });
 

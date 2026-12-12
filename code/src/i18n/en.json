@@ -495,5 +495,14 @@
   "links.note": "Only this device can delete the links it created.",
   "link.opening": "Opening shared board…",
   "link.gone": "This link has expired or was deleted",
-  "privacy.title": "Privacy policy"
+  "privacy.title": "Privacy policy",
+  "moved.title": "CorkBoard has moved",
+  "moved.body": "The site now lives at {url}. Your board is saved at this old address – download a backup to bring it (with photos) to the new one.",
+  "moved.backup": "Download backup",
+  "moved.later": "Later",
+  "moved.doneTitle": "Backup downloaded",
+  "moved.step1": "Tap Open new address below.",
+  "moved.step2": "On the new page, tap {btn} (folder icon at the top) and pick the corkboard-….json file you just downloaded.",
+  "moved.stay": "Stay here",
+  "moved.open": "Open new address"
 }

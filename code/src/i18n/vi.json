@@ -495,5 +495,14 @@
   "links.note": "Chỉ máy này xóa được các link nó đã tạo.",
   "link.opening": "Đang mở bảng được chia sẻ…",
   "link.gone": "Link này đã hết hạn hoặc đã bị xóa",
-  "privacy.title": "Chính sách quyền riêng tư"
+  "privacy.title": "Chính sách quyền riêng tư",
+  "moved.title": "CorkBoard đã chuyển nhà",
+  "moved.body": "Web giờ ở địa chỉ mới: {url}. Bảng của bạn đang lưu ở địa chỉ cũ này – tải bản sao lưu để mang bảng (kèm ảnh) sang địa chỉ mới nhé.",
+  "moved.backup": "Tải bản sao lưu",
+  "moved.later": "Để sau",
+  "moved.doneTitle": "Đã tải bản sao lưu",
+  "moved.step1": "Bấm Mở địa chỉ mới bên dưới.",
+  "moved.step2": "Ở trang mới, bấm {btn} (biểu tượng thư mục ở góc trên) rồi chọn file corkboard-….json vừa tải.",
+  "moved.stay": "Ở lại đây",
+  "moved.open": "Mở địa chỉ mới"
 }
