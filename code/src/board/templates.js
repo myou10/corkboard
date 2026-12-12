@@ -54,7 +54,7 @@ export const TEMPLATES = [
     ],
   },
   {
-    // Scrapbook Y2K: lưới 2×2, hộp CD, polaroid + nhãn ngày, dải 4 ô, giấy kẻ ô
+    // Ngày ngọt ngào (Sweet days): lưới 2×2, hộp CD, polaroid + nhãn ngày, dải 4 ô, giấy kẻ ô
     id: 'sweet', tone: 'blue', kind: 'deco',
     setup: { boardStyle: 'wood-cork', background: 'check-pastel', checkColor: '#a9cdec', frameColor: '#ffffff' },
     items: [

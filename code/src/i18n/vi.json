@@ -1,5 +1,5 @@
 {
-  "app.tagline": "Xếp ảnh, sticker và mục tiêu thành bảng ghim hoặc vision board, rồi tải về làm hình nền.",
+  "app.tagline": "Xếp ảnh, sticker và mục tiêu thành bảng ghim của riêng bạn, rồi tải về làm hình nền.",
   "lang.switch": "EN",
   "lang.switchTitle": "Switch to English",
   "start.continue": "Tiếp tục bảng của bạn",
@@ -305,7 +305,7 @@
   "start.tpl": "Chọn mẫu trang trí sẵn – chỉ cần thêm ảnh",
   "start.or": "hoặc tự trang trí từ bảng trống",
   "tpl.pink": "Hồng coquette",
-  "tpl.sweet": "Scrapbook Y2K",
+  "tpl.sweet": "Ngày ngọt ngào",
   "tpl.polaroid": "Nắng mơ mộng",
   "tpl.love": "Kỷ niệm tình yêu",
   "tpl.study": "Góc học tập",
@@ -506,7 +506,7 @@
   "moved.stay": "Ở lại đây",
   "moved.open": "Mở địa chỉ mới",
   "footer.label": "Chân trang",
-  "footer.about": "Bảng ghim và vision board chạy ngay trên trình duyệt – miễn phí, không cần tài khoản.",
+  "footer.about": "Trang trí bảng ghim của riêng bạn ngay trên trình duyệt – miễn phí, không cần tài khoản.",
   "footer.links": "Thông tin",
   "footer.app": "Dùng CorkBoard",
   "footer.trust": "Không quảng cáo · Không theo dõi người dùng"

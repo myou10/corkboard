@@ -6,73 +6,124 @@
 <meta name="robots" content="noindex">
 <title>CorkBoard – Quyền riêng tư / Privacy</title>
 <style>
-  body { margin: 0; background: #faf6f1; color: #5b4a4f; font: 15px/1.65 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  body { margin: 0; background: #faf6f1; color: #5b4a4f; font: 15px/1.7 system-ui, -apple-system, 'Segoe UI', sans-serif; }
   main { max-width: 720px; margin: 0 auto; padding: 28px 20px 60px; }
-  h1 { font-size: 24px; margin: 0 0 4px; }
-  h2 { font-size: 17px; margin: 28px 0 6px; }
+  h1 { font-size: 24px; margin: 0 0 4px; color: #4a3832; }
+  h2 { font-size: 17px; margin: 30px 0 6px; color: #4a3832; }
+  p { margin: 8px 0; }
   .muted { color: #7a666c; font-size: 13px; }
-  section + section { border-top: 1px dashed #e3d6cc; margin-top: 36px; padding-top: 12px; }
+  .summary { margin: 18px 0 6px; padding: 14px 18px; background: #fffaf3; border: 1px solid #eadfd2; border-radius: 12px; }
+  .summary p { margin: 0 0 6px; font-weight: 600; color: #4a3832; }
+  .summary ul { margin: 0; }
+  .jump { font-size: 13px; }
+  section + section { border-top: 1px dashed #e3d6cc; margin-top: 44px; padding-top: 12px; }
   a { color: #b65f80; }
-  ul { padding-left: 20px; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  li + li { margin-top: 4px; }
 </style>
 </head>
 <body>
 <main>
-<p><a href="./">← CorkBoard</a></p>
+<p><a href="./">← CorkBoard</a> <span class="jump">· <a href="#en">English</a></span></p>
 
 <section lang="vi">
   <h1>Chính sách quyền riêng tư</h1>
   <p class="muted">Cập nhật: 12/12/2026</p>
 
-  <h2>Bình thường: mọi thứ ở trên máy bạn</h2>
+  <div class="summary">
+    <p>Tóm tắt</p>
+    <ul>
+      <li>Bạn không cần tạo tài khoản hay cung cấp tên, email.</li>
+      <li>Bảng và ảnh của bạn được lưu trên chính thiết bị của bạn.</li>
+      <li>Bảng chỉ được gửi lên mạng khi bạn tạo link chia sẻ, và sẽ được xóa sau 7 ngày.</li>
+    </ul>
+  </div>
+
+  <h2>Những điều chúng tôi không làm</h2>
   <ul>
-    <li>CorkBoard không có tài khoản, không quảng cáo, không công cụ theo dõi hay thống kê người dùng.</li>
-    <li>Bảng và ảnh bạn thêm chỉ được lưu trong trình duyệt trên máy bạn (IndexedDB). Xóa dữ liệu trang web là mất.</li>
-    <li>Tách nền ảnh chạy ngay trên máy bạn; ảnh không được gửi đi đâu.</li>
-    <li>File sao lưu / file bảng bạn tải về nằm trên máy bạn; bạn tự quyết định gửi cho ai.</li>
+    <li>Không yêu cầu đăng ký hay thông tin cá nhân.</li>
+    <li>Không hiển thị quảng cáo.</li>
+    <li>Không theo dõi cách bạn sử dụng trang, không bán hay chia sẻ dữ liệu của bạn.</li>
+  </ul>
+
+  <h2>Nơi lưu bảng và ảnh của bạn</h2>
+  <ul>
+    <li>Ảnh, sticker, chữ và mục tiêu bạn thêm vào được lưu trong trình duyệt trên thiết bị của bạn. Chúng tôi không nhận được bản sao nào.</li>
+    <li>Tính năng tách nền ảnh cũng chạy ngay trên thiết bị, ảnh của bạn không được gửi đi.</li>
+    <li>Nếu bạn xóa dữ liệu trình duyệt hoặc đổi sang thiết bị khác, bảng sẽ không còn ở đó.</li>
   </ul>
 
   <h2>Khi bạn tạo link chia sẻ</h2>
   <ul>
-    <li>Chỉ khi bạn bấm <b>Tạo link xem bảng</b> và đồng ý, bảng (gồm ảnh, chữ, mục tiêu trên bảng) mới được tải lên
-      máy chủ lưu trữ của <b>Cloudflare</b> (dịch vụ R2, có thể đặt ở ngoài Việt Nam).</li>
-    <li>Bảng được lưu <b>7 ngày</b>, sau đó link bị chặn và file tự xóa (việc dọn của Cloudflare có thể trễ thêm tới 24 giờ).</li>
-    <li>Ai có link đều xem được bảng và có thể tự lưu lại. Mã link dài, ngẫu nhiên nên không đoán ra được, nhưng hãy chỉ gửi
-      cho người bạn tin.</li>
-    <li>Bạn xóa link bất cứ lúc nào ở menu ⋯ → <b>Link đã tạo</b>. Chỉ trình duyệt đã tạo link mới xóa được link đó.</li>
-    <li>Máy chủ không lưu tên, email hay địa chỉ IP của bạn. Địa chỉ IP chỉ được dùng tạm thời để giới hạn số lần tạo link.</li>
-    <li>Không đưa lên bảng thông tin nhạy cảm (giấy tờ tùy thân, thông tin tài khoản…) khi tạo link.</li>
+    <li>Khi bạn bấm <b>Tạo link xem bảng</b> và đồng ý, một bản sao của bảng sẽ được lưu trên dịch vụ lưu trữ của Cloudflare, có thể đặt ở ngoài Việt Nam.</li>
+    <li>Bản sao được giữ trong <b>7 ngày</b>, sau đó link ngừng hoạt động và bản sao được xóa.</li>
+    <li>Người nhận được link có thể xem bảng, vì vậy bạn chỉ nên gửi link cho người mình tin tưởng.</li>
+    <li>Bạn có thể xóa link bất cứ lúc nào tại menu ⋯ → <b>Link đã tạo</b>.</li>
+    <li>Chúng tôi không lưu thông tin cho biết bạn là ai cùng với bảng.</li>
   </ul>
 
-  <h2>Mở link người khác gửi</h2>
-  <p>Bảng được gửi chỉ mở để xem, không ghi đè bảng của bạn và không được lưu trên máy bạn trừ khi bạn bấm <b>Giữ bảng này</b>.</p>
+  <h2>Khi bạn mở bảng người khác gửi</h2>
+  <p>Bảng được mở ở chế độ chỉ xem và không thay thế bảng của bạn. Bảng chỉ được lưu lại khi bạn chọn <b>Giữ bảng này</b>.</p>
+
+  <h2>Để chia sẻ an toàn hơn</h2>
+  <ul>
+    <li>Bạn nên tránh đưa giấy tờ tùy thân, số tài khoản, mật khẩu hay địa chỉ nhà lên bảng định chia sẻ.</li>
+    <li>Bạn nên hỏi ý kiến những người có trong ảnh trước khi chia sẻ.</li>
+    <li>Nếu bạn dưới 16 tuổi, hãy hỏi ý kiến bố mẹ hoặc người giám hộ trước khi tạo link.</li>
+  </ul>
+
+  <h2>Cập nhật chính sách</h2>
+  <p>Khi có thay đổi, chúng tôi sẽ cập nhật trang này và ngày cập nhật ở đầu trang.</p>
 </section>
 
-<section lang="en">
+<section lang="en" id="en">
   <h1>Privacy policy</h1>
   <p class="muted">Updated: 12 Dec 2026</p>
 
-  <h2>Normally: everything stays on your device</h2>
+  <div class="summary">
+    <p>In short</p>
+    <ul>
+      <li>You don&#39;t need an account, a name or an email.</li>
+      <li>Your boards and photos are saved on your own device.</li>
+      <li>A board is only sent online when you create a share link, and it is deleted after 7 days.</li>
+    </ul>
+  </div>
+
+  <h2>What we don&#39;t do</h2>
   <ul>
-    <li>CorkBoard has no accounts, no ads, and no tracking or analytics.</li>
-    <li>Your boards and photos are stored only in your browser (IndexedDB). Clearing site data removes them.</li>
-    <li>Background removal runs on your device; photos are not sent anywhere.</li>
-    <li>Backup / board files you download stay on your device; you decide who to send them to.</li>
+    <li>We don&#39;t ask you to sign up or share personal details.</li>
+    <li>We don&#39;t show ads.</li>
+    <li>We don&#39;t track how you use the site, and we don&#39;t sell or share your data.</li>
+  </ul>
+
+  <h2>Where your boards and photos are kept</h2>
+  <ul>
+    <li>The photos, stickers, text and goals you add are saved in the browser on your device. We don&#39;t receive a copy.</li>
+    <li>Background removal also runs on your device, so your photos are not sent anywhere.</li>
+    <li>If you clear your browser data or switch to another device, your board won&#39;t be there.</li>
   </ul>
 
   <h2>When you create a share link</h2>
   <ul>
-    <li>Only when you tap <b>Create a view link</b> and agree is the board (photos, text, goals) uploaded to
-      <b>Cloudflare</b> storage (R2, which may be located outside your country).</li>
-    <li>It is kept for <b>7 days</b>; then the link stops working and the file is deleted (Cloudflare's cleanup may take up to 24 more hours).</li>
-    <li>Anyone with the link can view the board and save it. Links are long and random, so they can't be guessed – but only send them to people you trust.</li>
-    <li>Delete a link any time from the ⋯ menu → <b>My links</b>. Only the browser that created a link can delete it.</li>
-    <li>The server does not store your name, email or IP address. IP addresses are used only briefly to limit how often links can be created.</li>
-    <li>Don't put sensitive information (ID documents, account details…) on a board you share.</li>
+    <li>When you tap <b>Create a view link</b> and agree, a copy of your board is stored with Cloudflare&#39;s storage service, which may be located outside your country.</li>
+    <li>The copy is kept for <b>7 days</b>; after that the link stops working and the copy is deleted.</li>
+    <li>Anyone who receives the link can view the board, so please only send it to people you trust.</li>
+    <li>You can delete a link at any time from the ⋯ menu → <b>My links</b>.</li>
+    <li>We don&#39;t store anything that identifies you alongside the board.</li>
   </ul>
 
-  <h2>Opening someone else's link</h2>
-  <p>A shared board opens view-only. It doesn't replace your board and isn't saved on your device unless you tap <b>Keep this board</b>.</p>
+  <h2>When you open a board someone sent you</h2>
+  <p>It opens in view-only mode and doesn&#39;t replace your own board. It is only saved if you choose <b>Keep this board</b>.</p>
+
+  <h2>Sharing more safely</h2>
+  <ul>
+    <li>Please avoid putting ID documents, account numbers, passwords or your home address on a board you plan to share.</li>
+    <li>Please check with the people in your photos before sharing.</li>
+    <li>If you are under 16, please ask a parent or guardian before creating a link.</li>
+  </ul>
+
+  <h2>Policy updates</h2>
+  <p>If anything changes, we&#39;ll update this page and the date at the top.</p>
 </section>
 </main>
 </body>
