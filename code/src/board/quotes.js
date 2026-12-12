@@ -1,4 +1,4 @@
-// Câu trích dẫn có sẵn cho ngăn Chữ (tự viết / câu nói quen thuộc, không lấy lời bài hát hay trích sách có bản quyền).
+// Câu trích dẫn có sẵn cho ngăn Chữ (tự viết / câu nói, tên sách, tên bài hát quen thuộc – chỉ câu ngắn, không chép lời bài hát hay đoạn trích sách).
 export const QUOTES = {
   vi: [
     'Từng bước nhỏ, đi thật xa',
@@ -13,6 +13,13 @@ export const QUOTES = {
     'Bình yên là đủ',
     'Học hôm nay, giỏi ngày mai',
     'Sống chậm lại, yêu thương nhiều hơn',
+    'Yêu những điều không hoàn hảo',
+    'Mình thích thì mình làm thôi',
+    'Đời ngắn đừng ngủ dài',
+    'Thanh xuân giống như một cơn mưa rào',
+    'Tuổi trẻ đáng giá bao nhiêu?',
+    'Đi để trở về',
+    'Nhà là nơi để về',
   ],
   en: [
     'Dream big, start small',
@@ -27,5 +34,15 @@ export const QUOTES = {
     'Collect moments, not things',
     'Stay soft, stay strong',
     'Small steps every day',
+    'Enjoy the little things',
+    "It's okay to not be okay",
+    'What a wonderful world',
+    'Just do it',
+    'Stay hungry, stay foolish',
+    'You can do it',
+    'Better late than never',
+    'Love yourself',
+    'Be yourself; everyone else is already taken',
+    "Don't worry, be happy",
   ],
 };
