@@ -56,7 +56,8 @@ Rủi ro phát sinh phí: kho vượt 10 GB (~$0.015/GB-tháng; Cloudflare báo 
    `code/src/share/config.js` → đưa web lên.
 
 Trạng thái 2026-12-12: đã bật R2, tạo kho `corkboard-shares` + quy tắc `expire-7d`, deploy Worker
-(`https://corkboard-share.<subdomain>.workers.dev`). Thử máy chủ thật: CORS, chặn nguồn lạ / file sai / >15 MB,
+(`https://corkboard-share.myou-lab.workers.dev`). Thử máy chủ thật: CORS, chặn nguồn lạ / file sai / >15 MB,
 tạo–đọc–xóa, chìa sai, giới hạn tần suất (chặn sau 7 lần; vài giây đầu bộ đếm chưa đồng bộ nên có thể lọt thêm vài lần)
-– đạt. Web dev nối máy chủ thật: tạo link → tab mới mở chế độ khách → xóa link → 404. CHƯA điền `PRODUCTION_API`:
-chờ chủ dự án quyết tên subdomain (mặc định lấy từ tên email).
+– đạt. Web dev nối máy chủ thật: tạo link → tab mới mở chế độ khách → xóa link → 404. Subdomain tài khoản đổi
+thành `myou-lab` (mặc định Cloudflare lấy tên email → lộ công khai); `PRODUCTION_API` đã điền địa chỉ mới.
+Subdomain dùng chung cho mọi Worker của tài khoản: dự án sau đặt `<tên-worker>.myou-lab.workers.dev`.
