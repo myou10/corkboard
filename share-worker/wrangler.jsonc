@@ -9,7 +9,7 @@
   "ratelimits": [{ "name": "CREATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 6, "period": 60 } }],
   "vars": {
     // Trang web được phép gọi máy chủ (cách nhau bằng dấu phẩy)
-    "ALLOWED_ORIGINS": "https://myou10.github.io,http://localhost:5180"
+    "ALLOWED_ORIGINS": "https://corkboard-studio.pages.dev,https://myou10.github.io,http://localhost:5180"
   },
   // Không bật lưu nhật ký lâu dài: không giữ địa chỉ IP hay dữ liệu người dùng
   "observability": { "enabled": false }

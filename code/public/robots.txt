@@ -1,0 +1,5 @@
+# Cho phép mọi công cụ tìm kiếm đọc web
+User-agent: *
+Allow: /
+
+Sitemap: https://corkboard-studio.pages.dev/sitemap.xml

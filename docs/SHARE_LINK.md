@@ -31,7 +31,7 @@ Web (GitHub Pages) ──POST/GET/DELETE──► Cloudflare Worker (share-worke
 - Mã link: 16 byte ngẫu nhiên (base64url, 22 ký tự) → không đoán được. Chìa khóa xóa: 32 byte ngẫu nhiên.
 - Kiểm tra nội dung kỹ (ảnh, vật trên bảng) do web người nhận làm bằng `cleanBoard` như file sao lưu.
 - Giới hạn tần suất: 6 lần tạo link / phút / địa chỉ (Rate Limiting binding; không lưu địa chỉ).
-- CORS: chỉ `https://myou10.github.io` và `http://localhost:5180`.
+- CORS: chỉ `https://corkboard-studio.pages.dev`, `https://myou10.github.io` (địa chỉ cũ) và `http://localhost:5180`.
 - Dọn dẹp: quy tắc vòng đời R2 xóa file sau 7 ngày (Cloudflare có thể dọn trễ tới 24 giờ).
 - Không có khóa bí mật trong code: Worker nối thẳng với R2 qua binding.
 
