@@ -21,7 +21,7 @@ async function dataUrlToBlob(url) {
 }
 
 /** Bảng + ảnh gói thành một file .json (dùng cho cả sao lưu lẫn gửi bảng cho người khác). */
-async function boardFileBlob(board) {
+export async function boardFileBlob(board) {
   const images = {};
   for (const id of board.items.flatMap(itemImageIds)) {
     if (images[id]) continue;

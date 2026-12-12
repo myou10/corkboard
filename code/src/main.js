@@ -10,7 +10,7 @@ import './styles/base.css';
 import './styles/start.css';
 import './styles/editor.css';
 import './styles/cutout.css';
-import { setLang, getLang } from './i18n/index.js';
+import { setLang, getLang, t } from './i18n/index.js';
 import { itemImageIds } from './board/items.js';
 import { loadFont, loadFontsFor } from './board/fonts.js';
 import { renderStart } from './screens/start.js';
@@ -21,6 +21,10 @@ import { loadBoard, loadImageBlob, removeUnusedImages } from './store/db.js';
 import { putImage, getImage } from './store/images.js';
 import { cleanBoard } from './store/validate.js';
 import { startAutosave } from './store/autosave.js';
+import { shareLinkEnabled } from './share/config.js';
+import { fetchSharedBoard, LINK_RE } from './share/shareLink.js';
+import { openGuestFile } from './ui/guest.js';
+import { toast } from './ui/toast.js';
 
 setLang(getLang());
 
@@ -86,7 +90,33 @@ async function boot() {
   }
   await preloadFonts(getBoard()?.items);
   startAutosave();
+  const m = location.hash.match(LINK_RE);
+  if (m && shareLinkEnabled()) return openFromLink(m[1]);
   go('start');
 }
+
+/** Mở bảng từ link chia sẻ (#s=<mã>) ở chế độ khách; lỗi → báo rồi về màn Bắt đầu. */
+async function openFromLink(id) {
+  if (cleanup) cleanup();
+  cleanup = null;
+  root.onclick = null;
+  root.innerHTML = `<div class="boot-loading">✿<p class="boot-msg">${t('link.opening')}</p></div>`;
+  try {
+    await openGuestFile(await fetchSharedBoard(id));
+    await preloadFonts(getBoard().items);
+    go('view');
+  } catch (err) {
+    const msg = { gone: t('link.gone'), 'bad-file': t('guest.badFile'), network: t('share.err.network') }[err.message] || t('share.err.server');
+    history.replaceState(null, '', location.pathname + location.search);
+    go('start');
+    toast(msg, 'error');
+  }
+}
+
+// Dán link chia sẻ vào thanh địa chỉ khi web đang mở → trình duyệt chỉ đổi #, không tải lại trang
+window.addEventListener('hashchange', () => {
+  const m = location.hash.match(LINK_RE);
+  if (m && shareLinkEnabled()) openFromLink(m[1]);
+});
 
 boot();

@@ -54,3 +54,5 @@ button:disabled { cursor: not-allowed; }
 svg.i { display: block; flex: none; }
 .icon-btn:disabled { opacity: 0.35; }
 .boot-loading { flex: 1; display: grid; place-items: center; font-size: 40px; color: var(--pink); }
+.boot-loading { align-content: center; gap: 10px; }
+.boot-msg { margin: 0; font-size: 14px; color: var(--ink-muted, #8a7a72); }

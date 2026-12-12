@@ -12,7 +12,7 @@ import { toast } from '../ui/toast.js';
 import { boardLabels } from './labels.js';
 import { openExportDialog } from '../ui/exportDialog.js';
 import { leaveGuest, keepGuestBoard } from '../ui/guest.js';
-import { shareBoardFile } from '../store/backup.js';
+import { shareBoard } from '../ui/shareDialog.js';
 
 const HINT_KEY = 'cb-view-hint';
 export const LAST_SCREEN_KEY = 'cb-last-screen'; // màn Bắt đầu mở bảng đúng chế độ lần trước (Trang trí / Xem)
@@ -123,11 +123,3 @@ export function renderView(root, { go }) {
   };
 }
 
-/** Gửi bảng cho người khác xem (dùng ở màn Xem và menu Trang trí). */
-export function shareBoard(board) {
-  toast(t('share.preparing'));
-  shareBoardFile(board, t('share.fileTitle')).then(
-    (r) => r === 'downloaded' && toast(t('share.downloaded')),
-    () => toast(t('save.error'), 'error'),
-  );
-}

@@ -142,3 +142,10 @@ Chỉ dùng: tự vẽ, CC0, hoặc giấy phép cho phép dùng thương mại 
 | Mô hình | Dùng để | Nguồn | Giấy phép |
 |---|---|---|---|
 | magic_touch.tflite (Interactive Segmenter, float32 v1, 6,2 MB) | Tách nền ảnh theo điểm chạm | https://storage.googleapis.com/mediapipe-models/interactive_segmenter/magic_touch/float32/1/magic_touch.tflite – đặt trong `public/cutout/`, tải lại bằng `scripts/setup-cutout.mjs` | Apache-2.0 (bộ mô hình MediaPipe) |
+
+## Dịch vụ & công cụ máy chủ (link chia sẻ)
+
+| Tên | Dùng để | Nguồn | Giấy phép / điều khoản |
+|---|---|---|---|
+| Cloudflare Workers + R2 | Lưu bảng 7 ngày để chia sẻ bằng link (`share-worker/`) | https://developers.cloudflare.com/r2/ | Điều khoản dịch vụ Cloudflare |
+| wrangler 4.173.0 | Chạy thử và đưa máy chủ lên Cloudflare (chỉ dùng khi phát triển) | https://github.com/cloudflare/workers-sdk | MIT / Apache-2.0 |

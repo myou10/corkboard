@@ -1,0 +1,17 @@
+{
+  "name": "corkboard-share",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Máy chủ nhỏ (Cloudflare Worker + R2) lưu bảng CorkBoard 7 ngày để chia sẻ bằng link",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "dev:short": "wrangler dev --port 8787 --var TTL_MS:4000",
+    "test": "node test/smoke.mjs",
+    "setup": "wrangler r2 bucket create corkboard-shares && wrangler r2 bucket lifecycle add corkboard-shares expire-7d --expire-days 7 --force",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.0"
+  }
+}

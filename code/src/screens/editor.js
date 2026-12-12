@@ -10,7 +10,8 @@ import { record, undo, redo, canUndo, canRedo } from '../store/history.js';
 import { putImage, getImage } from '../store/images.js';
 import { isQuotaError } from '../store/db.js';
 import { downloadBackup } from '../store/backup.js';
-import { shareBoard, LAST_SCREEN_KEY } from './view.js';
+import { LAST_SCREEN_KEY } from './view.js';
+import { shareBoard, openLinksDialog, hasLinks } from '../ui/shareDialog.js';
 import { prepareImage } from '../utils/image.js';
 import { createEditorCanvas } from '../board/editorCanvas.js';
 import { MAX_ZOOM } from '../board/stage.js';
@@ -96,6 +97,7 @@ export function renderEditor(root, { go }) {
           <p class="menu-head">${t('menu.secData')}</p>
           <button type="button" role="menuitem" data-action="backup"><span class="mi">${icon('backup')}</span><span class="mt"><b>${t('menu.backup')}</b><small id="lastBackupNote"></small></span></button>
           <button type="button" role="menuitem" data-action="share"><span class="mi">${icon('share')}</span><span class="mt"><b>${t('share.title')}</b><small>${t('share.sub')}</small></span></button>
+          <button type="button" role="menuitem" data-action="links" id="menuLinks" hidden><span class="mi">${icon('m-web')}</span><span class="mt"><b>${t('links.title')}</b><small>${t('links.sub')}</small></span></button>
           <button type="button" role="menuitem" data-action="restore"><span class="mi">${icon('restore')}</span><span class="mt"><b>${t('menu.restore')}</b><small>${t('menu.restoreSub')}</small></span></button>
           <button type="button" role="menuitem" data-action="new"><span class="mi">${icon('new')}</span><span class="mt"><b>${t('menu.new')}</b><small>${t('menu.newSub')}</small></span></button>
           <p class="menu-head">${t('menu.secSize')}</p>
@@ -324,8 +326,9 @@ export function renderEditor(root, { go }) {
           <li><a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener noreferrer">Fluent Emoji</a> © Microsoft Corporation (MIT) – ${t('credits.fluent')}</li>
           <li><a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener noreferrer">Noto Animated Emoji</a> © Google, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> – ${t('credits.noto')}</li>
           <li>${t('credits.own')}</li>
-          <li>Konva.js, idb-keyval, canvas-confetti, gifuct-js (MIT / Apache-2.0 / ISC)</li>
+          <li>Konva.js, idb-keyval, canvas-confetti, gifuct-js, MediaPipe Tasks Vision (MIT / Apache-2.0 / ISC)</li>
         </ul>
+        <p><a href="privacy.html" target="_blank" rel="noopener">${t('privacy.title')}</a></p>
         <form method="dialog"><button class="btn primary">${t('dialog.close')}</button></form>
       </dialog>
     </section>`;
@@ -1118,6 +1121,7 @@ export function renderEditor(root, { go }) {
   }
   function toggleMenu(open = menu.hidden) {
     if (open) $('#lastBackupNote').textContent = backupNote();
+    if (open) $('#menuLinks').hidden = !hasLinks(); // chỉ hiện khi máy này có link còn hạn
     menu.hidden = !open;
     $('[data-action=menu]').setAttribute('aria-expanded', String(open));
   }
@@ -1393,6 +1397,9 @@ export function renderEditor(root, { go }) {
       case 'share':
         toggleMenu(false);
         return shareBoard(board);
+      case 'links':
+        toggleMenu(false);
+        return openLinksDialog();
       case 'restore':
         toggleMenu(false);
         return pickAndRestore(() => go('editor'));
