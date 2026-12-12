@@ -66,8 +66,7 @@ export function renderStart(root, { go }) {
               <div class="hero-card">
                 <span class="hero-tape" aria-hidden="true"></span>
                 <h1 class="hero-title">corkboard</h1>
-                <p class="hero-tag">${t('app.tagline')}</p>
-                <p class="hero-note">${t('start.heroNote')}</p>
+                <p class="hero-tag">${t('start.heroNote')}</p>
               </div>
             </div>
           </div>

@@ -84,7 +84,6 @@
 }
 .start .hero-title { margin: 2px 0 0; font-family: var(--v-serif); font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: 0; color: var(--v-ink); }
 .start .hero-tag { margin: 10px auto 14px; max-width: 360px; font-family: var(--ui); font-size: 14.5px; line-height: 1.55; color: var(--v-ink-soft); }
-.start .hero-note { margin: -6px auto 2px; font-size: 12.5px; line-height: 1.5; color: var(--v-ink-soft); }
 
 /* ---------- Bố cục ---------- */
 .start .start-inner {
