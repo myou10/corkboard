@@ -49,7 +49,8 @@ if (!(await checkSecrets(DIST))) fail('Bản build có thứ giống khóa bí m
 //    tránh việc wrangler tự đọc cấu hình của thư mục khác)
 step(4, `Tải lên Cloudflare Pages (${PROJECT})`);
 const msg = `${commit || 'local'}${dirty ? '-dirty' : ''}`;
-if (!run(`npx --yes ${WRANGLER} pages deploy dist --project-name ${PROJECT} --branch main --commit-hash ${commit || 'local'} --commit-message "${msg}" --commit-dirty=${!!dirty}`)) {
+// --commit-dirty=true: wrangler xét cả repo (vd. input/ chưa theo dõi, không thuộc web); code/ đã kiểm ở bước 1
+if (!run(`npx --yes ${WRANGLER} pages deploy dist --project-name ${PROJECT} --branch main --commit-hash ${commit || 'local'} --commit-message "${msg}" --commit-dirty=true`)) {
   fail('Tải lên lỗi. Đã `npx wrangler login` chưa? Mạng có ổn không?');
 }
 
